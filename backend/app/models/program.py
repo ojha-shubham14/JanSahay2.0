@@ -38,11 +38,13 @@ class Program(Base):
     tenure_text: Mapped[str | None] = mapped_column(String(255), nullable=True)
     implementing_authority: Mapped[str | None] = mapped_column(String(255), nullable=True)
     operational_status: Mapped[str] = mapped_column(
-        String(20), nullable=False, default="unclear"
+        String(20), nullable=False, default="unclear", server_default="unclear"
     )
     application_window_text: Mapped[str | None] = mapped_column(String(255), nullable=True)
     scheme_version: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
+    status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="draft", server_default="draft"
+    )
     last_verified_on: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()

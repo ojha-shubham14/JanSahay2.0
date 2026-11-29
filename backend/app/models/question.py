@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, Index, Integer, String, Text
+from sqlalchemy import ForeignKey, Index, Integer, String, Text, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -20,6 +20,8 @@ class Question(Base):
     why_we_ask: Mapped[str | None] = mapped_column(Text, nullable=True)
     answer_type: Mapped[str] = mapped_column(String(20), nullable=False)
     options_json: Mapped[list | None] = mapped_column(JSONB, nullable=True)
-    display_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    display_order: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
     depends_on_key: Mapped[str | None] = mapped_column(String(60), nullable=True)
     depends_on_value: Mapped[str | None] = mapped_column(String(100), nullable=True)
