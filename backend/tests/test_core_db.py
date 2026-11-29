@@ -50,3 +50,13 @@ def test_default_settings_url_uses_psycopg_and_dev_database(
     default_settings = Settings(_env_file=None)
     assert default_settings.DATABASE_URL.startswith("postgresql+psycopg://")
     assert default_settings.DATABASE_URL.endswith("/jansahay_dev")
+
+
+def test_default_test_database_url_targets_jansahay_test(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("TEST_DATABASE_URL", raising=False)
+    default_settings = Settings(_env_file=None)
+    assert default_settings.TEST_DATABASE_URL.endswith("/jansahay_test")
+    assert default_settings.TEST_DATABASE_URL != default_settings.DATABASE_URL
