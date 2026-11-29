@@ -3,5 +3,15 @@ from app.models.category import Category
 from app.models.admin_user import AdminUser
 from app.models.question import Question
 from app.models.program import Program
+from app.models.benefit_component import BenefitComponent
+from app.models.benefit_variant import BenefitVariant
 
-__all__ = ["Base", "Category", "AdminUser", "Question", "Program"]
+__all__ = [
+    "Base",
+    "Category",
+    "AdminUser",
+    "Question",
+    "Program",
+    "BenefitComponent",
+    "BenefitVariant",
+]

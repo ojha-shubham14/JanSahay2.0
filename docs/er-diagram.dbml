@@ -100,6 +100,10 @@ Table benefit_components {
   component_type varchar(30) [not null, note: 'e.g. bank_loan, margin_money_subsidy, interest_subvention']
   description text
 
+  indexes {
+    program_id
+  }
+
   Note: 'One primary_type on programs, plus extra components here.'
 }
 
@@ -109,6 +113,10 @@ Table benefit_variants {
   label varchar(100) [not null]
   conditions_json jsonb [note: 'e.g. region, category, income band']
   amount_text varchar(255)
+
+  indexes {
+    program_id
+  }
 
   Note: 'Amounts that vary by condition. For display only, never used for eligibility.'
 }
