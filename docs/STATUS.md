@@ -1,10 +1,10 @@
-# JanSahay 2.0 — Status
+# JanSahay — Status
 
-Last updated: 30 Nov 2026
+Last updated: 1 Dec 2026
 
-- Branch: `feature/f3-models` (clean, in sync with origin)
-- Last commit: `376b73a test: add metadata tests for Category and AdminUser`
-- Tests: 41 passed (metadata/unit only, no DB needed)
+- Branch: `feature/f3-models` (working tree: only `docs/STATUS.md` modified)
+- Last commit: `9c3e1d7 test: add metadata tests for Question`
+- Tests: 50 passed (metadata/unit only, no DB needed)
 - Schema truth: `docs/er-diagram.dbml` (12 tables). `docs/F3-plan.md` is stale (8 tables) — ignore it.
 
 ## Done
@@ -18,7 +18,7 @@ Last updated: 30 Nov 2026
 - Config: `DATABASE_URL` and `TEST_DATABASE_URL` (`postgresql+psycopg`); `.env.example` cleaned
   (duplicate removed, both URLs listed).
 - `jansahay_test` database exists, reachable, 0 tables (verified 30 Nov).
-- Per-model tests exist for category, admin_user, benefit_component, benefit_variant, eligibility_rule, plus `test_core_db.py`.
+- Per-model tests exist for category, admin_user, question, benefit_component, benefit_variant, eligibility_rule, plus `test_core_db.py`.
 
 ## Not done
 
@@ -26,8 +26,8 @@ Last updated: 30 Nov 2026
 - Step C models: `application_step.py`, `application_channel.py`, `program_source.py`, `audit_log.py` (blocked).
 - Alembic: no `backend/alembic.ini`, no `backend/migrations/`; CHECK constraints still hand-written TODO.
 - Step 12 test harness: no `conftest.py`; no DB tests against `jansahay_test` yet.
-- Per-model tests for question, program (category and admin_user done).
-- Teaching track: Base taught; Category and AdminUser verified against handbook; Question, Program next. 3 Base questions unanswered.
+- Per-model tests for program (category, admin_user and question done).
+- Teaching track: Base taught; Category and AdminUser verified against handbook; Question verified (p. 49) with test written; Program next. 3 Base questions unanswered.
 - Frontend, API routes, schemas, services, rule engine, seed data: not started.
 
 ## Decisions in force
@@ -42,8 +42,7 @@ Last updated: 30 Nov 2026
 
 ## Next actions (in order)
 
-1. Verify Question (handbook p. 49) and write my metadata test.
-2. Verify Program (p. 46) and write my metadata test.
-3. Remaining benefit/rule model checks, then Step 8 document.py (I write it myself).
-4. Alembic config + first migration + CHECK constraints.
-5. Step 12 conftest.py guard + first real DB test.
+1. Verify Program (handbook p. 46) and write my metadata test.
+2. Remaining benefit/rule model checks, then Step 8 document.py (I write it myself).
+3. Alembic config + first migration + CHECK constraints.
+4. Step 12 conftest.py guard + first real DB test.
