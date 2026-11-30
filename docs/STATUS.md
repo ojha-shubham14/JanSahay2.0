@@ -19,6 +19,7 @@ Last updated: 1 Dec 2026
   (duplicate removed, both URLs listed).
 - `jansahay_test` database exists, reachable, 0 tables (verified 30 Nov).
 - Per-model tests exist for category, admin_user, question, benefit_component, benefit_variant, eligibility_rule, plus `test_core_db.py`.
+- Teaching verification: BenefitComponent and BenefitVariant verified against handbook + dbml (PASS); EligibilityRule pending.
 
 ## Not done
 

@@ -6,6 +6,7 @@ from app.models.program import Program
 from app.models.benefit_component import BenefitComponent
 from app.models.benefit_variant import BenefitVariant
 from app.models.eligibility_rule import EligibilityRule
+from app.models.document import Document
 
 __all__ = [
     "Base",
@@ -16,4 +17,5 @@ __all__ = [
     "BenefitComponent",
     "BenefitVariant",
     "EligibilityRule",
+    "Document",
 ]
