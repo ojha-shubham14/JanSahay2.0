@@ -4,7 +4,7 @@ Last updated: 1 Dec 2026
 
 - Branch: `feature/f3-models` (working tree: only `docs/STATUS.md` modified)
 - Last commit: `9c3e1d7 test: add metadata tests for Question`
-- Tests: 50 passed (metadata/unit only, no DB needed)
+- Tests: 92 passed (metadata/unit only, no DB needed; 1 existing warning)
 - Schema truth: `docs/er-diagram.dbml` (12 tables). `docs/F3-plan.md` is stale (8 tables) — ignore it.
 
 ## Done
@@ -18,17 +18,21 @@ Last updated: 1 Dec 2026
 - Config: `DATABASE_URL` and `TEST_DATABASE_URL` (`postgresql+psycopg`); `.env.example` cleaned
   (duplicate removed, both URLs listed).
 - `jansahay_test` database exists, reachable, 0 tables (verified 30 Nov).
-- Per-model tests exist for category, admin_user, question, benefit_component, benefit_variant, eligibility_rule, plus `test_core_db.py`.
-- Teaching verification: BenefitComponent and BenefitVariant verified against handbook + dbml (PASS); EligibilityRule pending.
+- Per-model tests exist for category, admin_user, question, benefit_component, benefit_variant, eligibility_rule,
+  application_step, application_channel, plus `test_core_db.py`.
+- Teaching verification: BenefitComponent, BenefitVariant, ApplicationStep and ApplicationChannel verified
+  against handbook + dbml (PASS); EligibilityRule pending.
+- Step 9 complete: ApplicationStep and ApplicationChannel implemented, registered in `__init__.py`, and both
+  metadata test files created and approved.
 
 ## Not done
 
 - `models/document.py` — user writes this personally; do not create or edit it.
-- Step C models: `application_step.py`, `application_channel.py`, `program_source.py`, `audit_log.py` (blocked).
+- Step 10 models: `program_source.py`, `audit_log.py` (blocked).
 - Alembic: no `backend/alembic.ini`, no `backend/migrations/`; CHECK constraints still hand-written TODO.
 - Step 12 test harness: no `conftest.py`; no DB tests against `jansahay_test` yet.
 - Per-model tests for program (category, admin_user and question done).
-- Teaching track: Base taught; Category and AdminUser verified against handbook; Question verified (p. 49) with test written; Program next. 3 Base questions unanswered.
+- Teaching track: Base taught; Category and AdminUser verified against handbook; Question verified (p. 49) with test written; Program verified (p. 46) with test written, approved and committed. 3 Base questions unanswered.
 - Frontend, API routes, schemas, services, rule engine, seed data: not started.
 
 ## Decisions in force
