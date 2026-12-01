@@ -9,6 +9,8 @@ from app.models.eligibility_rule import EligibilityRule
 from app.models.document import Document
 from app.models.application_step import ApplicationStep
 from app.models.application_channel import ApplicationChannel
+from app.models.program_source import ProgramSource
+from app.models.audit_log import AuditLog
 
 __all__ = [
     "Base",
@@ -22,4 +24,6 @@ __all__ = [
     "Document",
     "ApplicationStep",
     "ApplicationChannel",
+    "ProgramSource",
+    "AuditLog",
 ]
