@@ -2,8 +2,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.routers import categories, questions
 
 app = FastAPI(title="JanSahay API")
+
+app.include_router(categories.router, prefix="/api/v1")
+app.include_router(questions.router, prefix="/api/v1")
 
 app.add_middleware(
     CORSMiddleware,
