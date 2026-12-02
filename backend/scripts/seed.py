@@ -103,6 +103,7 @@ QUESTION_OPTIONS: dict[str, list[dict[str, str]]] = {
             "value": "agri_allied",
             "label": "Agriculture-allied (dairy, poultry, beekeeping)",
         },
+        {"value": "street_vending", "label": "Street vending"},
     ],
 }
 
@@ -125,102 +126,200 @@ CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
     ),
 ]
 
-PROGRAM_SEED: dict[str, object] = {
-    "name": "Pradhan Mantri MUDRA Yojana",
-    "abbreviation": "PMMY",
-    "govt_level": "central",
-    "state_code": None,
-    "primary_type": "loan",
-    "purpose": (
-        "Collateral-free loans for micro enterprises in non-farm activities, "
-        "including allied activities such as dairy, poultry and beekeeping."
-    ),
-    "benefit_text": (
-        "Loans from banks and other member lending institutions in four "
-        "categories: Shishu, Kishor, Tarun and Tarun Plus."
-    ),
-    "amount_min": None,
-    "amount_max": 2000000,
-    "interest_text": "Set by the lender; no single rate applies.",
-    "tenure_text": "Set by the lender; no single tenure applies.",
-    "implementing_authority": (
-        "Department of Financial Services, Government of India, through "
-        "member lending institutions"
-    ),
-    "operational_status": "active",
-    "application_window_text": "Rolling (through lenders)",
-    "scheme_version": None,
-    "status": "draft",
-    "last_verified_on": date(2026, 12, 3),
-    "created_by": None,
-}
-
-PROGRAM_SOURCE_SEEDS: list[dict[str, object]] = [
+PROGRAM_SEEDS: list[dict[str, object]] = [
     {
-        "source_level": "O1",
-        "title": (
-            "Pradhan Mantri MUDRA Yojana - Department of Financial Services"
-        ),
-        "url": "https://financialservices.gov.in/node/3467",
-        "section": "Loan categories and purpose",
-        "date_accessed": date(2026, 12, 3),
-    },
-]
-
-BENEFIT_VARIANT_SEEDS: list[dict[str, object]] = [
-    {
-        "label": "Shishu",
-        "amount_text": "Up to Rs 50,000",
-        "conditions_json": {"loan_amount_max": 50000},
-    },
-    {
-        "label": "Kishor",
-        "amount_text": "Above Rs 50,000, up to Rs 5 lakh",
-        "conditions_json": {
-            "loan_amount_min_exclusive": 50000,
-            "loan_amount_max": 500000,
-        },
-    },
-    {
-        "label": "Tarun",
-        "amount_text": "Above Rs 5 lakh, up to Rs 10 lakh",
-        "conditions_json": {
-            "loan_amount_min_exclusive": 500000,
-            "loan_amount_max": 1000000,
-        },
-    },
-    {
-        "label": "Tarun Plus",
-        "amount_text": (
-            "Above Rs 10 lakh, up to Rs 20 lakh. Only for borrowers who "
-            "took and successfully repaid an earlier Tarun loan."
-        ),
-        "conditions_json": {
-            "loan_amount_min_exclusive": 1000000,
-            "loan_amount_max": 2000000,
-            "requires_repaid_tarun_loan": True,
-        },
-    },
-]
-
-ELIGIBILITY_RULE_SEEDS: list[dict[str, object]] = [
-    {
-        "question_key": "business_sector",
-        "operator": "in",
-        "value_json": ["manufacturing", "trading", "services", "agri_allied"],
-        "description": (
-            "Your business activity must be non-farm: manufacturing, "
-            "trading, services, or allied activities such as dairy, poultry "
+        "name": "Pradhan Mantri MUDRA Yojana",
+        "abbreviation": "PMMY",
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "loan",
+        "purpose": (
+            "Collateral-free loans for micro enterprises in non-farm "
+            "activities, including allied activities such as dairy, poultry "
             "and beekeeping."
         ),
+        "benefit_text": (
+            "Loans from banks and other member lending institutions in four "
+            "categories: Shishu, Kishor, Tarun and Tarun Plus."
+        ),
+        "amount_min": None,
+        "amount_max": 2000000,
+        "interest_text": "Set by the lender; no single rate applies.",
+        "tenure_text": "Set by the lender; no single tenure applies.",
+        "implementing_authority": (
+            "Department of Financial Services, Government of India, through "
+            "member lending institutions"
+        ),
+        "operational_status": "active",
+        "application_window_text": "Rolling (through lenders)",
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": date(2026, 12, 3),
+        "created_by": None,
     },
     {
-        "question_key": "loan_amount_needed",
-        "operator": "lte",
-        "value_json": 2000000,
-        "description": "The loan you need must be up to Rs 20 lakh.",
+        "name": "PM SVANidhi",
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "loan",
+        "purpose": "Working capital loans for street vendors.",
+        "benefit_text": (
+            "Collateral-free working capital loans with credit guarantee "
+            "support; digital cashback up to Rs 1,600; UPI-linked RuPay "
+            "Credit Card up to Rs 30,000 for eligible vendors."
+        ),
+        "amount_min": None,
+        "amount_max": 50000,
+        "interest_text": (
+            "7 percent per annum interest subsidy for timely or early "
+            "repayment."
+        ),
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": "Lending period extended until March 2030.",
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": date(2026, 12, 3),
+        "created_by": None,
     },
 ]
+
+PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
+    "Pradhan Mantri MUDRA Yojana": [
+        {
+            "source_level": "O1",
+            "title": (
+                "Pradhan Mantri MUDRA Yojana - Department of Financial Services"
+            ),
+            "url": "https://financialservices.gov.in/node/3467",
+            "section": "Loan categories and purpose",
+            "date_accessed": date(2026, 12, 3),
+        },
+    ],
+    "PM SVANidhi": [
+        {
+            "source_level": "O1",
+            "title": (
+                "PIB FAQ: PM SVANidhi - Advancing Financial Inclusion for "
+                "Street Vendors (published 30 May 2026)"
+            ),
+            "url": (
+                "https://www.pib.gov.in/FaqDetails.aspx?ModuleId=4"
+                "&NoteId=158727&lang=1&reg=48"
+            ),
+            "section": "FAQ Q4, Q5, Q6, Q7, Q9, Q12",
+            "date_accessed": date(2026, 12, 3),
+        },
+    ],
+}
+
+BENEFIT_VARIANT_SEEDS: dict[str, list[dict[str, object]]] = {
+    "Pradhan Mantri MUDRA Yojana": [
+        {
+            "label": "Shishu",
+            "amount_text": "Up to Rs 50,000",
+            "conditions_json": {"loan_amount_max": 50000},
+        },
+        {
+            "label": "Kishor",
+            "amount_text": "Above Rs 50,000, up to Rs 5 lakh",
+            "conditions_json": {
+                "loan_amount_min_exclusive": 50000,
+                "loan_amount_max": 500000,
+            },
+        },
+        {
+            "label": "Tarun",
+            "amount_text": "Above Rs 5 lakh, up to Rs 10 lakh",
+            "conditions_json": {
+                "loan_amount_min_exclusive": 500000,
+                "loan_amount_max": 1000000,
+            },
+        },
+        {
+            "label": "Tarun Plus",
+            "amount_text": (
+                "Above Rs 10 lakh, up to Rs 20 lakh. Only for borrowers who "
+                "took and successfully repaid an earlier Tarun loan."
+            ),
+            "conditions_json": {
+                "loan_amount_min_exclusive": 1000000,
+                "loan_amount_max": 2000000,
+                "requires_repaid_tarun_loan": True,
+            },
+        },
+    ],
+    "PM SVANidhi": [
+        {
+            "label": "First loan",
+            "amount_text": "Rs 15,000",
+            "conditions_json": {"loan_amount_max": 15000},
+        },
+        {
+            "label": "Second loan",
+            "amount_text": "Rs 25,000",
+            "conditions_json": {
+                "loan_amount_max": 25000,
+                "requires_timely_repayment_of_previous_loan": True,
+            },
+        },
+        {
+            "label": "Third loan",
+            "amount_text": "Rs 50,000",
+            "conditions_json": {
+                "loan_amount_max": 50000,
+                "requires_timely_repayment_of_previous_loan": True,
+            },
+        },
+    ],
+}
+
+ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
+    "Pradhan Mantri MUDRA Yojana": [
+        {
+            "question_key": "business_sector",
+            "operator": "in",
+            "value_json": [
+                "manufacturing", "trading", "services", "agri_allied",
+            ],
+            "source_section": "Loan categories and purpose",
+            "description": (
+                "Your business activity must be non-farm: manufacturing, "
+                "trading, services, or allied activities such as dairy, "
+                "poultry and beekeeping."
+            ),
+        },
+        {
+            "question_key": "loan_amount_needed",
+            "operator": "lte",
+            "value_json": 2000000,
+            "source_section": "Loan categories and purpose",
+            "description": "The loan you need must be up to Rs 20 lakh.",
+        },
+    ],
+    "PM SVANidhi": [
+        {
+            "question_key": "business_sector",
+            "operator": "in",
+            "value_json": ["street_vending"],
+            "source_section": "FAQ Q5",
+            "description": (
+                "Street vendor: sells goods or services to the public in a "
+                "street, footpath or pavement, from a temporary structure or "
+                "by moving from place to place (PIB FAQ Q5)."
+            ),
+        },
+        {
+            "question_key": "loan_amount_needed",
+            "operator": "lte",
+            "value_json": 50000,
+            "source_section": "FAQ Q6",
+            "description": "The loan you need must be up to Rs 50,000 (PIB FAQ Q6).",
+        },
+    ],
+}
 
 
 def assert_dev_database(session: Session) -> None:
@@ -243,13 +342,11 @@ def _require_category_id(session: Session, code: str) -> int:
     return category_id
 
 
-def _require_program_id(session: Session) -> int:
-    """Return the seeded program id, raising if it is missing."""
-    program_id = session.scalar(
-        select(Program.id).where(Program.name == str(PROGRAM_SEED["name"]))
-    )
+def _require_program_id(session: Session, name: str) -> int:
+    """Return the program id for a name, raising if it is missing."""
+    program_id = session.scalar(select(Program.id).where(Program.name == name))
     if program_id is None:
-        raise RuntimeError("program not found after seeding")
+        raise RuntimeError(f"program '{name}' not found after seeding")
     return program_id
 
 
@@ -324,99 +421,132 @@ def seed_questions(session: Session) -> tuple[int, int]:
     return inserted, skipped
 
 
-def seed_program(session: Session) -> tuple[int, int]:
-    """Insert the scheme if missing; return (inserted, skipped)."""
-    existing = session.scalar(
-        select(Program.id).where(Program.name == str(PROGRAM_SEED["name"]))
+def update_business_sector_option(session: Session) -> int:
+    """Append the street_vending option to an existing row; return 1 if changed."""
+    question = session.scalar(
+        select(Question).where(Question.field_key == "business_sector")
     )
-    if existing is not None:
-        return 0, 1
-    session.add(
-        Program(
-            category_id=_require_category_id(session, "business"),
-            **PROGRAM_SEED,
-        )
+    if question is None:
+        return 0
+    options = list(question.options_json or [])
+    if any(option.get("value") == "street_vending" for option in options):
+        return 0
+    street_vending = next(
+        option
+        for option in QUESTION_OPTIONS["business_sector"]
+        if option["value"] == "street_vending"
     )
+    question.options_json = options + [street_vending]
     session.flush()
-    return 1, 0
+    return 1
 
 
-def seed_program_sources(session: Session, program_id: int) -> tuple[int, int]:
-    """Insert missing sources for a program; return (inserted, skipped)."""
+def seed_programs(session: Session) -> tuple[int, int]:
+    """Insert missing programs; return (inserted, skipped)."""
     inserted = 0
     skipped = 0
-    for seed in PROGRAM_SOURCE_SEEDS:
-        exists = session.scalar(
-            select(ProgramSource.id).where(
-                ProgramSource.program_id == program_id,
-                ProgramSource.url == str(seed["url"]),
-            )
+    for seed in PROGRAM_SEEDS:
+        existing = session.scalar(
+            select(Program.id).where(Program.name == str(seed["name"]))
         )
-        if exists is not None:
-            skipped += 1
-            continue
-        session.add(ProgramSource(program_id=program_id, **seed))
-        inserted += 1
-    session.flush()
-    return inserted, skipped
-
-
-def seed_benefit_variants(session: Session, program_id: int) -> tuple[int, int]:
-    """Insert missing benefit variants; return (inserted, skipped)."""
-    inserted = 0
-    skipped = 0
-    for seed in BENEFIT_VARIANT_SEEDS:
-        exists = session.scalar(
-            select(BenefitVariant.id).where(
-                BenefitVariant.program_id == program_id,
-                BenefitVariant.label == str(seed["label"]),
-            )
-        )
-        if exists is not None:
-            skipped += 1
-            continue
-        session.add(BenefitVariant(program_id=program_id, **seed))
-        inserted += 1
-    session.flush()
-    return inserted, skipped
-
-
-def seed_eligibility_rules(session: Session, program_id: int) -> tuple[int, int]:
-    """Insert missing eligibility rules; return (inserted, skipped)."""
-    inserted = 0
-    skipped = 0
-    for seed in ELIGIBILITY_RULE_SEEDS:
-        question_id = _require_question_id(session, str(seed["question_key"]))
-        exists = session.scalar(
-            select(EligibilityRule.id).where(
-                EligibilityRule.program_id == program_id,
-                EligibilityRule.question_id == question_id,
-            )
-        )
-        if exists is not None:
+        if existing is not None:
             skipped += 1
             continue
         session.add(
-            EligibilityRule(
-                program_id=program_id,
-                question_id=question_id,
-                operator=str(seed["operator"]),
-                value_json=seed["value_json"],
-                is_mandatory=True,
-                is_exclusion=False,
-                applies_when_json=None,
-                description=str(seed["description"]),
-                source_section="Loan categories and purpose",
-                verification_status="verified",
+            Program(
+                category_id=_require_category_id(session, "business"),
+                **seed,
             )
         )
         inserted += 1
+    session.flush()
+    return inserted, skipped
+
+
+def seed_program_sources(session: Session) -> tuple[int, int]:
+    """Insert missing sources for every program; return counts."""
+    inserted = 0
+    skipped = 0
+    for program_name, seeds in PROGRAM_SOURCE_SEEDS.items():
+        program_id = _require_program_id(session, program_name)
+        for seed in seeds:
+            exists = session.scalar(
+                select(ProgramSource.id).where(
+                    ProgramSource.program_id == program_id,
+                    ProgramSource.url == str(seed["url"]),
+                )
+            )
+            if exists is not None:
+                skipped += 1
+                continue
+            session.add(ProgramSource(program_id=program_id, **seed))
+            inserted += 1
+    session.flush()
+    return inserted, skipped
+
+
+def seed_benefit_variants(session: Session) -> tuple[int, int]:
+    """Insert missing benefit variants for every program; return counts."""
+    inserted = 0
+    skipped = 0
+    for program_name, seeds in BENEFIT_VARIANT_SEEDS.items():
+        program_id = _require_program_id(session, program_name)
+        for seed in seeds:
+            exists = session.scalar(
+                select(BenefitVariant.id).where(
+                    BenefitVariant.program_id == program_id,
+                    BenefitVariant.label == str(seed["label"]),
+                )
+            )
+            if exists is not None:
+                skipped += 1
+                continue
+            session.add(BenefitVariant(program_id=program_id, **seed))
+            inserted += 1
+    session.flush()
+    return inserted, skipped
+
+
+def seed_eligibility_rules(session: Session) -> tuple[int, int]:
+    """Insert missing eligibility rules for every program; return counts."""
+    inserted = 0
+    skipped = 0
+    for program_name, seeds in ELIGIBILITY_RULE_SEEDS.items():
+        program_id = _require_program_id(session, program_name)
+        for seed in seeds:
+            question_id = _require_question_id(
+                session, str(seed["question_key"])
+            )
+            exists = session.scalar(
+                select(EligibilityRule.id).where(
+                    EligibilityRule.program_id == program_id,
+                    EligibilityRule.question_id == question_id,
+                )
+            )
+            if exists is not None:
+                skipped += 1
+                continue
+            session.add(
+                EligibilityRule(
+                    program_id=program_id,
+                    question_id=question_id,
+                    operator=str(seed["operator"]),
+                    value_json=seed["value_json"],
+                    is_mandatory=True,
+                    is_exclusion=False,
+                    applies_when_json=None,
+                    description=str(seed["description"]),
+                    source_section=str(seed["source_section"]),
+                    verification_status="verified",
+                )
+            )
+            inserted += 1
     session.flush()
     return inserted, skipped
 
 
 def main() -> None:
-    """Seed categories, questions and the first scheme in one transaction."""
+    """Seed reference data for the supported schemes in one transaction."""
     engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
     try:
         with Session(engine) as session:
@@ -425,18 +555,12 @@ def main() -> None:
                 counts: dict[str, tuple[int, int]] = {
                     "categories": seed_categories(session),
                     "questions": seed_questions(session),
-                    "programs": seed_program(session),
                 }
-                program_id = _require_program_id(session)
-                counts["program_sources"] = seed_program_sources(
-                    session, program_id
-                )
-                counts["benefit_variants"] = seed_benefit_variants(
-                    session, program_id
-                )
-                counts["eligibility_rules"] = seed_eligibility_rules(
-                    session, program_id
-                )
+                questions_updated = update_business_sector_option(session)
+                counts["programs"] = seed_programs(session)
+                counts["program_sources"] = seed_program_sources(session)
+                counts["benefit_variants"] = seed_benefit_variants(session)
+                counts["eligibility_rules"] = seed_eligibility_rules(session)
                 session.commit()
             except Exception:
                 session.rollback()
@@ -453,7 +577,13 @@ def main() -> None:
         "eligibility_rules",
     ):
         inserted, skipped = counts[table]
-        print(f"{table}: inserted {inserted}, skipped {skipped}")
+        if table == "questions":
+            print(
+                f"{table}: inserted {inserted}, skipped {skipped}, "
+                f"updated {questions_updated}"
+            )
+        else:
+            print(f"{table}: inserted {inserted}, skipped {skipped}")
 
 
 if __name__ == "__main__":
