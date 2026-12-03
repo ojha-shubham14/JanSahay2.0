@@ -105,6 +105,13 @@ QUESTION_OPTIONS: dict[str, list[dict[str, str]]] = {
         },
         {"value": "street_vending", "label": "Street vending"},
     ],
+    "social_category": [
+        {"value": "sc", "label": "Scheduled Caste (SC)"},
+        {"value": "st", "label": "Scheduled Tribe (ST)"},
+        {"value": "obc", "label": "Other Backward Classes (OBC)"},
+        {"value": "general", "label": "General"},
+        {"value": "prefer_not_to_say", "label": "Prefer not to say"},
+    ],
 }
 
 CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
@@ -123,6 +130,14 @@ CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
         "Schemes have different loan limits.",
         5,
         "business",
+    ),
+    (
+        "social_category",
+        "single_choice",
+        "Which social category do you belong to?",
+        "Optional. Used only to match schemes meant for specific communities.",
+        6,
+        "education",
     ),
 ]
 
