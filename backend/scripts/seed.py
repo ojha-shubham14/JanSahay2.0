@@ -112,6 +112,10 @@ QUESTION_OPTIONS: dict[str, list[dict[str, str]]] = {
         {"value": "general", "label": "General"},
         {"value": "prefer_not_to_say", "label": "Prefer not to say"},
     ],
+    "owns_agricultural_land": [
+        {"value": "yes", "label": "Yes"},
+        {"value": "no", "label": "No"},
+    ],
 }
 
 CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
@@ -138,6 +142,14 @@ CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
         "Optional. Used only to match schemes meant for specific communities.",
         6,
         "education",
+    ),
+    (
+        "owns_agricultural_land",
+        "single_choice",
+        "Does your family own cultivable agricultural land as per land records?",
+        "Some farmer schemes are only for families that own agricultural land.",
+        7,
+        "agriculture",
     ),
 ]
 
