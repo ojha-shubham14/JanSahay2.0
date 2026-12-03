@@ -211,7 +211,33 @@ PROGRAM_SEEDS: list[dict[str, object]] = [
         "last_verified_on": date(2026, 12, 3),
         "created_by": None,
     },
+    {
+        "name": "PM-KISAN",
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "other",
+        "purpose": None,
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": date(2026, 12, 3),
+        "created_by": None,
+    },
 ]
+
+PROGRAM_CATEGORY_CODES: dict[str, str] = {
+    "Pradhan Mantri MUDRA Yojana": "business",
+    "PM SVANidhi": "business",
+    "PM-KISAN": "agriculture",
+}
 
 PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
     "Pradhan Mantri MUDRA Yojana": [
@@ -237,6 +263,34 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
                 "&NoteId=158727&lang=1&reg=48"
             ),
             "section": "FAQ Q4, Q5, Q6, Q7, Q9, Q12",
+            "date_accessed": date(2026, 12, 3),
+        },
+    ],
+    "PM-KISAN": [
+        {
+            "source_level": "O1",
+            "title": (
+                "PM-KISAN Scheme Operational Guidelines (Revised as on "
+                "29.03.2020)"
+            ),
+            "url": (
+                "https://pmkisan.gov.in/Documents/"
+                "RevisedPM-KISANOperationalGuidelines(English).pdf"
+            ),
+            "section": "Sections 2, 3, 4.1",
+            "date_accessed": date(2026, 12, 3),
+        },
+        {
+            "source_level": "O1",
+            "title": (
+                "PIB Backgrounder: 24th Instalment of PM-KISAN "
+                "(published 30 Oct 2026)"
+            ),
+            "url": (
+                "https://www.pib.gov.in/PressReleseDetailm.aspx"
+                "?PRID=2330414&reg=48&lang=2"
+            ),
+            "section": "Whole backgrounder",
             "date_accessed": date(2026, 12, 3),
         },
     ],
@@ -301,6 +355,16 @@ BENEFIT_VARIANT_SEEDS: dict[str, list[dict[str, object]]] = {
             },
         },
     ],
+    "PM-KISAN": [
+        {
+            "label": "Annual income support",
+            "amount_text": (
+                "Rs 6,000 per year in three equal instalments of Rs 2,000, "
+                "transferred by Direct Benefit Transfer to Aadhaar-seeded "
+                "bank accounts."
+            ),
+        },
+    ],
 }
 
 ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -344,6 +408,18 @@ ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
             "value_json": 50000,
             "source_section": "FAQ Q6",
             "description": "The loan you need must be up to Rs 50,000 (PIB FAQ Q6).",
+        },
+    ],
+    "PM-KISAN": [
+        {
+            "question_key": "owns_agricultural_land",
+            "operator": "in",
+            "value_json": ["yes"],
+            "source_section": "Guidelines Section 3",
+            "description": (
+                "Family must own cultivable agricultural land as per land "
+                "records of the State/UT."
+            ),
         },
     ],
 }
@@ -481,7 +557,10 @@ def seed_programs(session: Session) -> tuple[int, int]:
             continue
         session.add(
             Program(
-                category_id=_require_category_id(session, "business"),
+                category_id=_require_category_id(
+                    session,
+                    PROGRAM_CATEGORY_CODES.get(str(seed["name"]), "business"),
+                ),
                 **seed,
             )
         )
