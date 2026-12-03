@@ -116,6 +116,14 @@ QUESTION_OPTIONS: dict[str, list[dict[str, str]]] = {
         {"value": "yes", "label": "Yes"},
         {"value": "no", "label": "No"},
     ],
+    "farming_status": [
+        {"value": "owner_cultivator", "label": "I own and farm land"},
+        {
+            "value": "tenant_or_sharecropper",
+            "label": "I farm land as a tenant or sharecropper",
+        },
+        {"value": "not_farming", "label": "I do not farm"},
+    ],
 }
 
 CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
@@ -149,6 +157,15 @@ CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
         "Does your family own cultivable agricultural land as per land records?",
         "Some farmer schemes are only for families that own agricultural land.",
         7,
+        "agriculture",
+    ),
+    (
+        "farming_status",
+        "single_choice",
+        "Which best describes your farming?",
+        "Crop insurance is for farmers who grow crops, whether they own the "
+        "land or farm it as a tenant or sharecropper.",
+        8,
         "agriculture",
     ),
 ]
@@ -231,12 +248,33 @@ PROGRAM_SEEDS: list[dict[str, object]] = [
         "last_verified_on": date(2026, 12, 3),
         "created_by": None,
     },
+    {
+        "name": "PMFBY",
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "other",
+        "purpose": None,
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": date(2026, 12, 3),
+        "created_by": None,
+    },
 ]
 
 PROGRAM_CATEGORY_CODES: dict[str, str] = {
     "Pradhan Mantri MUDRA Yojana": "business",
     "PM SVANidhi": "business",
     "PM-KISAN": "agriculture",
+    "PMFBY": "agriculture",
 }
 
 PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -291,6 +329,23 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
                 "?PRID=2330414&reg=48&lang=2"
             ),
             "section": "Whole backgrounder",
+            "date_accessed": date(2026, 12, 3),
+        },
+    ],
+    "PMFBY": [
+        {
+            "source_level": "O1",
+            "title": (
+                "PIB Backgrounder: Pradhan Mantri Fasal Bima Yojana "
+                "(published 29 Aug 2026)"
+            ),
+            "url": (
+                "https://www.pib.gov.in/PressReleseDetailm.aspx"
+                "?PRID=2304549&reg=48&lang=2"
+            ),
+            "section": (
+                "Inclusive Coverage of Farmers; Progress and Achievements"
+            ),
             "date_accessed": date(2026, 12, 3),
         },
     ],
@@ -365,6 +420,18 @@ BENEFIT_VARIANT_SEEDS: dict[str, list[dict[str, object]]] = {
             ),
         },
     ],
+    "PMFBY": [
+        {
+            "label": "Crop insurance",
+            "amount_text": (
+                "Crop insurance against drought, floods, cyclones, hailstorms, "
+                "pests, diseases, prevented sowing and some post-harvest "
+                "losses. Farmer premium: max 2% (Kharif), 1.5% (Rabi) for "
+                "foodgrain and oilseeds; max 5% for commercial and "
+                "horticultural crops."
+            ),
+        },
+    ],
 }
 
 ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -419,6 +486,21 @@ ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
             "description": (
                 "Family must own cultivable agricultural land as per land "
                 "records of the State/UT."
+            ),
+        },
+    ],
+    "PMFBY": [
+        {
+            "question_key": "farming_status",
+            "operator": "in",
+            "value_json": [
+                "owner_cultivator", "tenant_or_sharecropper",
+            ],
+            "source_section": "PIB Backgrounder, Inclusive Coverage of Farmers",
+            "description": (
+                "You must farm the land as an owner, or as a tenant or "
+                "sharecropper, and hold valid land documents, a tenure "
+                "agreement or a sowing certificate as your State requires."
             ),
         },
     ],
