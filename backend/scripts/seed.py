@@ -124,6 +124,10 @@ QUESTION_OPTIONS: dict[str, list[dict[str, str]]] = {
         },
         {"value": "not_farming", "label": "I do not farm"},
     ],
+    "admitted_to_quality_institution": [
+        {"value": "yes", "label": "Yes"},
+        {"value": "no", "label": "No"},
+    ],
 }
 
 CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
@@ -167,6 +171,16 @@ CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
         "land or farm it as a tenant or sharecropper.",
         8,
         "agriculture",
+    ),
+    (
+        "admitted_to_quality_institution",
+        "single_choice",
+        "Have you got admission to a course at an institution on the "
+        "PM-Vidyalaxmi list of eligible quality higher education institutions?",
+        "The PM-Vidyalaxmi education loan is for students admitted to listed "
+        "quality institutions.",
+        9,
+        "education",
     ),
 ]
 
@@ -268,6 +282,26 @@ PROGRAM_SEEDS: list[dict[str, object]] = [
         "last_verified_on": date(2026, 12, 3),
         "created_by": None,
     },
+    {
+        "name": "PM-Vidyalaxmi",
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "loan",
+        "purpose": None,
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": date(2026, 12, 3),
+        "created_by": None,
+    },
 ]
 
 PROGRAM_CATEGORY_CODES: dict[str, str] = {
@@ -275,6 +309,7 @@ PROGRAM_CATEGORY_CODES: dict[str, str] = {
     "PM SVANidhi": "business",
     "PM-KISAN": "agriculture",
     "PMFBY": "agriculture",
+    "PM-Vidyalaxmi": "education",
 }
 
 PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -346,6 +381,17 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": (
                 "Inclusive Coverage of Farmers; Progress and Achievements"
             ),
+            "date_accessed": date(2026, 12, 3),
+        },
+    ],
+    "PM-Vidyalaxmi": [
+        {
+            "source_level": "O1",
+            "title": (
+                "PM-Vidyalaxmi portal home page (data refreshed 3 Dec 2026)"
+            ),
+            "url": "https://pmvidyalaxmi.co.in/",
+            "section": "Scheme Key Details",
             "date_accessed": date(2026, 12, 3),
         },
     ],
@@ -432,6 +478,36 @@ BENEFIT_VARIANT_SEEDS: dict[str, list[dict[str, object]]] = {
             ),
         },
     ],
+    "PM-Vidyalaxmi": [
+        {
+            "label": "Education loan",
+            "amount_text": (
+                "Collateral-free and guarantor-free education loan for "
+                "students admitted to eligible quality higher education "
+                "institutions. Loans up to Rs 7.5 lakh get a 75% government "
+                "credit guarantee."
+            ),
+        },
+        {
+            "label": "3% interest subvention",
+            "amount_text": (
+                "3% interest subvention on education loans up to Rs 10 lakh "
+                "for students with annual family income up to Rs 8 lakh."
+            ),
+            "conditions_json": {
+                "annual_family_income_max": 800000,
+                "loan_amount_max": 1000000,
+            },
+        },
+        {
+            "label": "Full interest subvention",
+            "amount_text": (
+                "Full interest subvention for students from families with "
+                "annual income up to Rs 4.5 lakh."
+            ),
+            "conditions_json": {"annual_family_income_max": 450000},
+        },
+    ],
 }
 
 ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -501,6 +577,18 @@ ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
                 "You must farm the land as an owner, or as a tenant or "
                 "sharecropper, and hold valid land documents, a tenure "
                 "agreement or a sowing certificate as your State requires."
+            ),
+        },
+    ],
+    "PM-Vidyalaxmi": [
+        {
+            "question_key": "admitted_to_quality_institution",
+            "operator": "in",
+            "value_json": ["yes"],
+            "source_section": "Scheme Key Details, Eligible Institute/College",
+            "description": (
+                "You must have admission to an eligible quality higher "
+                "education institution on the PM-Vidyalaxmi list in India."
             ),
         },
     ],
