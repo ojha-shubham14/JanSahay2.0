@@ -29,12 +29,26 @@ Table admin_users {
 // ---------------------------------------------------------------
 // 2. CATALOG: needs and the questions asked for each need
 // ---------------------------------------------------------------
+Table category_groups {
+  id int [pk, increment]
+  code varchar(40) [not null, unique]
+  name varchar(100) [not null]
+  display_order int [not null, default: 0]
+
+  Note: 'Three user-facing groups (student, business, agri) layered over the 7 flat categories. housing, skills, self_employment and other are intentionally ungrouped (NULL).'
+}
+
 Table categories {
   id int [pk, increment]
   code varchar(40) [not null, unique, note: 'education, housing, business, agriculture, skills, self_employment, other']
   name varchar(100) [not null]
   description text
   display_order int [not null, default: 0]
+  category_group_id int [note: 'NULL = intentionally ungrouped']
+
+  indexes {
+    category_group_id [name: 'ix_categories_category_group_id']
+  }
 
   Note: 'The need the user picks first.'
 }
@@ -225,6 +239,7 @@ Table audit_log {
 // RELATIONSHIPS (one-to-many: the "<" side is the many side)
 // ---------------------------------------------------------------
 Ref: questions.category_id > categories.id [delete: restrict]
+Ref: categories.category_group_id > category_groups.id [delete: set null]
 Ref: programs.category_id > categories.id [delete: restrict]
 Ref: programs.created_by > admin_users.id [delete: restrict]
 
@@ -250,6 +265,7 @@ TableGroup admin_area {
 }
 
 TableGroup catalog {
+  category_groups
   categories
   questions
 }
