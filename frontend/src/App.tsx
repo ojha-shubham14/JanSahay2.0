@@ -1,7 +1,26 @@
 import { useEffect, useState } from 'react'
 
+import { Link } from './components/Link'
+import { useRoute } from './hooks/useRoute'
+import { SchemeDetailPage } from './pages/SchemeDetailPage'
+import { SchemesPage } from './pages/SchemesPage'
+
+const MAX_PROGRAM_ID = 2147483647
+
+function parseProgramId(raw: string): number | null {
+  if (!/^\d+$/.test(raw)) {
+    return null
+  }
+  const value = Number(raw)
+  if (!Number.isSafeInteger(value) || value > MAX_PROGRAM_ID) {
+    return null
+  }
+  return value
+}
+
 function App() {
   const [backendStatus, setBackendStatus] = useState<'ok' | 'not reachable' | null>(null)
+  const path = useRoute()
 
   useEffect(() => {
     let isMounted = true
@@ -30,15 +49,40 @@ function App() {
     }
   }, [])
 
+  const schemeMatch = /^\/schemes\/([^/]+)\/?$/.exec(path)
+  let content
+  if (schemeMatch !== null) {
+    const rawId = schemeMatch[1]
+    content = (
+      <SchemeDetailPage key={rawId} programId={parseProgramId(rawId)} />
+    )
+  } else if (path === '/' || path === '') {
+    content = <SchemesPage />
+  } else {
+    content = (
+      <div className="not-found">
+        <h1>Page not found</h1>
+        <p>The page you asked for does not exist.</p>
+        <Link to="/" className="back-link">
+          ← All schemes
+        </Link>
+      </div>
+    )
+  }
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-gray-900">
-      <h1 className="text-4xl font-bold mb-4">JanSahay</h1>
-      {backendStatus === 'ok' && (
-        <p className="text-green-600 font-semibold">Backend: ok</p>
-      )}
-      {backendStatus === 'not reachable' && (
-        <p className="text-red-600 font-semibold">Backend: not reachable</p>
-      )}
+    <main className="page">
+      <header className="page__header">
+        <h1 className="page__title">JanSahay</h1>
+        {backendStatus === 'ok' && (
+          <p className="page__health page__health--ok">Backend: ok</p>
+        )}
+        {backendStatus === 'not reachable' && (
+          <p className="page__health page__health--down">Backend: not reachable</p>
+        )}
+      </header>
+
+      {content}
     </main>
   )
 }

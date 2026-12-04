@@ -1,0 +1,140 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import App from './App'
+import type { CategoryGroup, ProgramDetail, ProgramListItem } from './api/types'
+
+const groups: CategoryGroup[] = [
+  {
+    id: 1,
+    code: 'student',
+    name: 'STUDENT',
+    display_order: 1,
+    categories: [{ id: 1, code: 'education', name: 'Education' }],
+  },
+]
+
+const listProgram: ProgramListItem = {
+  id: 10,
+  name: 'PM-Vidyalaxmi',
+  abbreviation: null,
+  category: { id: 1, code: 'education', name: 'Education' },
+  group: { id: 1, code: 'student', name: 'STUDENT' },
+  govt_level: 'central',
+  state_code: null,
+  primary_type: 'loan',
+  status: 'draft',
+  operational_status: 'unclear',
+  summary: null,
+  amount_min: null,
+  amount_max: null,
+  last_verified_on: null,
+}
+
+const detail: ProgramDetail = {
+  ...listProgram,
+  purpose: null,
+  benefit_text: null,
+  interest_text: null,
+  tenure_text: null,
+  implementing_authority: null,
+  application_window_text: null,
+  scheme_version: null,
+  created_at: '2026-01-01T00:00:00',
+  updated_at: '2026-01-01T00:00:00',
+  benefit_variants: [],
+  sources: [],
+  eligibility_rules: [],
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    text: () => Promise.resolve(JSON.stringify(body)),
+    json: () => Promise.resolve(body),
+  } as Response
+}
+
+function installFetch() {
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    const url = String(input)
+    if (url.includes('/health')) {
+      return Promise.resolve(jsonResponse({ status: 'ok' }))
+    }
+    if (url.includes('/category-groups')) {
+      return Promise.resolve(jsonResponse(groups))
+    }
+    if (url.includes('/programs/10')) {
+      return Promise.resolve(jsonResponse(detail))
+    }
+    if (url.includes('/programs?')) {
+      return Promise.resolve(
+        jsonResponse({ items: [listProgram], total: 1, limit: 20, offset: 0 }),
+      )
+    }
+    return Promise.resolve(jsonResponse({ detail: 'Not Found' }, 404))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+beforeEach(() => {
+  window.history.replaceState({}, '', '/')
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  window.history.replaceState({}, '', '/')
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('App routing', () => {
+  it.each(['/schemes/abc', '/schemes/2147483648'])(
+    'treats %s as not found without calling the programs API',
+    async (path) => {
+      window.history.replaceState({}, '', path)
+      const fetchMock = installFetch()
+      render(<App />)
+
+      expect(
+        await screen.findByRole('heading', { name: 'Scheme not found' }),
+      ).toBeInTheDocument()
+      expect(
+        fetchMock.mock.calls.some(([input]) =>
+          String(input).includes('/programs/'),
+        ),
+      ).toBe(false)
+    },
+  )
+
+  it('opens the detail page from a card link and links back', async () => {
+    const fetchMock = installFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    const cardLink = await screen.findByRole('link', {
+      name: 'PM-Vidyalaxmi',
+    })
+    expect(cardLink).toHaveAttribute('href', '/schemes/10')
+
+    await user.click(cardLink)
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'PM-Vidyalaxmi',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: '← All schemes' }),
+    ).toHaveAttribute('href', '/')
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes('/programs/10'),
+      ),
+    ).toBe(true)
+  })
+})

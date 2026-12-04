@@ -1,0 +1,91 @@
+/**
+ * Types mirroring the read-only backend schemas, so the UI never guesses
+ * a field name. Sources:
+ *   backend/app/schemas/category_group.py
+ *   backend/app/schemas/program.py
+ */
+
+export interface CategoryRef {
+  id: number
+  code: string
+  name: string
+}
+
+export interface CategoryGroupRef {
+  id: number
+  code: string
+  name: string
+}
+
+export interface CategoryGroup extends CategoryGroupRef {
+  display_order: number
+  categories: CategoryRef[]
+}
+
+export interface ProgramListItem {
+  id: number
+  name: string
+  abbreviation: string | null
+  category: CategoryRef
+  group: CategoryGroupRef | null
+  govt_level: string
+  state_code: string | null
+  primary_type: string
+  status: string
+  operational_status: string
+  summary: string | null
+  amount_min: number | null
+  amount_max: number | null
+  last_verified_on: string | null
+}
+
+export interface ProgramListResponse {
+  items: ProgramListItem[]
+  total: number
+  limit: number
+  offset: number
+}
+
+export interface BenefitVariant {
+  id: number
+  label: string
+  conditions_json: Record<string, unknown> | null
+  amount_text: string | null
+}
+
+export interface ProgramSource {
+  id: number
+  source_level: string
+  title: string
+  url: string
+  section: string | null
+  date_accessed: string
+}
+
+export interface EligibilityRule {
+  id: number
+  question_id: number
+  operator: string
+  value_json: unknown
+  is_mandatory: boolean
+  is_exclusion: boolean
+  applies_when_json: unknown
+  description: string
+  source_section: string | null
+  verification_status: string
+}
+
+export interface ProgramDetail extends ProgramListItem {
+  purpose: string | null
+  benefit_text: string | null
+  interest_text: string | null
+  tenure_text: string | null
+  implementing_authority: string | null
+  application_window_text: string | null
+  scheme_version: string | null
+  created_at: string
+  updated_at: string
+  benefit_variants: BenefitVariant[]
+  sources: ProgramSource[]
+  eligibility_rules: EligibilityRule[]
+}
