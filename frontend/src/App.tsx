@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { SchemesPage } from './pages/SchemesPage'
+
 function App() {
   const [backendStatus, setBackendStatus] = useState<'ok' | 'not reachable' | null>(null)
 
@@ -31,14 +33,18 @@ function App() {
   }, [])
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-gray-50 text-gray-900">
-      <h1 className="text-4xl font-bold mb-4">JanSahay</h1>
-      {backendStatus === 'ok' && (
-        <p className="text-green-600 font-semibold">Backend: ok</p>
-      )}
-      {backendStatus === 'not reachable' && (
-        <p className="text-red-600 font-semibold">Backend: not reachable</p>
-      )}
+    <main className="page">
+      <header className="page__header">
+        <h1 className="page__title">JanSahay</h1>
+        {backendStatus === 'ok' && (
+          <p className="page__health page__health--ok">Backend: ok</p>
+        )}
+        {backendStatus === 'not reachable' && (
+          <p className="page__health page__health--down">Backend: not reachable</p>
+        )}
+      </header>
+
+      <SchemesPage />
     </main>
   )
 }

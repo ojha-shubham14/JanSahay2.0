@@ -1,0 +1,160 @@
+import type {
+  CategoryGroup,
+  ProgramListItem,
+  ProgramListResponse,
+} from './types'
+
+const DEFAULT_BASE_URL = 'http://localhost:8000/api/v1'
+const NETWORK_ERROR_MESSAGE =
+  'Could not reach the server. Check that the backend is running.'
+
+function apiBaseUrl(): string {
+  return import.meta.env.VITE_API_BASE_URL || DEFAULT_BASE_URL
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function messageFromDetail(detail: unknown): string | null {
+  if (typeof detail === 'string' && detail.trim() !== '') {
+    return detail
+  }
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((entry) => {
+        if (isRecord(entry) && typeof entry.msg === 'string') {
+          return entry.msg
+        }
+        if (typeof entry === 'string') {
+          return entry
+        }
+        return null
+      })
+      .filter((entry): entry is string => entry !== null)
+    if (parts.length > 0) {
+      return parts.join(' ')
+    }
+    return 'The request was rejected.'
+  }
+  if (isRecord(detail)) {
+    try {
+      return JSON.stringify(detail)
+    } catch {
+      return 'The request was rejected.'
+    }
+  }
+  return null
+}
+
+/**
+ * Turn any body shape the API can produce into one readable sentence.
+ *
+ * - our errors: {"error": {"code", "message", "fields"}}
+ * - framework edges: {"detail": ...} (string, list or object)
+ *
+ * `fields` values are not always strings, so they are never rendered here;
+ * only `message` is used. Bodies with no usable text return null.
+ */
+export function messageFromBody(body: unknown): string | null {
+  if (!isRecord(body)) {
+    return null
+  }
+  if (isRecord(body.error)) {
+    if (typeof body.error.message === 'string' && body.error.message.trim()) {
+      return body.error.message
+    }
+    if (typeof body.error.code === 'string' && body.error.code.trim()) {
+      return body.error.code
+    }
+  }
+  return messageFromDetail(body.detail)
+}
+
+/**
+ * Single helper the UI uses to turn a thrown value into user-facing text.
+ * Handles network failures, API error bodies and anything unexpected.
+ */
+export function toErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    if (error.message.trim() !== '') {
+      return error.message
+    }
+  }
+  return 'Something went wrong. Please try again.'
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError'
+}
+
+async function requestJson(
+  path: string,
+  signal?: AbortSignal,
+): Promise<unknown> {
+  let response: Response
+  try {
+    response = await fetch(`${apiBaseUrl()}${path}`, { signal })
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw error
+    }
+    throw new Error(NETWORK_ERROR_MESSAGE, { cause: error })
+  }
+
+  const text = await response.text()
+  let body: unknown = null
+  if (text.trim() !== '') {
+    try {
+      body = JSON.parse(text)
+    } catch {
+      body = null
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      messageFromBody(body) ?? `Request failed with status ${response.status}.`,
+    )
+  }
+  if (body === null) {
+    throw new Error('The server returned an empty or non-JSON response.')
+  }
+  return body
+}
+
+export async function getCategoryGroups(
+  signal?: AbortSignal,
+): Promise<CategoryGroup[]> {
+  const body = await requestJson('/category-groups', signal)
+  if (!Array.isArray(body)) {
+    throw new Error('The server returned an unexpected response.')
+  }
+  return body as CategoryGroup[]
+}
+
+export interface GetProgramsOptions {
+  signal?: AbortSignal
+  limit?: number
+}
+
+export async function getPrograms(
+  groupCode: string,
+  { signal, limit = 20 }: GetProgramsOptions = {},
+): Promise<ProgramListResponse> {
+  const query = `?group=${encodeURIComponent(groupCode)}&limit=${limit}`
+  const body = await requestJson(`/programs${query}`, signal)
+  if (
+    !isRecord(body) ||
+    !Array.isArray(body.items) ||
+    typeof body.total !== 'number'
+  ) {
+    throw new Error('The server returned an unexpected response.')
+  }
+  return {
+    items: body.items as ProgramListItem[],
+    total: body.total,
+    limit: typeof body.limit === 'number' ? body.limit : limit,
+    offset: typeof body.offset === 'number' ? body.offset : 0,
+  }
+}
