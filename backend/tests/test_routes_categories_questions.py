@@ -147,3 +147,20 @@ def test_unknown_category_id_returns_common_questions_not_404(
     ours = {common.id}
     ids = [row["id"] for row in response.json() if row["id"] in ours]
     assert ids == [common.id]
+
+
+def test_non_integer_category_id_on_questions_returns_validation_error(
+    client: TestClient,
+) -> None:
+    response = client.get(
+        f"{API_PREFIX}/questions", params={"category_id": "abc"}
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == "validation_error"
+    assert body["error"]["message"] == "Request validation failed"
+    assert set(body["error"]["fields"]) == {"category_id"}
+    assert body["error"]["fields"]["category_id"]
+    assert "abc" not in response.text

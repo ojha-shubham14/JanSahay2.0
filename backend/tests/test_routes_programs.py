@@ -282,6 +282,13 @@ def test_invalid_government_level_returns_422(client: TestClient) -> None:
     )
 
     assert response.status_code == 422
+    body = response.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == "validation_error"
+    assert body["error"]["message"] == "Request validation failed"
+    assert set(body["error"]["fields"]) == {"government_level"}
+    assert body["error"]["fields"]["government_level"]
+    assert "district" not in response.text
 
 
 def test_invalid_status_returns_422(client: TestClient) -> None:
@@ -290,6 +297,13 @@ def test_invalid_status_returns_422(client: TestClient) -> None:
     )
 
     assert response.status_code == 422
+    body = response.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == "validation_error"
+    assert body["error"]["message"] == "Request validation failed"
+    assert set(body["error"]["fields"]) == {"status"}
+    assert body["error"]["fields"]["status"]
+    assert "open" not in response.text
 
 
 def test_pagination_limit_and_offset(
@@ -325,6 +339,12 @@ def test_limit_above_maximum_returns_422(client: TestClient) -> None:
     response = client.get(f"{API_PREFIX}/programs", params={"limit": 101})
 
     assert response.status_code == 422
+    body = response.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == "validation_error"
+    assert set(body["error"]["fields"]) == {"limit"}
+    assert body["error"]["fields"]["limit"]
+    assert "101" not in response.text
 
 
 def test_detail_includes_variants_sources_and_rules(
@@ -505,21 +525,43 @@ def test_non_integer_category_id_returns_422(client: TestClient) -> None:
 
     assert response.status_code == 422
     body = response.json()
-    assert set(body) == {"detail"}
-    assert body["detail"][0]["loc"] == ["query", "category_id"]
-    assert body["detail"][0]["type"] == "int_parsing"
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == "validation_error"
+    assert body["error"]["message"] == "Request validation failed"
+    assert set(body["error"]["fields"]) == {"category_id"}
+    assert body["error"]["fields"]["category_id"]
+    assert "abc" not in response.text
 
 
-def test_enum_validation_errors_use_fastapi_default_body(
+def test_non_integer_program_id_returns_validation_error(
     client: TestClient,
 ) -> None:
-    for params in ({"status": "open"}, {"government_level": "district"}):
+    response = client.get(f"{API_PREFIX}/programs/abc")
+
+    assert response.status_code == 422
+    body = response.json()
+    assert set(body) == {"error"}
+    assert body["error"]["code"] == "validation_error"
+    assert set(body["error"]["fields"]) == {"program_id"}
+    assert body["error"]["fields"]["program_id"]
+    assert "abc" not in response.text
+
+
+def test_enum_validation_errors_use_documented_body(
+    client: TestClient,
+) -> None:
+    for params, field in (
+        ({"status": "open"}, "status"),
+        ({"government_level": "district"}, "government_level"),
+    ):
         response = client.get(f"{API_PREFIX}/programs", params=params)
 
         assert response.status_code == 422
         body = response.json()
-        assert set(body) == {"detail"}
-        assert isinstance(body["detail"], list)
+        assert set(body) == {"error"}
+        assert body["error"]["code"] == "validation_error"
+        assert set(body["error"]["fields"]) == {field}
+        assert body["error"]["fields"][field]
 
 
 def test_total_matches_group_and_category_combined_filter(
