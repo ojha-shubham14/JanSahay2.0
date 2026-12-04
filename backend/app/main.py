@@ -8,7 +8,13 @@ from app.core.errors import (
     api_error_handler,
     validation_error_handler,
 )
-from app.routers import categories, category_groups, programs, questions
+from app.routers import (
+    categories,
+    category_groups,
+    match,
+    programs,
+    questions,
+)
 
 app = FastAPI(title="JanSahay API")
 
@@ -16,6 +22,7 @@ app.add_exception_handler(ApiError, api_error_handler)
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 app.include_router(categories.router, prefix="/api/v1")
 app.include_router(category_groups.router, prefix="/api/v1")
+app.include_router(match.router, prefix="/api/v1")
 app.include_router(programs.router, prefix="/api/v1")
 app.include_router(questions.router, prefix="/api/v1")
 
