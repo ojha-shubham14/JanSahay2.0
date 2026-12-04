@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.models.benefit_variant import BenefitVariant
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 from app.models.eligibility_rule import EligibilityRule
 from app.models.program import Program
 from app.models.program_source import ProgramSource
@@ -29,6 +30,18 @@ CATEGORY_SEEDS: list[tuple[str, str, int]] = [
     ("self_employment", "Self-Employment", 6),
     ("other", "Other", 7),
 ]
+
+CATEGORY_GROUP_SEEDS: list[tuple[str, str, int]] = [
+    ("student", "STUDENT", 1),
+    ("business", "BUSINESS", 2),
+    ("agri", "AGRI", 3),
+]
+
+CATEGORY_GROUP_ASSIGNMENTS: dict[str, str] = {
+    "education": "student",
+    "business": "business",
+    "agriculture": "agri",
+}
 
 STATE_OPTIONS: list[dict[str, str]] = [
     {"value": "AN", "label": "Andaman and Nicobar Islands"},
@@ -302,6 +315,58 @@ PROGRAM_SEEDS: list[dict[str, object]] = [
         "last_verified_on": date(2026, 12, 3),
         "created_by": None,
     },
+    {
+        "name": "Kisan Credit Card (KCC)",
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "loan",
+        "purpose": None,
+        "summary": (
+            "Single-window bank credit for cultivation, post-harvest needs, "
+            "allied and non-farm activities, with a revolving limit valid up "
+            "to 5 years; implemented by commercial, regional rural and "
+            "cooperative banks."
+        ),
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": date(2026, 12, 4),
+        "created_by": None,
+    },
+    {
+        "name": "Krishi Bhagya Yojane",
+        "abbreviation": None,
+        "govt_level": "state",
+        "state_code": "KA",
+        "primary_type": "subsidy",
+        "purpose": None,
+        "summary": (
+            "Karnataka Department of Agriculture scheme to make rainfed "
+            "agriculture sustainable through farm ponds and related "
+            "water-conservation components such as field bund, polythene "
+            "lining, pump set, fencing and micro irrigation."
+        ),
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": date(2026, 12, 3),
+        "created_by": None,
+    },
 ]
 
 PROGRAM_CATEGORY_CODES: dict[str, str] = {
@@ -310,6 +375,8 @@ PROGRAM_CATEGORY_CODES: dict[str, str] = {
     "PM-KISAN": "agriculture",
     "PMFBY": "agriculture",
     "PM-Vidyalaxmi": "education",
+    "Kisan Credit Card (KCC)": "agriculture",
+    "Krishi Bhagya Yojane": "agriculture",
 }
 
 PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -393,6 +460,40 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "url": "https://pmvidyalaxmi.co.in/",
             "section": "Scheme Key Details",
             "date_accessed": date(2026, 12, 3),
+        },
+    ],
+    "Kisan Credit Card (KCC)": [
+        {
+            "source_level": "O1",
+            "title": (
+                'PIB Backgrounder "Kisan Credit Card: Fueling Growth in '
+                'Agriculture", 11 Mar 2026'
+            ),
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2238004",
+            "section": None,
+            "date_accessed": date(2026, 12, 4),
+        },
+        {
+            "source_level": "O1",
+            "title": "RBI 2026 Kisan Credit Card Directions",
+            "url": (
+                "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13522"
+            ),
+            "section": None,
+            "date_accessed": date(2026, 12, 4),
+        },
+    ],
+    "Krishi Bhagya Yojane": [
+        {
+            "source_level": "O1",
+            "title": (
+                "Krishi Bhagya Yojane implementation guidelines 2026-27, "
+                "Karnataka Department of Agriculture (document dated "
+                "08.05.2026); portal home page"
+            ),
+            "url": "https://raitamitra.karnataka.gov.in/en",
+            "section": None,
+            "date_accessed": date(2026, 12, 4),
         },
     ],
 }
@@ -508,6 +609,60 @@ BENEFIT_VARIANT_SEEDS: dict[str, list[dict[str, object]]] = {
             "conditions_json": {"annual_family_income_max": 450000},
         },
     ],
+    "Kisan Credit Card (KCC)": [
+        {
+            "label": "Flexible limit for marginal farmers",
+            "amount_text": (
+                "Flexible limit of Rs 10,000 to Rs 50,000 for marginal "
+                "farmers, fixed for a period of 5 years"
+            ),
+        },
+        {
+            "label": "Concessional interest on short-term crop loans",
+            "amount_text": (
+                "Short-term agri-loans up to Rs 3 lakh at 7% interest; "
+                "additional 3% subvention for timely repayment, reducing the "
+                "effective rate to 4%"
+            ),
+        },
+        {
+            "label": "Collateral-free credit",
+            "amount_text": (
+                "Loans up to Rs 2 lakh per borrower without collateral "
+                "(raised from Rs 1.6 lakh, effective 1 January 2025)"
+            ),
+        },
+    ],
+    "Krishi Bhagya Yojane": [
+        {
+            "label": "Field bund and farm pond",
+            "amount_text": "80% subsidy (General); 90% (SC/ST)",
+        },
+        {
+            "label": "Polythene lining of the farm pond",
+            "amount_text": (
+                "80% subsidy, maximum Rs 70,000 (General); 90%, maximum "
+                "Rs 80,000 (SC/ST)"
+            ),
+        },
+        {
+            "label": "Diesel, petrol or solar pump set (up to 10 HP)",
+            "amount_text": (
+                "80% subsidy (General); 90% (SC/ST); Rs 30,000 incentive for "
+                "farmers using a solar pump set"
+            ),
+        },
+        {
+            "label": "GI wire fencing around the farm pond",
+            "amount_text": "40% subsidy (General); 50% (SC/ST)",
+        },
+        {
+            "label": "Micro irrigation (drip or sprinkler)",
+            "amount_text": (
+                "90% subsidy, through PM-RKVY-PDMC / Atal Bhu Jal guidelines"
+            ),
+        },
+    ],
 }
 
 ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -589,6 +744,32 @@ ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
             "description": (
                 "You must have admission to an eligible quality higher "
                 "education institution on the PM-Vidyalaxmi list in India."
+            ),
+        },
+    ],
+    "Kisan Credit Card (KCC)": [
+        {
+            "question_key": "farming_status",
+            "operator": "in",
+            "value_json": [
+                "owner_cultivator", "tenant_or_sharecropper",
+            ],
+            "description": (
+                "Owner-cultivators, tenant farmers, oral lessees and "
+                "sharecroppers are covered."
+            ),
+        },
+    ],
+    "Krishi Bhagya Yojane": [
+        {
+            "question_key": "farming_status",
+            "operator": "in",
+            "value_json": [
+                "owner_cultivator", "tenant_or_sharecropper",
+            ],
+            "description": (
+                "Guidelines accept applications from interested farmers; a "
+                "cultivated land parcel (RTC/Pahani) is required."
             ),
         },
     ],
@@ -692,6 +873,41 @@ def seed_questions(session: Session) -> tuple[int, int]:
         inserted += 1
     session.flush()
     return inserted, skipped
+
+
+def seed_category_groups(session: Session) -> tuple[int, int, int]:
+    """Ensure groups exist and assign mapped categories that are still NULL."""
+    inserted = 0
+    skipped = 0
+    for code, name, display_order in CATEGORY_GROUP_SEEDS:
+        exists = session.scalar(
+            select(CategoryGroup.id).where(CategoryGroup.code == code)
+        )
+        if exists is not None:
+            skipped += 1
+            continue
+        session.add(
+            CategoryGroup(code=code, name=name, display_order=display_order)
+        )
+        inserted += 1
+    session.flush()
+
+    assigned = 0
+    for category_code, group_code in CATEGORY_GROUP_ASSIGNMENTS.items():
+        group_id = session.scalar(
+            select(CategoryGroup.id).where(CategoryGroup.code == group_code)
+        )
+        if group_id is None:
+            continue
+        category = session.scalar(
+            select(Category).where(Category.code == category_code)
+        )
+        if category is None or category.category_group_id is not None:
+            continue
+        category.category_group_id = group_id
+        assigned += 1
+    session.flush()
+    return inserted, skipped, assigned
 
 
 def update_business_sector_option(session: Session) -> int:
@@ -812,7 +1028,7 @@ def seed_eligibility_rules(session: Session) -> tuple[int, int]:
                     is_exclusion=False,
                     applies_when_json=None,
                     description=str(seed["description"]),
-                    source_section=str(seed["source_section"]),
+                    source_section=seed.get("source_section"),
                     verification_status="verified",
                 )
             )
@@ -830,8 +1046,13 @@ def main() -> None:
             try:
                 counts: dict[str, tuple[int, int]] = {
                     "categories": seed_categories(session),
-                    "questions": seed_questions(session),
                 }
+                (
+                    groups_inserted,
+                    groups_skipped,
+                    groups_assigned,
+                ) = seed_category_groups(session)
+                counts["questions"] = seed_questions(session)
                 questions_updated = update_business_sector_option(session)
                 counts["programs"] = seed_programs(session)
                 counts["program_sources"] = seed_program_sources(session)
@@ -860,6 +1081,11 @@ def main() -> None:
             )
         else:
             print(f"{table}: inserted {inserted}, skipped {skipped}")
+        if table == "categories":
+            print(
+                f"category_groups: inserted {groups_inserted}, "
+                f"skipped {groups_skipped}, assigned {groups_assigned}"
+            )
 
 
 if __name__ == "__main__":

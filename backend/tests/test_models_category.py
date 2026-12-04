@@ -12,6 +12,7 @@ def test_columns_match_dbml() -> None:
     table = Category.__table__
     assert list(table.columns.keys()) == [
         "id", "code", "name", "description", "display_order",
+        "category_group_id",
     ]
     assert table.columns["id"].primary_key is True
     assert table.columns["code"].nullable is False
@@ -45,8 +46,20 @@ def test_code_has_unique_constraint() -> None:
     assert [column.name for column in constraint.columns] == ["code"]
 
 
-def test_no_indexes() -> None:
-    assert Category.__table__.indexes == set()
+def test_category_group_index() -> None:
+    table = Category.__table__
+    assert len(table.indexes) == 1
+    index = next(iter(table.indexes))
+    assert index.name == "ix_categories_category_group_id"
+    assert [column.name for column in index.columns] == ["category_group_id"]
+
+
+def test_category_group_fk_sets_null() -> None:
+    foreign_keys = Category.__table__.columns["category_group_id"].foreign_keys
+    assert len(foreign_keys) == 1
+    fk = next(iter(foreign_keys))
+    assert fk.target_fullname == "category_groups.id"
+    assert fk.ondelete == "SET NULL"
 
 
 def test_registered_in_metadata_after_importing_app_models() -> None:

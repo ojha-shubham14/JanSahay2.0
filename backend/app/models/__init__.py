@@ -1,5 +1,6 @@
 from app.models.base import Base
 from app.models.category import Category
+from app.models.category_group import CategoryGroup
 from app.models.admin_user import AdminUser
 from app.models.question import Question
 from app.models.program import Program
@@ -15,6 +16,7 @@ from app.models.audit_log import AuditLog
 __all__ = [
     "Base",
     "Category",
+    "CategoryGroup",
     "AdminUser",
     "Question",
     "Program",
