@@ -1,0 +1,40 @@
+import type { MouseEvent, ReactNode } from 'react'
+
+import { navigate } from '../hooks/useRoute'
+
+interface LinkProps {
+  to: string
+  children: ReactNode
+  className?: string
+  target?: string
+}
+
+/**
+ * An anchor that keeps same-tab left clicks inside the app. Every other
+ * gesture (modifier keys, middle click, target="_blank") is left to the
+ * browser so open-in-new-tab and copy-link keep working.
+ */
+export function Link({ to, children, className, target }: LinkProps) {
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented) {
+      return
+    }
+    if (event.button !== 0) {
+      return
+    }
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+    if (target === '_blank') {
+      return
+    }
+    event.preventDefault()
+    navigate(to)
+  }
+
+  return (
+    <a href={to} className={className} target={target} onClick={handleClick}>
+      {children}
+    </a>
+  )
+}

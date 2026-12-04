@@ -1,5 +1,6 @@
 import type {
   CategoryGroup,
+  ProgramDetail,
   ProgramListItem,
   ProgramListResponse,
 } from './types'
@@ -88,6 +89,31 @@ function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === 'AbortError'
 }
 
+/**
+ * A failed HTTP response, kept distinct from network failures so pages can
+ * react to a 404 instead of offering a pointless Retry.
+ */
+export class ApiRequestError extends Error {
+  readonly status: number
+  readonly code: string | null
+
+  constructor(status: number, message: string, code: string | null = null) {
+    super(message)
+    this.name = 'ApiRequestError'
+    this.status = status
+    this.code = code
+  }
+}
+
+function errorCodeFromBody(body: unknown): string | null {
+  if (isRecord(body) && isRecord(body.error)) {
+    if (typeof body.error.code === 'string' && body.error.code.trim()) {
+      return body.error.code
+    }
+  }
+  return null
+}
+
 async function requestJson(
   path: string,
   signal?: AbortSignal,
@@ -113,8 +139,10 @@ async function requestJson(
   }
 
   if (!response.ok) {
-    throw new Error(
+    throw new ApiRequestError(
+      response.status,
       messageFromBody(body) ?? `Request failed with status ${response.status}.`,
+      errorCodeFromBody(body),
     )
   }
   if (body === null) {
@@ -157,4 +185,21 @@ export async function getPrograms(
     limit: typeof body.limit === 'number' ? body.limit : limit,
     offset: typeof body.offset === 'number' ? body.offset : 0,
   }
+}
+
+export async function getProgram(
+  programId: number,
+  signal?: AbortSignal,
+): Promise<ProgramDetail> {
+  const body = await requestJson(`/programs/${programId}`, signal)
+  if (
+    !isRecord(body) ||
+    typeof body.id !== 'number' ||
+    !Array.isArray(body.benefit_variants) ||
+    !Array.isArray(body.sources) ||
+    !Array.isArray(body.eligibility_rules)
+  ) {
+    throw new Error('The server returned an unexpected response.')
+  }
+  return body as unknown as ProgramDetail
 }

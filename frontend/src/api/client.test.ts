@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  ApiRequestError,
   getCategoryGroups,
+  getProgram,
   getPrograms,
   messageFromBody,
   toErrorMessage,
@@ -142,5 +144,44 @@ describe('client requests', () => {
     await expect(getPrograms('student')).rejects.toThrow(
       'The server returned an unexpected response.',
     )
+  })
+
+  it('returns a program detail', async () => {
+    const detail = {
+      id: 5,
+      name: 'Test Scheme',
+      benefit_variants: [],
+      sources: [],
+      eligibility_rules: [],
+    }
+    stubFetch(() => Promise.resolve(responseWith(detail)))
+
+    await expect(getProgram(5)).resolves.toMatchObject({ id: 5 })
+  })
+
+  it('keeps a 404 distinguishable from other failures', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        responseWith(
+          {
+            error: {
+              code: 'program_not_found',
+              message: 'Program 99 was not found.',
+              fields: { program_id: 99 },
+            },
+          },
+          { status: 404 },
+        ),
+      ),
+    )
+
+    const error = await getProgram(99).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({
+      status: 404,
+      code: 'program_not_found',
+      message: 'Program 99 was not found.',
+    })
   })
 })

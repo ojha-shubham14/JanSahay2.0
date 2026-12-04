@@ -45,3 +45,47 @@ export interface ProgramListResponse {
   limit: number
   offset: number
 }
+
+export interface BenefitVariant {
+  id: number
+  label: string
+  conditions_json: Record<string, unknown> | null
+  amount_text: string | null
+}
+
+export interface ProgramSource {
+  id: number
+  source_level: string
+  title: string
+  url: string
+  section: string | null
+  date_accessed: string
+}
+
+export interface EligibilityRule {
+  id: number
+  question_id: number
+  operator: string
+  value_json: unknown
+  is_mandatory: boolean
+  is_exclusion: boolean
+  applies_when_json: unknown
+  description: string
+  source_section: string | null
+  verification_status: string
+}
+
+export interface ProgramDetail extends ProgramListItem {
+  purpose: string | null
+  benefit_text: string | null
+  interest_text: string | null
+  tenure_text: string | null
+  implementing_authority: string | null
+  application_window_text: string | null
+  scheme_version: string | null
+  created_at: string
+  updated_at: string
+  benefit_variants: BenefitVariant[]
+  sources: ProgramSource[]
+  eligibility_rules: EligibilityRule[]
+}
