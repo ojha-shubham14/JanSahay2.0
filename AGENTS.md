@@ -20,4 +20,4 @@ Environment: Windows, VS Code, PowerShell. Give commands that work in PowerShell
 Plan first and wait for my approval. Do one small step at a time, on one feature only. Add or update tests with each change. After coding, explain in simple words what changed and why. Do not refactor files I did not mention. Never edit a test just to make it pass. If unsure, ask me (at most 3 questions).
 
 ## Conventions
-API prefix /api/v1. Error body {error: {code, message, fields}}. Python type hints everywhere. TypeScript strict mode, no any. Folders: backend/app/{routers,schemas,services,matching,models,core}, frontend/src/{pages,components,api,types,hooks}.
+API prefix /api/v1. Error body {error: {code, message, fields}}; 422 validation failures use code "validation_error". Python type hints everywhere. TypeScript strict mode, no any. Folders: backend/app/{routers,schemas,services,matching,models,core}, frontend/src/{pages,components,api,types,hooks}.

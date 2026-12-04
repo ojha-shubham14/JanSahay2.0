@@ -3,7 +3,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     APP_ENV: str = "development"
-    DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/jansahay"
+    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/jansahay_dev"
+    TEST_DATABASE_URL: str = (
+        "postgresql+psycopg://postgres:postgres@localhost:5432/jansahay_test"
+    )
     FRONTEND_ORIGIN: str = "http://localhost:5173"
 
     model_config = SettingsConfigDict(
