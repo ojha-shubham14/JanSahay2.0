@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { Link } from './components/Link'
 import { useRoute } from './hooks/useRoute'
+import { MatchPage } from './pages/MatchPage'
 import { SchemeDetailPage } from './pages/SchemeDetailPage'
 import { SchemesPage } from './pages/SchemesPage'
 
@@ -56,6 +57,8 @@ function App() {
     content = (
       <SchemeDetailPage key={rawId} programId={parseProgramId(rawId)} />
     )
+  } else if (path === '/match' || path === '/match/') {
+    content = <MatchPage />
   } else if (path === '/' || path === '') {
     content = <SchemesPage />
   } else {

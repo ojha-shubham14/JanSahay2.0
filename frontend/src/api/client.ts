@@ -1,8 +1,10 @@
 import type {
   CategoryGroup,
+  MatchResponse,
   ProgramDetail,
   ProgramListItem,
   ProgramListResponse,
+  Question,
 } from './types'
 
 const DEFAULT_BASE_URL = 'http://localhost:8000/api/v1'
@@ -96,12 +98,20 @@ function isAbortError(error: unknown): boolean {
 export class ApiRequestError extends Error {
   readonly status: number
   readonly code: string | null
+  /** The `error.fields` object from our error body, when present. */
+  readonly fields: Record<string, unknown> | null
 
-  constructor(status: number, message: string, code: string | null = null) {
+  constructor(
+    status: number,
+    message: string,
+    code: string | null = null,
+    fields: Record<string, unknown> | null = null,
+  ) {
     super(message)
     this.name = 'ApiRequestError'
     this.status = status
     this.code = code
+    this.fields = fields
   }
 }
 
@@ -114,13 +124,36 @@ function errorCodeFromBody(body: unknown): string | null {
   return null
 }
 
+function errorFieldsFromBody(body: unknown): Record<string, unknown> | null {
+  if (
+    isRecord(body) &&
+    isRecord(body.error) &&
+    isRecord(body.error.fields)
+  ) {
+    return body.error.fields
+  }
+  return null
+}
+
+interface RequestJsonOptions {
+  signal?: AbortSignal
+  method?: 'GET' | 'POST'
+  body?: unknown
+}
+
 async function requestJson(
   path: string,
-  signal?: AbortSignal,
+  { signal, method = 'GET', body: requestBody }: RequestJsonOptions = {},
 ): Promise<unknown> {
+  const init: RequestInit = { signal, method }
+  if (requestBody !== undefined) {
+    init.headers = { 'Content-Type': 'application/json' }
+    init.body = JSON.stringify(requestBody)
+  }
+
   let response: Response
   try {
-    response = await fetch(`${apiBaseUrl()}${path}`, { signal })
+    response = await fetch(`${apiBaseUrl()}${path}`, init)
   } catch (error) {
     if (isAbortError(error)) {
       throw error
@@ -143,6 +176,7 @@ async function requestJson(
       response.status,
       messageFromBody(body) ?? `Request failed with status ${response.status}.`,
       errorCodeFromBody(body),
+      errorFieldsFromBody(body),
     )
   }
   if (body === null) {
@@ -154,7 +188,7 @@ async function requestJson(
 export async function getCategoryGroups(
   signal?: AbortSignal,
 ): Promise<CategoryGroup[]> {
-  const body = await requestJson('/category-groups', signal)
+  const body = await requestJson('/category-groups', { signal })
   if (!Array.isArray(body)) {
     throw new Error('The server returned an unexpected response.')
   }
@@ -171,7 +205,7 @@ export async function getPrograms(
   { signal, limit = 20 }: GetProgramsOptions = {},
 ): Promise<ProgramListResponse> {
   const query = `?group=${encodeURIComponent(groupCode)}&limit=${limit}`
-  const body = await requestJson(`/programs${query}`, signal)
+  const body = await requestJson(`/programs${query}`, { signal })
   if (
     !isRecord(body) ||
     !Array.isArray(body.items) ||
@@ -191,7 +225,7 @@ export async function getProgram(
   programId: number,
   signal?: AbortSignal,
 ): Promise<ProgramDetail> {
-  const body = await requestJson(`/programs/${programId}`, signal)
+  const body = await requestJson(`/programs/${programId}`, { signal })
   if (
     !isRecord(body) ||
     typeof body.id !== 'number' ||
@@ -202,4 +236,33 @@ export async function getProgram(
     throw new Error('The server returned an unexpected response.')
   }
   return body as unknown as ProgramDetail
+}
+
+export async function getQuestions(
+  signal?: AbortSignal,
+): Promise<Question[]> {
+  const body = await requestJson('/questions', { signal })
+  if (!Array.isArray(body)) {
+    throw new Error('The server returned an unexpected response.')
+  }
+  return body as Question[]
+}
+
+export async function postMatch(
+  answers: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<MatchResponse> {
+  const body = await requestJson('/match', {
+    method: 'POST',
+    body: { answers },
+    signal,
+  })
+  if (
+    !isRecord(body) ||
+    typeof body.disclaimer !== 'string' ||
+    !Array.isArray(body.results)
+  ) {
+    throw new Error('The server returned an unexpected response.')
+  }
+  return body as unknown as MatchResponse
 }

@@ -89,3 +89,75 @@ export interface ProgramDetail extends ProgramListItem {
   sources: ProgramSource[]
   eligibility_rules: EligibilityRule[]
 }
+
+/**
+ * Matching types mirroring backend/app/schemas/question.py and
+ * backend/app/schemas/match.py.
+ */
+
+export type AnswerType =
+  | 'number'
+  | 'text'
+  | 'boolean'
+  | 'single_choice'
+  | 'multi_choice'
+
+export interface QuestionOption {
+  value: string
+  label: string
+}
+
+export interface Question {
+  id: number
+  category_id: number | null
+  field_key: string
+  label: string
+  why_we_ask: string | null
+  answer_type: AnswerType
+  options_json: QuestionOption[] | null
+  display_order: number
+  help_text: string | null
+  depends_on_key: string | null
+  depends_on_value: string | null
+}
+
+export type MatchOutcome = 'matches' | 'does_not_match' | 'unknown'
+
+export type RuleStatus =
+  | 'satisfied'
+  | 'not_satisfied'
+  | 'needs_verification'
+  | 'not_applicable'
+  | 'excluded'
+  | 'clear'
+
+export interface MatchRequest {
+  answers: Record<string, unknown>
+}
+
+export interface RuleResult {
+  rule_id: number
+  question_code: string
+  description: string
+  status: string
+  is_mandatory: boolean
+  is_exclusion: boolean
+}
+
+export interface MatchResult {
+  program_id: number
+  program_name: string
+  program_status: string
+  outcome: MatchOutcome
+  outcome_label: string
+  category: CategoryRef
+  reason: string
+  rules_checked: number
+  rule_results: RuleResult[]
+  unanswered_question_codes: string[]
+}
+
+export interface MatchResponse {
+  disclaimer: string
+  results: MatchResult[]
+}

@@ -5,7 +5,9 @@ import {
   getCategoryGroups,
   getProgram,
   getPrograms,
+  getQuestions,
   messageFromBody,
+  postMatch,
   toErrorMessage,
 } from './client'
 
@@ -20,9 +22,12 @@ function responseWith(
   } as Response
 }
 
-function stubFetch(handler: (url: string) => Promise<Response>) {
-  const fetchMock = vi.fn((input: RequestInfo | URL) =>
-    handler(String(input)),
+function stubFetch(
+  handler: (url: string, init?: RequestInit) => Promise<Response>,
+) {
+  const fetchMock = vi.fn(
+    (input: RequestInfo | URL, init?: RequestInit) =>
+      handler(String(input), init),
   )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -182,6 +187,112 @@ describe('client requests', () => {
       status: 404,
       code: 'program_not_found',
       message: 'Program 99 was not found.',
+      fields: { program_id: 99 },
+    })
+  })
+
+  it('leaves fields null when the error body has no fields object', async () => {
+    stubFetch(() =>
+      Promise.resolve(responseWith({ detail: 'Not Found' }, { status: 404 })),
+    )
+
+    const error = await getProgram(99).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({ fields: null })
+  })
+})
+
+describe('matching requests', () => {
+  const question = {
+    id: 1,
+    category_id: null,
+    field_key: 'age',
+    label: 'What is your age?',
+    why_we_ask: null,
+    answer_type: 'number',
+    options_json: null,
+    display_order: 1,
+    help_text: null,
+    depends_on_key: null,
+    depends_on_value: null,
+  }
+
+  it('returns questions from a JSON array', async () => {
+    stubFetch(() => Promise.resolve(responseWith([question])))
+
+    await expect(getQuestions()).resolves.toEqual([question])
+  })
+
+  it('rejects a non-array questions response', async () => {
+    stubFetch(() => Promise.resolve(responseWith({ items: [] })))
+
+    await expect(getQuestions()).rejects.toThrow(
+      'The server returned an unexpected response.',
+    )
+  })
+
+  it('posts answers as JSON to /match', async () => {
+    const fetchMock = stubFetch(() =>
+      Promise.resolve(
+        responseWith({ disclaimer: 'Draft comparison only.', results: [] }),
+      ),
+    )
+
+    await postMatch({ age: 30 })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(String(url)).toContain('/match')
+    expect(init).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: { age: 30 } }),
+    })
+  })
+
+  it('rejects an unexpected match response shape', async () => {
+    stubFetch(() =>
+      Promise.resolve(responseWith({ disclaimer: 'x', results: 'nope' })),
+    )
+
+    await expect(postMatch({})).rejects.toThrow(
+      'The server returned an unexpected response.',
+    )
+  })
+
+  it('exposes 422 field errors, including non-string values', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        responseWith(
+          {
+            error: {
+              code: 'validation_error',
+              message: 'Request validation failed',
+              fields: {
+                age: 'Must be a finite number.',
+                answers: { detail: 'not a string' },
+              },
+            },
+          },
+          { status: 422 },
+        ),
+      ),
+    )
+
+    const error = await postMatch({ age: 'x' }).catch(
+      (caught: unknown) => caught,
+    )
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({
+      status: 422,
+      code: 'validation_error',
+      message: 'Request validation failed',
+      fields: {
+        age: 'Must be a finite number.',
+        answers: { detail: 'not a string' },
+      },
     })
   })
 })

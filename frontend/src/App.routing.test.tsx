@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
-import type { CategoryGroup, ProgramDetail, ProgramListItem } from './api/types'
+import type {
+  CategoryGroup,
+  ProgramDetail,
+  ProgramListItem,
+  Question,
+} from './api/types'
+import { MATCH_COPY } from './pages/matchCopy'
 
 const groups: CategoryGroup[] = [
   {
@@ -30,6 +36,20 @@ const listProgram: ProgramListItem = {
   amount_min: null,
   amount_max: null,
   last_verified_on: null,
+}
+
+const question: Question = {
+  id: 1,
+  category_id: null,
+  field_key: 'age',
+  label: 'What is your age?',
+  why_we_ask: null,
+  answer_type: 'number',
+  options_json: null,
+  display_order: 1,
+  help_text: null,
+  depends_on_key: null,
+  depends_on_value: null,
 }
 
 const detail: ProgramDetail = {
@@ -65,6 +85,9 @@ function installFetch() {
     }
     if (url.includes('/category-groups')) {
       return Promise.resolve(jsonResponse(groups))
+    }
+    if (url.includes('/questions')) {
+      return Promise.resolve(jsonResponse([question]))
     }
     if (url.includes('/programs/10')) {
       return Promise.resolve(jsonResponse(detail))
@@ -109,6 +132,19 @@ describe('App routing', () => {
       ).toBe(false)
     },
   )
+
+  it('renders the matching page at /match', async () => {
+    window.history.replaceState({}, '', '/match')
+    installFetch()
+    render(<App />)
+
+    expect(
+      await screen.findByLabelText('What is your age?'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: MATCH_COPY.backToSchemes }),
+    ).toHaveAttribute('href', '/')
+  })
 
   it('opens the detail page from a card link and links back', async () => {
     const fetchMock = installFetch()
