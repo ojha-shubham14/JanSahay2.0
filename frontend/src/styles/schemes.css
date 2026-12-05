@@ -1,25 +1,3 @@
-:root {
-  --page-bg: #f6f7f9;
-  --surface: #ffffff;
-  --border: #d9dee5;
-  --text: #1d2530;
-  --muted: #5b6675;
-  --accent: #1d4ed8;
-  --ok: #157347;
-  --danger: #b42318;
-  --draft-bg: #fff4d6;
-  --draft-text: #7a4d00;
-  --radius: 10px;
-}
-
-body {
-  margin: 0;
-  background: var(--page-bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-}
-
 .page {
   width: min(1100px, 100% - 2rem);
   margin: 0 auto;
@@ -43,11 +21,11 @@ body {
 }
 
 .page__health--ok {
-  color: var(--ok);
+  color: var(--color-ok);
 }
 
 .page__health--down {
-  color: var(--danger);
+  color: var(--color-danger);
 }
 
 .schemes {
@@ -59,7 +37,7 @@ body {
 .schemes__note,
 .scheme-section__note {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
 }
 
 .schemes__error,
@@ -70,9 +48,9 @@ body {
   gap: 0.75rem;
   padding: 1rem;
   border: 1px solid #f1b8b2;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: #fdf1f0;
-  color: var(--danger);
+  color: var(--color-danger);
 }
 
 .schemes__error p,
@@ -112,9 +90,9 @@ body {
   gap: 0.6rem;
   width: 100%;
   padding: 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   box-shadow: 0 1px 2px rgb(16 24 40 / 6%);
 }
 
@@ -135,7 +113,7 @@ body {
 
 .scheme-card__meta {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.9rem;
 }
 
@@ -150,15 +128,15 @@ body {
 }
 
 .status-badge--draft {
-  background: var(--draft-bg);
-  color: var(--draft-text);
+  background: var(--color-draft-bg);
+  color: var(--color-draft-text);
   border: 1px solid #e8c46a;
 }
 
 .status-badge--status {
   background: #eef2f7;
-  color: var(--muted);
-  border: 1px solid var(--border);
+  color: var(--color-muted);
+  border: 1px solid var(--color-line);
 }
 
 .scheme-card__summary {
@@ -168,9 +146,9 @@ body {
 
 .button {
   padding: 0.45rem 0.9rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--color-accent);
   border-radius: 8px;
-  background: var(--accent);
+  background: var(--color-accent);
   color: #ffffff;
   font: inherit;
   font-weight: 600;
@@ -208,7 +186,7 @@ body {
 
 .back-link {
   align-self: flex-start;
-  color: var(--accent);
+  color: var(--color-accent);
   font-weight: 600;
   text-decoration: none;
 }
@@ -237,7 +215,7 @@ body {
 
 .scheme-detail__meta {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.95rem;
 }
 
@@ -251,7 +229,7 @@ body {
   flex-direction: column;
   gap: 0.75rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-line);
 }
 
 .scheme-detail__section h2 {
@@ -261,7 +239,7 @@ body {
 
 .scheme-detail__note {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.9rem;
 }
 
@@ -299,9 +277,9 @@ body {
 
 .variant {
   padding: 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
 .variant__label {
@@ -316,7 +294,7 @@ body {
 .conditions {
   margin: 0;
   padding-left: 1.1rem;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.9rem;
 }
 
@@ -326,7 +304,7 @@ body {
 
 .rule {
   padding-left: 0.75rem;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--color-accent);
 }
 
 .rule__description {
@@ -345,22 +323,22 @@ body {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: #eef2f7;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .tag--exclusion {
   background: #fdf1f0;
-  color: var(--danger);
+  color: var(--color-danger);
 }
 
 .source-list a {
-  color: var(--accent);
+  color: var(--color-accent);
 }
 
 .muted {
-  color: var(--muted);
+  color: var(--color-muted);
 }
 
 .not-found {

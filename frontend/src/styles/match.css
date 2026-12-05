@@ -9,15 +9,15 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
 .schemes__intro-text {
   margin: 0;
   flex: 1 1 18rem;
-  color: var(--muted);
+  color: var(--color-muted);
 }
 
 .schemes__intro-link {
@@ -39,7 +39,7 @@
 
 .match__note {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
 }
 
 .match__error {
@@ -49,9 +49,9 @@
   gap: 0.75rem;
   padding: 1rem;
   border: 1px solid #f1b8b2;
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   background: #fdf1f0;
-  color: var(--danger);
+  color: var(--color-danger);
 }
 
 .match__error p {
@@ -71,7 +71,7 @@
 
 .match-form__note {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.9rem;
 }
 
@@ -86,9 +86,9 @@
   flex-direction: column;
   gap: 0.35rem;
   padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
 .match-field__label {
@@ -97,7 +97,7 @@
 
 .match-field__help {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.88rem;
 }
 
@@ -105,10 +105,10 @@
   width: 100%;
   box-sizing: border-box;
   padding: 0.5rem 0.6rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: #ffffff;
-  color: var(--text);
+  color: var(--color-ink);
   font: inherit;
 }
 
@@ -118,12 +118,12 @@
 }
 
 .match-field__input[aria-invalid='true'] {
-  border-color: var(--danger);
+  border-color: var(--color-danger);
 }
 
 .match-field__error {
   margin: 0;
-  color: var(--danger);
+  color: var(--color-danger);
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -147,17 +147,17 @@
 .match-results__disclaimer {
   margin: 0;
   padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
 .match-results__note {
   margin: 0;
   padding: 0.85rem 1rem;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  color: var(--muted);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-card);
+  color: var(--color-muted);
 }
 
 .match-results__unanswered {
@@ -167,9 +167,9 @@
   gap: 0.6rem;
   padding: 1rem;
   border: 1px solid #e8c46a;
-  border-radius: var(--radius);
-  background: var(--draft-bg);
-  color: var(--draft-text);
+  border-radius: var(--radius-card);
+  background: var(--color-draft-bg);
+  color: var(--color-draft-text);
 }
 
 .match-results__unanswered h3 {
@@ -212,9 +212,9 @@
   gap: 0.75rem;
   width: 100%;
   padding: 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   box-shadow: 0 1px 2px rgb(16 24 40 / 6%);
 }
 
@@ -247,7 +247,7 @@
 
 .match-card__reason {
   margin: 0;
-  color: var(--muted);
+  color: var(--color-muted);
   font-size: 0.92rem;
 }
 
@@ -256,7 +256,7 @@
   flex-direction: column;
   gap: 0.6rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-line);
 }
 
 .match-card__rules-title {
@@ -264,7 +264,7 @@
   font-size: 0.9rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--color-muted);
 }
 
 .match-rule-list {
@@ -278,11 +278,11 @@
 
 .match-rule {
   padding-left: 0.7rem;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--color-accent);
 }
 
 .match-rule--muted {
-  border-left-color: var(--border);
+  border-left-color: var(--color-line);
   opacity: 0.7;
 }
 
@@ -306,9 +306,9 @@
 
 .button--secondary {
   align-self: flex-start;
-  background: var(--surface);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .button--secondary:hover {
