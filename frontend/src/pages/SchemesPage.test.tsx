@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { CategoryGroup, ProgramListItem } from '../api/types'
+import { MATCH_COPY } from './matchCopy'
 import { SchemesPage } from './SchemesPage'
 
 const groups: CategoryGroup[] = [
@@ -98,6 +99,15 @@ afterEach(() => {
 })
 
 describe('SchemesPage', () => {
+  it('links to the matching questionnaire', () => {
+    installFetch()
+    render(<SchemesPage />)
+
+    expect(
+      screen.getByRole('link', { name: MATCH_COPY.title }),
+    ).toHaveAttribute('href', '/match')
+  })
+
   it('renders the three sections in API display order', async () => {
     installFetch()
     render(<SchemesPage />)

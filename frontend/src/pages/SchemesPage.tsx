@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 
 import { getCategoryGroups, toErrorMessage } from '../api/client'
 import type { CategoryGroup } from '../api/types'
+import { Link } from '../components/Link'
 import { SchemeSection } from '../components/SchemeSection'
+import { MATCH_COPY } from './matchCopy'
 
 type PageState =
   | { status: 'loading' }
@@ -43,6 +45,13 @@ export function SchemesPage() {
 
   return (
     <div className="schemes">
+      <div className="schemes__intro">
+        <p className="schemes__intro-text">{MATCH_COPY.listingIntro}</p>
+        <Link to="/match" className="button schemes__intro-link">
+          {MATCH_COPY.title}
+        </Link>
+      </div>
+
       {state.status === 'loading' && (
         <p className="schemes__note" role="status">
           Loading groups…
