@@ -386,6 +386,48 @@ PROGRAM_SEEDS: list[dict[str, object]] = [
         "last_verified_on": date(2026, 12, 3),
         "created_by": None,
     },
+    {
+        "name": "PM Vishwakarma",
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "loan",
+        "purpose": (
+            "Holistic support to artisans and craftspeople through "
+            "collateral-free credit, skill training, modern tools, an "
+            "incentive for digital transactions and market linkage support."
+        ),
+        "summary": (
+            "Central Sector Scheme of the Ministry of Micro, Small and "
+            "Medium Enterprises covering 18 family-based traditional trades "
+            "in the unorganised sector."
+        ),
+        "benefit_text": (
+            "Collateral-free Enterprise Development Loan up to Rs 1,00,000 "
+            "for 18 months; a second tranche up to Rs 2,00,000 for skilled "
+            "beneficiaries; toolkit incentive up to Rs 15,000; training "
+            "stipend of Rs 500 per day; and a digital transaction incentive "
+            "of Re 1 per transaction, up to 100 per month."
+        ),
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": (
+            "5 percent per annum for the beneficiary; an 8 percent interest "
+            "subvention is provided upfront to banks."
+        ),
+        "tenure_text": (
+            "Up to 18 months for the initial Enterprise Development Loan."
+        ),
+        "implementing_authority": (
+            "Ministry of Micro, Small and Medium Enterprises, Government of India"
+        ),
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": None,
+        "created_by": None,
+    },
 ]
 
 PROGRAM_CATEGORY_CODES: dict[str, str] = {
@@ -396,6 +438,7 @@ PROGRAM_CATEGORY_CODES: dict[str, str] = {
     "PM-Vidyalaxmi": "education",
     "Kisan Credit Card (KCC)": "agriculture",
     "Krishi Bhagya Yojane": "agriculture",
+    "PM Vishwakarma": "business",
 }
 
 PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -513,6 +556,22 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "url": "https://raitamitra.karnataka.gov.in/en",
             "section": None,
             "date_accessed": date(2026, 12, 4),
+        },
+    ],
+    "PM Vishwakarma": [
+        {
+            "source_level": "O1",
+            "title": "PM Vishwakarma - Frequently Asked Questions",
+            "url": "https://pmvishwakarma.gov.in/Home/FAQ",
+            "section": "FAQ Q1, Q3, Q5, Q9, Q10, Q12, Q16, Q17, Q18, Q24",
+            "date_accessed": date(2026, 12, 6),
+        },
+        {
+            "source_level": "O1",
+            "title": "PM Vishwakarma portal home page",
+            "url": "https://pmvishwakarma.gov.in/",
+            "section": None,
+            "date_accessed": date(2026, 12, 6),
         },
     ],
 }
@@ -677,6 +736,38 @@ BENEFIT_VARIANT_SEEDS: dict[str, list[dict[str, object]]] = {
             ),
         },
     ],
+    "PM Vishwakarma": [
+        {
+            "label": "Initial Enterprise Development Loan",
+            "amount_text": (
+                "Up to Rs 1,00,000, collateral-free, for a tenure of 18 months"
+            ),
+            "conditions_json": {"loan_amount_max": 100000},
+        },
+        {
+            "label": "Second loan tranche",
+            "amount_text": (
+                "Up to Rs 2,00,000 for skilled beneficiaries who maintain a "
+                "standard loan account and use digital transactions or "
+                "complete Advanced Skill Training"
+            ),
+        },
+        {
+            "label": "Toolkit incentive",
+            "amount_text": "Up to Rs 15,000 at the start of Basic Training",
+        },
+        {
+            "label": "Training stipend",
+            "amount_text": "Rs 500 per day during training",
+        },
+        {
+            "label": "Digital transaction incentive",
+            "amount_text": (
+                "Re 1 per transaction, up to 100 transactions per month, "
+                "credited by Direct Benefit Transfer"
+            ),
+        },
+    ],
 }
 
 ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -781,6 +872,26 @@ ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
             "description": (
                 "Guidelines accept applications from interested farmers; a "
                 "cultivated land parcel (RTC/Pahani) is required."
+            ),
+        },
+    ],
+    "PM Vishwakarma": [
+        {
+            "question_key": "age",
+            "operator": "gte",
+            "value_json": 18,
+            "source_section": "FAQ Q5",
+            "description": (
+                "The minimum age is 18 years on the date of registration."
+            ),
+        },
+        {
+            "question_key": "loan_amount_needed",
+            "operator": "lte",
+            "value_json": 100000,
+            "source_section": "FAQ Q9",
+            "description": (
+                "The initial Enterprise Development Loan is up to Rs 1,00,000."
             ),
         },
     ],
