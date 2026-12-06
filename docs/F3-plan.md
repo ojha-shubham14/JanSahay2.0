@@ -1,5 +1,7 @@
 # F3: Database tables
 
+> **Superseded (6 Dec 2026):** original 8-table draft. The shipped schema has 13 tables and 4 migrations. See `docs/er-diagram.dbml` and `docs/STATUS.md`.
+
 Goal: Make all 8 v1.0 tables in PostgreSQL using Python.
 
 Use: SQLAlchemy 2, Alembic, pytest. Database: jansahay_dev.

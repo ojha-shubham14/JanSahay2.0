@@ -7,8 +7,8 @@
 // Conventions used everywhere:
 //   - every table has an integer primary key called id
 //   - foreign keys are named <table_singular>_id
-//   - allowed values for text columns are in the column note; enforce them
-//     later with CHECK constraints (or Enums) in the Alembic migration
+//   - allowed values for text columns are in the column note; they are enforced
+//     by CHECK constraints in the Alembic migrations (head e7c2b9a4d1f3)
 //   - "delete: cascade"  = delete the parent and its children go too
 //   - "delete: restrict" = block deleting the parent while children exist
 
@@ -35,7 +35,7 @@ Table category_groups {
   name varchar(100) [not null]
   display_order int [not null, default: 0]
 
-  Note: 'Three user-facing groups (student, business, agri) layered over the 7 flat categories. housing, skills, self_employment and other are intentionally ungrouped (NULL).'
+  Note: 'Three groups with codes student, business, agri; their display names are STUDENT, BUSINESS, AGRI. Layered over the 7 flat categories. housing, skills, self_employment and other are intentionally ungrouped (NULL).'
 }
 
 Table categories {
@@ -67,7 +67,7 @@ Table questions {
   depends_on_value varchar(100)
 
   indexes {
-    (category_id, display_order)
+    (category_id, display_order) [name: 'ix_questions_category_id_display_order']
   }
 
   Note: 'Also acts as the field dictionary: rules point to a question.'
@@ -102,7 +102,7 @@ Table programs {
   updated_at timestamp [not null, default: `now()`]
 
   indexes {
-    (status, category_id, govt_level, state_code)
+    (status, category_id, govt_level, state_code) [name: 'ix_programs_status_category_govt_state']
   }
 
   Note: 'operational_status (is the scheme alive?) and status (is our record published?) are different things.'
