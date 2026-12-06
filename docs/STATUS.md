@@ -2,7 +2,9 @@
 
 Last updated: 6 Dec 2026 (docs only)
 
-- Tests: 241 backend, 90 frontend (both suites run on 6 Dec 2026).
+- Tests: 243 backend, 90 frontend (both suites run on 6 Dec 2026).
+- Known warning: pytest prints one pre-existing Starlette/httpx deprecation
+  warning; it is not from project code.
 - Schema truth: `docs/er-diagram.dbml` — 13 tables. Alembic head: `e7c2b9a4d1f3`.
 
 ## Done
@@ -18,6 +20,8 @@ Last updated: 6 Dec 2026 (docs only)
 - Seed (`backend/scripts/seed.py`, idempotent, refuses any database except
   `jansahay_dev`): 7 categories, 3 category groups, 9 questions, 7 programs
   (all `status = 'draft'`), 9 eligibility rules, 9 source rows, 20 benefit variants.
+  It also runs `update_user_visible_wording(session)`, which rewrites four
+  user-visible strings by natural key; a second run updates 0 rows.
 - Read-only APIs:
   - `GET /api/v1/health`
   - `GET /api/v1/categories`
@@ -38,6 +42,8 @@ Last updated: 6 Dec 2026 (docs only)
   (variants, sources, recorded rule descriptions), `/match` (questionnaire and
   results on one route), any other path (not found). The detail page sets
   `document.title` to the program name.
+- UI polish: Tailwind v4 `@theme static` design tokens in
+  `frontend/src/index.css` (colours, radii, shadows, spacing).
 
 ## Not done
 
@@ -52,12 +58,14 @@ Last updated: 6 Dec 2026 (docs only)
 - v1.1+ scope in `Decisions.md` (accounts, saved profiles, alerts, recycling,
   civic router) is not built.
 - Coverage target in `Decisions.md` (20+ programs) is not met: 7 programs exist.
-- 5 user-visible seed strings (`seed.py` lines 192, 241, 587, 743, 745) contain
-  a word forbidden by the wording rule; fix is a separate backend step.
+- 1 user-visible seed string still contains a word forbidden by the wording
+  rule: `source_section` "Scheme Key Details, Eligible Institute/College"
+  (`seed.py` line 757). It is kept on purpose because it may be a quoted portal
+  heading.
 
 ## Decisions in force
 
-- Rules decide matches; no LLM is used. Missing answer = `needs_verification`.
+- Rules decide matches; no AI or language model is used. Missing answer = `needs_verification`.
 - `relationship()` is used only for the category <-> category-group pair
   (`CategoryGroup.categories`, `Category.group`). Every other link is a plain FK column.
 - `eligibility_rules.value_json`, `eligibility_rules.applies_when_json` and
