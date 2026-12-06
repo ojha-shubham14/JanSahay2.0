@@ -1,1 +1,97 @@
 @import "tailwindcss";
+
+@theme static {
+  --color-page: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-line: #d9dee5;
+  --color-line-strong: #c5ccd6;
+  --color-ink: #1d2530;
+  --color-muted: #5b6675;
+  --color-accent: #1d4ed8;
+  --color-accent-strong: #1e40af;
+  --color-on-accent: #ffffff;
+  --color-ok: #157347;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdf1f0;
+  --color-danger-line: #f1b8b2;
+  --color-draft-bg: #fff4d6;
+  --color-draft-text: #7a4d00;
+  --color-draft-line: #e8c46a;
+  --color-neutral-soft: #eef2f7;
+  --color-focus: #1d4ed8;
+
+  --radius-card: 12px;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 6%);
+  --shadow-card-hover: 0 8px 24px rgb(16 24 40 / 10%);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    margin: 0;
+    color: var(--color-ink);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+  }
+
+  h4 {
+    font-size: 1rem;
+  }
+
+  h5 {
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scheme-card,
+    .button,
+    .match-field__input {
+      transition: none;
+    }
+  }
+}
