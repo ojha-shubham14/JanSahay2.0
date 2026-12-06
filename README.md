@@ -7,7 +7,7 @@ financial assistance without knowing a scheme's name. It groups recorded
 programs by category, asks a short set of questions, and shows which programs
 match the recorded rules, which do not, and which need more information.
 
-> **Status:** MVP in development. All 7 recorded programs are drafts; nothing
+> **Status:** MVP in development. All 8 recorded programs are drafts; nothing
 > is published.
 
 > **Disclaimer:** JanSahay is an information and decision-support tool. It does
@@ -34,7 +34,7 @@ match the recorded rules, which do not, and which need more information.
   never counts as a match.
 - The rule engine lives in `backend/app/matching` and imports no web or
   database code.
-- All 7 recorded programs are drafts. Nothing is published.
+- All 8 recorded programs are drafts. Nothing is published.
 - Program data is curated by hand; unknown values are `null`, not guesses.
 - Answers sent to `/match` are not stored or logged.
 
@@ -77,7 +77,7 @@ AGENTS.md       Rules for agents working on the repo
 
 Create two PostgreSQL databases: `jansahay_dev` for the app and seed data, and
 `jansahay_test` for the test suite. The seed script refuses any database other
-than `jansahay_dev` (`backend/scripts/seed.py:790`).
+than `jansahay_dev` (`backend/scripts/seed.py:901`).
 
 ### 2. Backend
 
@@ -187,12 +187,13 @@ failures use `code: "validation_error"`.
 Built:
 
 - Read-only API and the three frontend routes above.
-- Matching over 7 draft programs with rule-level detail.
+- Matching over 8 draft programs with rule-level detail, including PM
+  Vishwakarma.
 
 Not built:
 
 - No admin login and no write APIs.
-- No publish flow: all 7 programs remain drafts.
+- No publish flow: all 8 programs remain drafts.
 - `documents`, `application_steps`, `application_channels` and
   `benefit_components` are empty.
 - The home page renders the 3 category groups only; categories without a group
@@ -207,6 +208,11 @@ Program records are curated by hand from recorded government sources. Each
 program stores its implementing authority; each source row stores a title, URL,
 section and access date. The program detail page lists the recorded sources.
 The dataset is small on purpose and does not claim to list every scheme.
+
+PM Vishwakarma is recorded as a draft with two rules: a minimum age of 18 years
+(FAQ Q5) and the initial loan cap of Rs 1,00,000 (FAQ Q9). Its 18 named trades,
+the prior-loan restriction (PMEGP, PM SVANidhi or Mudra in the past 5 years),
+one member per family, and the government-service exclusion are not modelled.
 
 ## Documentation
 
