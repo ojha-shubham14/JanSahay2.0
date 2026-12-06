@@ -82,6 +82,30 @@ STATE_OPTIONS: list[dict[str, str]] = [
     {"value": "WB", "label": "West Bengal"},
 ]
 
+QUALITY_INSTITUTION_LABEL = (
+    "Have you got admission to a course at an institution on the "
+    "PM-Vidyalaxmi list of quality higher education institutions?"
+)
+
+SVANIDHI_BENEFIT_TEXT = (
+    "Collateral-free working capital loans with credit guarantee "
+    "support; digital cashback up to Rs 1,600; UPI-linked RuPay "
+    "Credit Card up to Rs 30,000 for street vendors who meet the "
+    "scheme conditions."
+)
+
+VIDYALAXMI_LOAN_AMOUNT_TEXT = (
+    "Collateral-free and guarantor-free education loan for "
+    "students admitted to quality higher education "
+    "institutions. Loans up to Rs 7.5 lakh get a 75% government "
+    "credit guarantee."
+)
+
+QUALITY_INSTITUTION_RULE_DESCRIPTION = (
+    "You must have admission to a quality higher "
+    "education institution on the PM-Vidyalaxmi list in India."
+)
+
 QUESTION_SEEDS: list[tuple[str, str, str, str, int]] = [
     (
         "age",
@@ -188,8 +212,7 @@ CATEGORY_QUESTION_SEEDS: list[tuple[str, str, str, str, int, str]] = [
     (
         "admitted_to_quality_institution",
         "single_choice",
-        "Have you got admission to a course at an institution on the "
-        "PM-Vidyalaxmi list of eligible quality higher education institutions?",
+        QUALITY_INSTITUTION_LABEL,
         "The PM-Vidyalaxmi education loan is for students admitted to listed "
         "quality institutions.",
         9,
@@ -235,11 +258,7 @@ PROGRAM_SEEDS: list[dict[str, object]] = [
         "state_code": None,
         "primary_type": "loan",
         "purpose": "Working capital loans for street vendors.",
-        "benefit_text": (
-            "Collateral-free working capital loans with credit guarantee "
-            "support; digital cashback up to Rs 1,600; UPI-linked RuPay "
-            "Credit Card up to Rs 30,000 for eligible vendors."
-        ),
+        "benefit_text": SVANIDHI_BENEFIT_TEXT,
         "amount_min": None,
         "amount_max": 50000,
         "interest_text": (
@@ -582,12 +601,7 @@ BENEFIT_VARIANT_SEEDS: dict[str, list[dict[str, object]]] = {
     "PM-Vidyalaxmi": [
         {
             "label": "Education loan",
-            "amount_text": (
-                "Collateral-free and guarantor-free education loan for "
-                "students admitted to eligible quality higher education "
-                "institutions. Loans up to Rs 7.5 lakh get a 75% government "
-                "credit guarantee."
-            ),
+            "amount_text": VIDYALAXMI_LOAN_AMOUNT_TEXT,
         },
         {
             "label": "3% interest subvention",
@@ -741,10 +755,7 @@ ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
             "operator": "in",
             "value_json": ["yes"],
             "source_section": "Scheme Key Details, Eligible Institute/College",
-            "description": (
-                "You must have admission to an eligible quality higher "
-                "education institution on the PM-Vidyalaxmi list in India."
-            ),
+            "description": QUALITY_INSTITUTION_RULE_DESCRIPTION,
         },
     ],
     "Kisan Credit Card (KCC)": [
@@ -930,6 +941,70 @@ def update_business_sector_option(session: Session) -> int:
     return 1
 
 
+def update_user_visible_wording(session: Session) -> int:
+    """Apply the current wording to the four changed seed fields.
+
+    The seeder only inserts missing rows, so rows that already exist keep
+    their old text. This step updates those four fields in place and is
+    safe to run more than once: a second run finds nothing to change.
+    """
+    updated = 0
+
+    question = session.scalar(
+        select(Question).where(
+            Question.field_key == "admitted_to_quality_institution"
+        )
+    )
+    if question is not None and question.label != QUALITY_INSTITUTION_LABEL:
+        question.label = QUALITY_INSTITUTION_LABEL
+        updated += 1
+
+    svanidhi = session.scalar(
+        select(Program).where(Program.name == "PM SVANidhi")
+    )
+    if (
+        svanidhi is not None
+        and svanidhi.benefit_text != SVANIDHI_BENEFIT_TEXT
+    ):
+        svanidhi.benefit_text = SVANIDHI_BENEFIT_TEXT
+        updated += 1
+
+    vidyalaxmi = session.scalar(
+        select(Program).where(Program.name == "PM-Vidyalaxmi")
+    )
+    if vidyalaxmi is not None:
+        variant = session.scalar(
+            select(BenefitVariant).where(
+                BenefitVariant.program_id == vidyalaxmi.id,
+                BenefitVariant.label == "Education loan",
+            )
+        )
+        if (
+            variant is not None
+            and variant.amount_text != VIDYALAXMI_LOAN_AMOUNT_TEXT
+        ):
+            variant.amount_text = VIDYALAXMI_LOAN_AMOUNT_TEXT
+            updated += 1
+
+        if question is not None:
+            rule = session.scalar(
+                select(EligibilityRule).where(
+                    EligibilityRule.program_id == vidyalaxmi.id,
+                    EligibilityRule.question_id == question.id,
+                )
+            )
+            if (
+                rule is not None
+                and rule.description
+                != QUALITY_INSTITUTION_RULE_DESCRIPTION
+            ):
+                rule.description = QUALITY_INSTITUTION_RULE_DESCRIPTION
+                updated += 1
+
+    session.flush()
+    return updated
+
+
 def seed_programs(session: Session) -> tuple[int, int]:
     """Insert missing programs; return (inserted, skipped)."""
     inserted = 0
@@ -1058,6 +1133,7 @@ def main() -> None:
                 counts["program_sources"] = seed_program_sources(session)
                 counts["benefit_variants"] = seed_benefit_variants(session)
                 counts["eligibility_rules"] = seed_eligibility_rules(session)
+                wording_updated = update_user_visible_wording(session)
                 session.commit()
             except Exception:
                 session.rollback()
@@ -1086,6 +1162,8 @@ def main() -> None:
                 f"category_groups: inserted {groups_inserted}, "
                 f"skipped {groups_skipped}, assigned {groups_assigned}"
             )
+
+    print(f"user_visible_wording: updated {wording_updated}")
 
 
 if __name__ == "__main__":
