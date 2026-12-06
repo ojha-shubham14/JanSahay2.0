@@ -1,53 +1,77 @@
 # JanSahay — Status
 
-Last updated: 1 Dec 2026
+Last updated: 6 Dec 2026 (docs only)
 
-- Branch: `feature/f3-models` (working tree: only `docs/STATUS.md` modified)
-- Last commit: `9c3e1d7 test: add metadata tests for Question`
-- Tests: 92 passed (metadata/unit only, no DB needed; 1 existing warning)
-- Schema truth: `docs/er-diagram.dbml` (12 tables). `docs/F3-plan.md` is stale (8 tables) — ignore it.
+- Tests: 241 backend, 90 frontend (both suites run on 6 Dec 2026).
+- Schema truth: `docs/er-diagram.dbml` — 13 tables. Alembic head: `e7c2b9a4d1f3`.
 
 ## Done
 
-- F1 FastAPI skeleton and F2 React/Vite/Tailwind scaffold merged; health test passes.
-- Models in `backend/app/models/`, all exported in `__init__.py`:
-  `base.py`, `category.py`, `admin_user.py`, `question.py`, `program.py`,
-  `benefit_component.py`, `benefit_variant.py`, `eligibility_rule.py`.
-- `server_default` corrections on admin_user, category, question, program.
-- `backend/app/core/db.py`: `engine` (lazy, `pool_pre_ping`), `SessionLocal`, `get_db()`.
-- Config: `DATABASE_URL` and `TEST_DATABASE_URL` (`postgresql+psycopg`); `.env.example` cleaned
-  (duplicate removed, both URLs listed).
-- `jansahay_test` database exists, reachable, 0 tables (verified 30 Nov).
-- Per-model tests exist for category, admin_user, question, benefit_component, benefit_variant, eligibility_rule,
-  application_step, application_channel, plus `test_core_db.py`.
-- Teaching verification: BenefitComponent, BenefitVariant, ApplicationStep and ApplicationChannel verified
-  against handbook + dbml (PASS); EligibilityRule pending.
-- Step 9 complete: ApplicationStep and ApplicationChannel implemented, registered in `__init__.py`, and both
-  metadata test files created and approved.
+- Backend: FastAPI app with `/api/v1` prefix and error body
+  `{"error": {"code", "message", "fields"}}`; 422 uses `code: "validation_error"`.
+- Data model: 13 tables in `backend/app/models/`, all exported from `__init__.py`.
+- Migrations: `backend/alembic.ini` plus 4 revisions
+  `1f3d0efd0caa -> b7c41d9e2f30 -> d3a8f5c1e7b2 -> e7c2b9a4d1f3`.
+  CHECK constraints are written by hand in the migrations.
+- Test harness: `backend/tests/conftest.py` checks the live database name, exits
+  with `pytest.exit` on a mismatch, and rolls back each test.
+- Seed (`backend/scripts/seed.py`, idempotent, refuses any database except
+  `jansahay_dev`): 7 categories, 3 category groups, 9 questions, 7 programs
+  (all `status = 'draft'`), 9 eligibility rules, 9 source rows, 20 benefit variants.
+- Read-only APIs:
+  - `GET /api/v1/health`
+  - `GET /api/v1/categories`
+  - `GET /api/v1/category-groups`
+  - `GET /api/v1/category-groups/unassigned`
+  - `GET /api/v1/category-groups/by-code/{code}`
+  - `GET /api/v1/category-groups/{group_id}`
+  - `GET /api/v1/questions?category_id=`
+  - `GET /api/v1/programs` (`group`, `category_id`, `category_code`,
+    `government_level`, `status`, `limit`, `offset`)
+  - `GET /api/v1/programs/{program_id}`
+- Matching: pure-Python engine in `backend/app/matching/engine.py` (no web or DB
+  imports). Outcomes: `matches`, `does_not_match`, `unknown`. A missing or unclear
+  answer becomes `needs_verification`; it never counts as a match.
+  `POST /api/v1/match` returns one result per program with rule-level detail and
+  a fixed disclaimer. Answers are not stored or logged.
+- Frontend routes: `/` (programs grouped by category group), `/schemes/:id`
+  (variants, sources, recorded rule descriptions), `/match` (questionnaire and
+  results on one route), any other path (not found). The detail page sets
+  `document.title` to the program name.
 
 ## Not done
 
-- `models/document.py` — user writes this personally; do not create or edit it.
-- Step 10 models: `program_source.py`, `audit_log.py` (blocked).
-- Alembic: no `backend/alembic.ini`, no `backend/migrations/`; CHECK constraints still hand-written TODO.
-- Step 12 test harness: no `conftest.py`; no DB tests against `jansahay_test` yet.
-- Per-model tests for program (category, admin_user and question done).
-- Teaching track: Base taught; Category and AdminUser verified against handbook; Question verified (p. 49) with test written; Program verified (p. 46) with test written, approved and committed. 3 Base questions unanswered.
-- Frontend, API routes, schemas, services, rule engine, seed data: not started.
+- No admin login and no write APIs. Every route is read-only except
+  `POST /api/v1/match`, which only computes a response.
+- Nothing is published: all 7 programs have `status = 'draft'`.
+- Empty tables in the seed: `admin_users`, `audit_log`, `documents`,
+  `application_steps`, `application_channels`, `benefit_components`.
+- The listing renders the 3 category groups only. Categories without a group
+  (housing, skills, self_employment, other) are not shown; the
+  `/category-groups/unassigned` endpoint exists but the UI does not call it.
+- v1.1+ scope in `Decisions.md` (accounts, saved profiles, alerts, recycling,
+  civic router) is not built.
+- Coverage target in `Decisions.md` (20+ programs) is not met: 7 programs exist.
+- 5 user-visible seed strings (`seed.py` lines 192, 241, 587, 743, 745) contain
+  a word forbidden by the wording rule; fix is a separate backend step.
 
 ## Decisions in force
 
-- Rule engine only in `backend/app/matching`; never an LLM; missing answer = NEEDS_VERIFICATION.
-- No `relationship()` — FKs only. One index per index listed in the dbml, explicit `ix_<table>_<col>` names.
-- `eligibility_rules.value_json` / `applies_when_json` use `JSONB(none_as_null=True)`.
-- CHECK constraints go in the migration, hand-written (Alembic does not autogenerate them).
-- DB tests must never touch `jansahay_dev`; guard uses `pytest.exit` (not skip), compares db name with `==`,
-  isolation via `join_transaction_mode="create_savepoint"`, schema via `alembic upgrade head`.
-- Secrets only in `.env`; never open or print `.env`.
+- Rules decide matches; no LLM is used. Missing answer = `needs_verification`.
+- `relationship()` is used only for the category <-> category-group pair
+  (`CategoryGroup.categories`, `Category.group`). Every other link is a plain FK column.
+- `eligibility_rules.value_json`, `eligibility_rules.applies_when_json` and
+  `audit_log.details_json` use `JSONB(none_as_null=True)`.
+- CHECK constraints live in the Alembic migrations, not in the models.
+- DB tests never touch `jansahay_dev`; the guard compares the live name with `==`.
+- Secrets live only in `.env`.
 
-## Next actions (in order)
+## Next actions
 
-1. Verify Program (handbook p. 46) and write my metadata test.
-2. Remaining benefit/rule model checks, then Step 8 document.py (I write it myself).
-3. Alembic config + first migration + CHECK constraints.
-4. Step 12 conftest.py guard + first real DB test.
+
+1. Decide how a program moves from `draft` to `published`; no publishing tool exists.
+2. Fill `documents`, `application_steps`, `application_channels` and
+   `benefit_components` for the 7 programs from official sources, or record that
+   they are intentionally empty.
+3. Decide whether the admin panel and write APIs are in scope for the
+   mini-project submission; if not, move them to Later.
