@@ -35,9 +35,9 @@
 
 .match__title {
   margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 43px;
 }
 
 .match__note {
@@ -148,7 +148,8 @@
 
 .match-results__heading {
   margin: 0;
-  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-size: 1.8125rem;
+  line-height: 40px;
 }
 
 .match-results__heading:focus-visible {
@@ -160,7 +161,7 @@
   margin: 0;
   padding: var(--space-4);
   border: 1px solid var(--color-line);
-  border-left: 4px solid var(--color-accent);
+  border-left: 4px solid var(--color-line-strong);
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
@@ -188,7 +189,9 @@
 
 .match-results__unanswered h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 24px;
 }
 
 .match-results__unanswered p {
@@ -203,8 +206,9 @@
 
 .match-group__title {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 28px;
   letter-spacing: 0;
 }
 
@@ -244,9 +248,9 @@
 
 .match-card__name {
   margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 24px;
   overflow-wrap: anywhere;
 }
 
@@ -262,7 +266,7 @@
 .match-card__outcome {
   margin: 0;
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .match-card__reason {
@@ -301,7 +305,7 @@
 
 .match-rule {
   padding-left: var(--space-3);
-  border-left: 3px solid var(--color-accent);
+  border-left: 3px solid var(--color-line-strong);
 }
 
 .match-rule--muted {
@@ -330,8 +334,8 @@
 
 .button--secondary {
   align-self: flex-start;
-  background: var(--color-surface);
-  border-color: var(--color-accent);
+  background: transparent;
+  border-color: var(--color-accent-strong);
   color: var(--color-accent);
 }
 
@@ -340,7 +344,7 @@
 }
 
 #match-group-matches ~ .match-group__list .match-card__outcome {
-  color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 #match-group-unknown ~ .match-group__list .match-card__outcome {
