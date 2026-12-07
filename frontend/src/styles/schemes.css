@@ -88,8 +88,9 @@
 
 .scheme-section__title {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.8125rem;
+  font-weight: 400;
+  line-height: 40px;
   letter-spacing: 0;
 }
 
@@ -124,9 +125,9 @@
 
 .scheme-card__name {
   margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 24px;
   overflow-wrap: anywhere;
 }
 
@@ -194,14 +195,14 @@
 }
 
 .button {
-  min-height: 40px;
-  padding: var(--space-3) var(--space-4);
+  min-height: 46px;
+  padding: 10px 20px;
   border: 1px solid var(--color-accent);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--color-accent);
   color: var(--color-on-accent);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms ease;
 }
@@ -271,9 +272,9 @@
 
 .scheme-detail__title {
   margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 43px;
 }
 
 .scheme-detail__meta {
@@ -298,8 +299,9 @@
 
 .scheme-detail__section h2 {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 28px;
 }
 
 .scheme-detail__note {
@@ -378,7 +380,7 @@
 
 .rule {
   padding-left: var(--space-3);
-  border-left: 3px solid var(--color-accent);
+  border-left: 3px solid var(--color-line-strong);
 }
 
 .rule__description {
