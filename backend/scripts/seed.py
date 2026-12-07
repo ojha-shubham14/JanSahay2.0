@@ -428,6 +428,89 @@ PROGRAM_SEEDS: list[dict[str, object]] = [
         "last_verified_on": None,
         "created_by": None,
     },
+    {
+        "name": (
+            "Central Sector Scheme of Scholarship for College and "
+            "University Students"
+        ),
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "scholarship",
+        "purpose": None,
+        "summary": (
+            "Central scholarship for college and university students whose "
+            "annual family income is up to Rs 4.5 lakh. Institution, course "
+            "and other conditions are not checked here."
+        ),
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": None,
+        "created_by": None,
+    },
+    {
+        "name": "Top Class Education Scheme for SC Students",
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "scholarship",
+        "purpose": None,
+        "summary": (
+            "Central scholarship for Scheduled Caste students whose annual "
+            "family income is up to Rs 8 lakh. Being on the "
+            "notified-institution list, full-time study and other conditions "
+            "are not checked here."
+        ),
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "active",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": None,
+        "created_by": None,
+    },
+    {
+        "name": (
+            "PM YASASVI Central Sector Scheme of Top Class Education in "
+            "College for OBC, EBC and DNT Students"
+        ),
+        "abbreviation": None,
+        "govt_level": "central",
+        "state_code": None,
+        "primary_type": "scholarship",
+        "purpose": None,
+        "summary": (
+            "Central scholarship meant for OBC, EBC and DNT students whose "
+            "annual family income is up to Rs 2.5 lakh. Your social "
+            "category, institution, course and other conditions are not "
+            "checked here."
+        ),
+        "benefit_text": None,
+        "amount_min": None,
+        "amount_max": None,
+        "interest_text": None,
+        "tenure_text": None,
+        "implementing_authority": None,
+        "operational_status": "unclear",
+        "application_window_text": None,
+        "scheme_version": None,
+        "status": "draft",
+        "last_verified_on": None,
+        "created_by": None,
+    },
 ]
 
 PROGRAM_CATEGORY_CODES: dict[str, str] = {
@@ -439,6 +522,15 @@ PROGRAM_CATEGORY_CODES: dict[str, str] = {
     "Kisan Credit Card (KCC)": "agriculture",
     "Krishi Bhagya Yojane": "agriculture",
     "PM Vishwakarma": "business",
+    (
+        "Central Sector Scheme of Scholarship for College and "
+        "University Students"
+    ): "education",
+    "Top Class Education Scheme for SC Students": "education",
+    (
+        "PM YASASVI Central Sector Scheme of Top Class Education in "
+        "College for OBC, EBC and DNT Students"
+    ): "education",
 }
 
 PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -572,6 +664,85 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "url": "https://pmvishwakarma.gov.in/",
             "section": None,
             "date_accessed": date(2026, 12, 6),
+        },
+    ],
+    (
+        "Central Sector Scheme of Scholarship for College and "
+        "University Students"
+    ): [
+        {
+            "source_level": "O1",
+            "title": (
+                "National Scholarship Portal - All Scholarships "
+                "(CSSS entry)"
+            ),
+            "url": "https://scholarships.gov.in/All-Scholarships",
+            "section": "CSSS entry: scheme status",
+            "date_accessed": date(2026, 12, 7),
+        },
+        {
+            "source_level": "O1",
+            "title": "CSSS scheme guidelines",
+            "url": (
+                "https://scholarships.gov.in/public/schemeGuidelines/"
+                "CSSS_GUIDLINES_07022024_updated.pdf"
+            ),
+            "section": "Page 2, point 5 (income condition)",
+            "date_accessed": date(2026, 12, 7),
+        },
+    ],
+    "Top Class Education Scheme for SC Students": [
+        {
+            "source_level": "O1",
+            "title": (
+                "National Scholarship Portal - All Scholarships "
+                "(Top Class SC entry)"
+            ),
+            "url": "https://scholarships.gov.in/All-Scholarships",
+            "section": "Top Class SC entry: scheme status",
+            "date_accessed": date(2026, 12, 7),
+        },
+        {
+            "source_level": "O1",
+            "title": (
+                "Top Class Education Scheme for SC Students - guidelines"
+            ),
+            "url": (
+                "https://scholarships.gov.in/public/schemeGuidelines/"
+                "Top_Class_Education_Scheme_2018.pdf"
+            ),
+            "section": "Page 1, point 2.a (income and category condition)",
+            "date_accessed": date(2026, 12, 7),
+        },
+    ],
+    (
+        "PM YASASVI Central Sector Scheme of Top Class Education in "
+        "College for OBC, EBC and DNT Students"
+    ): [
+        {
+            "source_level": "O1",
+            "title": (
+                "National Scholarship Portal - All Scholarships "
+                "(YASASVI Top Class entry)"
+            ),
+            "url": "https://scholarships.gov.in/All-Scholarships",
+            "section": (
+                "YASASVI entry: scheme status "
+                "(exact status line not captured)"
+            ),
+            "date_accessed": date(2026, 12, 7),
+        },
+        {
+            "source_level": "O1",
+            "title": (
+                "PM YASASVI Top Class Education in College - guidelines"
+            ),
+            "url": (
+                "https://scholarships.gov.in/public/schemeGuidelines/"
+                "ApprovedmodifieddraftofTopClassCollege.pdf"
+            ),
+            "section": "Page 1, point 3(i) (income condition)",
+            "date_accessed": date(2026, 12, 7),
         },
     ],
 }
@@ -892,6 +1063,54 @@ ELIGIBILITY_RULE_SEEDS: dict[str, list[dict[str, object]]] = {
             "source_section": "FAQ Q9",
             "description": (
                 "The initial Enterprise Development Loan is up to Rs 1,00,000."
+            ),
+        },
+    ],
+    (
+        "Central Sector Scheme of Scholarship for College and "
+        "University Students"
+    ): [
+        {
+            "question_key": "annual_family_income",
+            "operator": "lte",
+            "value_json": 450000,
+            "source_section": "Guidelines page 2, point 5",
+            "description": (
+                "Your total annual family income must be up to Rs 4.5 lakh."
+            ),
+        },
+    ],
+    "Top Class Education Scheme for SC Students": [
+        {
+            "question_key": "social_category",
+            "operator": "in",
+            "value_json": ["sc"],
+            "source_section": "Guidelines page 1, point 2.a",
+            "description": (
+                "Your social category must be Scheduled Caste (SC)."
+            ),
+        },
+        {
+            "question_key": "annual_family_income",
+            "operator": "lte",
+            "value_json": 800000,
+            "source_section": "Guidelines page 1, point 2.a",
+            "description": (
+                "Your total annual family income must be up to Rs 8 lakh."
+            ),
+        },
+    ],
+    (
+        "PM YASASVI Central Sector Scheme of Top Class Education in "
+        "College for OBC, EBC and DNT Students"
+    ): [
+        {
+            "question_key": "annual_family_income",
+            "operator": "lte",
+            "value_json": 250000,
+            "source_section": "Guidelines page 1, point 3(i)",
+            "description": (
+                "Your total annual family income must be up to Rs 2.5 lakh."
             ),
         },
     ],
