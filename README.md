@@ -75,9 +75,31 @@ AGENTS.md       Rules for agents working on the repo
 
 ### 1. Databases
 
-Create two PostgreSQL databases: `jansahay_dev` for the app and seed data, and
-`jansahay_test` for the test suite. The seed script refuses any database other
-than `jansahay_dev` (`backend/scripts/seed.py:901`).
+Create a login role `jansahay_app` and two databases owned by it:
+`jansahay_dev` for the app and seed data, and `jansahay_test` for the test
+suite. From PowerShell, using a PostgreSQL superuser (use the full path if
+`psql` is not on PATH):
+
+```powershell
+$psql = "C:\Program Files\PostgreSQL\16\bin\psql.exe"
+
+& $psql -U postgres -h localhost -p 5432 -d postgres -c "CREATE ROLE jansahay_app LOGIN PASSWORD 'PASSWORD';"
+& $psql -U postgres -h localhost -p 5432 -d postgres -c "CREATE DATABASE jansahay_dev OWNER jansahay_app;"
+& $psql -U postgres -h localhost -p 5432 -d postgres -c "CREATE DATABASE jansahay_test OWNER jansahay_app;"
+```
+
+CREATE ROLE and CREATE DATABASE fail if the role or database already exists. These three commands were not run exactly as written; the steps after them (alembic upgrade head, seed, test-database schema command, pytest) were checked on a fresh database on 6 Dec 2026.
+
+If `psql` is on PATH, run the same three `psql` commands without `& $psql`.
+Use the same password in both URLs in `backend/.env`:
+
+```text
+postgresql+psycopg://jansahay_app:PASSWORD@localhost:5432/jansahay_dev
+postgresql+psycopg://jansahay_app:PASSWORD@localhost:5432/jansahay_test
+```
+
+The seed script refuses any database other than `jansahay_dev` (guard
+`assert_dev_database` in `backend/scripts/seed.py`).
 
 ### 2. Backend
 
@@ -103,7 +125,7 @@ The API runs at http://localhost:8000, with interactive docs at
 http://localhost:8000/docs.
 
 > Note: `alembic upgrade head` and the test-database schema command in the
-> Tests section are unverified on a fresh database.
+> Tests section were checked on a fresh database on 6 Dec 2026.
 
 The seed prints one line per table plus `user_visible_wording: updated N`. It is
 idempotent; a second run updates 0 wording rows.
@@ -150,7 +172,7 @@ npm test
 
 The backend suite needs the `jansahay_test` database and its schema. If that
 database has no tables, create the schema with this command from `backend`
-(unverified on a fresh database):
+(checked on a fresh database on 6 Dec 2026):
 
 ```powershell
 .\venv\Scripts\python.exe -c "from app.config import settings; settings.DATABASE_URL = settings.TEST_DATABASE_URL; from alembic import command; from alembic.config import Config; command.upgrade(Config('alembic.ini'), 'head')"
