@@ -7,7 +7,7 @@ financial assistance without knowing a scheme's name. It groups recorded
 programs by category, asks a short set of questions, and shows which programs
 match the recorded rules, which do not, and which need more information.
 
-> **Status:** MVP in development. All 8 recorded programs are drafts; nothing
+> **Status:** MVP in development. All 11 recorded programs are drafts; nothing
 > is published.
 
 > **Disclaimer:** JanSahay is an information and decision-support tool. It does
@@ -27,6 +27,34 @@ match the recorded rules, which do not, and which need more information.
   variants, sources and rule descriptions.
 - **No storage:** answers sent to `/match` are not stored or logged.
 
+## Implemented vs planned
+
+Everything below describes this repository only. All 11 recorded programs are
+drafts and none is published; no official source is treated as confirmed here.
+Matches come only from the deterministic rules in `backend/app/matching`.
+
+| Area | Status | Evidence (file path) |
+|---|---|---|
+| Category-group listing (home page) | Implemented | `frontend/src/pages/SchemesPage.tsx` |
+| Category-group API | Implemented | `backend/app/routers/category_groups.py` |
+| Questionnaire at `/match` | Implemented | `frontend/src/pages/MatchPage.tsx` |
+| Deterministic rule engine | Implemented | `backend/app/matching/engine.py` |
+| Match API (`POST /api/v1/match`) | Implemented | `backend/app/routers/match.py` |
+| Rule-by-rule result cards | Implemented | `frontend/src/components/MatchResultCard.tsx` |
+| Program detail page | Implemented | `frontend/src/pages/SchemeDetailPage.tsx` |
+| Read-only program API | Implemented | `backend/app/routers/programs.py` |
+| Draft badge "Draft · not verified" | Implemented | `frontend/src/components/StatusBadge.tsx` |
+| Database schema (13 tables, 4 migrations) | Implemented | `backend/migrations/versions/` |
+| Seed data per `seed.py`: 7 categories, 3 groups, 9 questions, 11 programs, 17 sources, 25 variants, 15 rules | Implemented | `backend/scripts/seed.py` |
+| Backend tests | Implemented | `backend/tests/` |
+| Frontend tests | Implemented | `frontend/src/pages/` (`*.test.ts(x)` files) |
+| No database writes found on the match path (code read; no dedicated test named) | Implemented | `backend/app/routers/match.py`, `backend/app/services/match_service.py` |
+| Need selector (frontend) | Planned | — |
+| Admin panel | Planned | — |
+| Source notes column (quote/page/caveat) | Planned | — |
+| More state schemes (Vidyasiri, Karnataka SC Post-Matric) | Planned | — |
+| Rule-level unverified handling | Planned | — |
+
 ## Hard rules
 
 - Matches are decided only by deterministic rules; no AI or language model is
@@ -34,7 +62,7 @@ match the recorded rules, which do not, and which need more information.
   never counts as a match.
 - The rule engine lives in `backend/app/matching` and imports no web or
   database code.
-- All 8 recorded programs are drafts. Nothing is published.
+- All 11 recorded programs are drafts. Nothing is published.
 - Program data is curated by hand; unknown values are `null`, not guesses.
 - Answers sent to `/match` are not stored or logged.
 
@@ -209,13 +237,13 @@ failures use `code: "validation_error"`.
 Built:
 
 - Read-only API and the three frontend routes above.
-- Matching over 8 draft programs with rule-level detail, including PM
+- Matching over 11 draft programs with rule-level detail, including PM
   Vishwakarma.
 
 Not built:
 
 - No admin login and no write APIs.
-- No publish flow: all 8 programs remain drafts.
+- No publish flow: all 11 programs remain drafts.
 - `documents`, `application_steps`, `application_channels` and
   `benefit_components` are empty.
 - The home page renders the 3 category groups only; categories without a group
