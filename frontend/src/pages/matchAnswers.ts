@@ -9,6 +9,7 @@
 import type { Question } from '../api/types'
 
 import { MATCH_COPY } from './matchCopy'
+import type { MatchCopy } from './matchCopy'
 
 export type AnswerDraft = Record<string, string>
 
@@ -33,6 +34,7 @@ const NUMBER_PATTERN = /^\d+(\.\d+)?$/
 export function buildAnswers(
   questions: Question[],
   draft: AnswerDraft,
+  copy: MatchCopy = MATCH_COPY,
 ): BuildAnswersResult {
   const answers: Record<string, unknown> = {}
   const errors: Record<string, string> = {}
@@ -50,12 +52,12 @@ export function buildAnswers(
 
     if (question.answer_type === 'number') {
       if (!NUMBER_PATTERN.test(value)) {
-        errors[question.field_key] = MATCH_COPY.errors.numberFormat
+        errors[question.field_key] = copy.errors.numberFormat
         continue
       }
       const parsed = Number(value)
       if (!Number.isFinite(parsed)) {
-        errors[question.field_key] = MATCH_COPY.errors.numberTooLarge
+        errors[question.field_key] = copy.errors.numberTooLarge
         continue
       }
       answers[question.field_key] = parsed
@@ -66,7 +68,7 @@ export function buildAnswers(
       const options = question.options_json ?? []
       const allowed = options.some((option) => option.value === value)
       if (!allowed) {
-        errors[question.field_key] = MATCH_COPY.errors.optionRequired
+        errors[question.field_key] = copy.errors.optionRequired
         continue
       }
       answers[question.field_key] = value

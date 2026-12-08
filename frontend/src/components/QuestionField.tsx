@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import type { Question } from '../api/types'
-import { MATCH_COPY } from '../pages/matchCopy'
+import { useLanguageOrDefault } from '../i18n/languageContext'
 
 interface QuestionFieldProps {
   question: Question
@@ -24,6 +24,7 @@ export function QuestionField({
   onChange,
 }: QuestionFieldProps) {
   const controlRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null)
+  const copy = useLanguageOrDefault().dict.match
 
   useEffect(() => {
     if (shouldFocus) {
@@ -101,7 +102,7 @@ export function QuestionField({
           }
           onChange={(event) => handleChange(event.target.value)}
         >
-          <option value="">{MATCH_COPY.notAnsweredOption}</option>
+          <option value="">{copy.notAnsweredOption}</option>
           {(question.options_json ?? []).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

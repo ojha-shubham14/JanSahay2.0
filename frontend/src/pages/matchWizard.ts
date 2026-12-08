@@ -8,6 +8,7 @@
 import type { Question } from '../api/types'
 
 import { MATCH_COPY } from './matchCopy'
+import type { MatchCopy } from './matchCopy'
 
 export const WIZARD_PAGE_COUNT = 3
 
@@ -150,11 +151,12 @@ export function isMoneyField(fieldKey: string): boolean {
 export function answerText(
   question: Question,
   draft: Record<string, string>,
+  copy: MatchCopy = MATCH_COPY,
 ): string {
   const raw = draft[question.field_key]
   const value = typeof raw === 'string' ? raw.trim() : ''
   if (value === '') {
-    return MATCH_COPY.notAnsweredOption
+    return copy.notAnsweredOption
   }
 
   if (question.answer_type === 'single_choice') {

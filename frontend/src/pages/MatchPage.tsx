@@ -13,10 +13,12 @@ import type { MatchResponse, MatchResult, Question } from '../api/types'
 import { Link } from '../components/Link'
 import { MatchResults } from '../components/MatchResults'
 import { QuestionField } from '../components/QuestionField'
+import { useLanguageOrDefault } from '../i18n/languageContext'
 import { SearchFlowContext } from '../state/searchFlowContext'
 
 import { buildAnswers } from './matchAnswers'
 import { MATCH_COPY } from './matchCopy'
+import type { MatchCopy } from './matchCopy'
 import {
   allWizardQuestions,
   isSupportedQuestion,
@@ -54,6 +56,7 @@ interface MappedValidation {
 function mapValidationErrors(
   fields: Record<string, unknown> | null,
   questions: Question[],
+  copy: MatchCopy = MATCH_COPY,
 ): MappedValidation {
   const renderedKeys = new Set(
     questions.filter(isSupportedQuestion).map((question) => question.field_key),
@@ -66,7 +69,7 @@ function mapValidationErrors(
       const message =
         typeof value === 'string' && value.trim() !== ''
           ? value
-          : MATCH_COPY.errors.genericField
+          : copy.errors.genericField
       if (renderedKeys.has(key)) {
         fieldErrors[key] = message
       } else {
@@ -76,7 +79,7 @@ function mapValidationErrors(
   }
 
   if (Object.keys(fieldErrors).length === 0 && formParts.length === 0) {
-    formParts.push(MATCH_COPY.errors.submitForm)
+    formParts.push(copy.errors.submitForm)
   }
 
   return {
@@ -104,6 +107,8 @@ export function MatchPage() {
   // the context directly keeps the page renderable on its own (no category).
   const searchFlow = useContext(SearchFlowContext)
   const category = searchFlow?.category ?? null
+  const { dict } = useLanguageOrDefault()
+  const copy = dict.match
 
   const [questionsState, setQuestionsState] = useState<QuestionsState>({
     status: 'loading',
@@ -190,7 +195,7 @@ export function MatchPage() {
   }
 
   function validateQuestions(questions: Question[]): boolean {
-    const { errors } = buildAnswers(questions, draft)
+    const { errors } = buildAnswers(questions, draft, copy)
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
       setSubmitProblem(null)
@@ -218,7 +223,7 @@ export function MatchPage() {
       return
     }
 
-    const { answers, errors } = buildAnswers(wizardQuestions, draft)
+    const { answers, errors } = buildAnswers(wizardQuestions, draft, copy)
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
       setSubmitProblem(null)
@@ -288,7 +293,7 @@ export function MatchPage() {
         return
       }
       if (error instanceof ApiRequestError && error.status === 422) {
-        const mapped = mapValidationErrors(error.fields, wizardQuestions)
+        const mapped = mapValidationErrors(error.fields, wizardQuestions, copy)
         setFieldErrors(mapped.fieldErrors)
         setSubmitProblem(
           mapped.formMessage === null
@@ -348,7 +353,7 @@ export function MatchPage() {
   function renderFields(questions: Question[]) {
     if (questions.length === 0) {
       return (
-        <p className="wizard-step__empty">{MATCH_COPY.noQuestionsHere}</p>
+        <p className="wizard-step__empty">{copy.noQuestionsHere}</p>
       )
     }
     return (
@@ -383,7 +388,7 @@ export function MatchPage() {
                 className="button"
                 onClick={() => void submitAnswers()}
               >
-                {MATCH_COPY.retry}
+                {copy.retry}
               </button>
             )}
           </div>
@@ -393,7 +398,7 @@ export function MatchPage() {
           {step === 1 && (
             <>
               <h2 className="wizard-step__title">
-                {MATCH_COPY.commonQuestions}
+                {copy.commonQuestions}
               </h2>
               {renderFields(split.common)}
             </>
@@ -402,7 +407,7 @@ export function MatchPage() {
           {step === 2 && (
             <>
               <h2 className="wizard-step__title">
-                {category?.name ?? MATCH_COPY.categoryQuestions}
+                {category?.name ?? copy.categoryQuestions}
               </h2>
               {renderFields(split.category)}
             </>
@@ -431,11 +436,11 @@ export function MatchPage() {
                   className="button button--secondary"
                   onClick={goBack}
                 >
-                  {MATCH_COPY.back}
+                  {copy.back}
                 </button>
               )}
               <button type="submit" className="button" disabled={submitting}>
-                {MATCH_COPY.next}
+                {copy.next}
               </button>
             </div>
           )}
@@ -447,28 +452,32 @@ export function MatchPage() {
   return (
     <div className="match">
       <Link to="/" className="back-link">
-        {MATCH_COPY.backToSchemes}
+        {copy.backToSchemes}
       </Link>
 
-      <h1 className="match__title">{MATCH_COPY.title}</h1>
+      <h1 className="match__title">{copy.title}</h1>
+
+      {view === 'wizard' && (
+        <p className="match__note">{dict.landing.englishNote}</p>
+      )}
 
       {questionsState.status === 'loading' && (
         <p className="match__note" role="status">
-          {MATCH_COPY.loadingQuestions}
+          {copy.loadingQuestions}
         </p>
       )}
 
       {questionsState.status === 'error' && (
         <div className="match__error">
           <p role="alert">
-            {MATCH_COPY.questionsErrorHeading} {questionsState.message}
+            {copy.questionsErrorHeading} {questionsState.message}
           </p>
           <button
             type="button"
             className="button"
             onClick={handleRetryQuestions}
           >
-            {MATCH_COPY.retry}
+            {copy.retry}
           </button>
         </div>
       )}
