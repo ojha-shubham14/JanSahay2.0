@@ -14,6 +14,7 @@ import type {
   MatchResult,
   Question,
 } from '../api/types'
+import { SearchFlowContext } from '../state/searchFlowContext'
 
 import { MatchPage } from './MatchPage'
 import { MATCH_COPY, findForbiddenWords } from './matchCopy'
@@ -65,6 +66,38 @@ const textQuestion: Question = {
 
 const questions: Question[] = [ageQuestion, stateQuestion, textQuestion]
 
+const categoryQuestion: Question = {
+  id: 4,
+  category_id: 1,
+  field_key: 'social_category',
+  label: 'Which social category applies?',
+  why_we_ask: null,
+  answer_type: 'single_choice',
+  options_json: [{ value: 'general', label: 'General' }],
+  display_order: 1,
+  help_text: null,
+  depends_on_key: null,
+  depends_on_value: null,
+}
+
+const educationCategory = {
+  code: 'education',
+  id: 1,
+  name: 'Education',
+} as const
+
+function renderWithCategory(
+  category: { code: string; id: number; name: string } | null,
+) {
+  return render(
+    <SearchFlowContext.Provider
+      value={{ category, setCategory: () => {} }}
+    >
+      <MatchPage />
+    </SearchFlowContext.Provider>,
+  )
+}
+
 function makeResult(
   overrides: Partial<MatchResult> &
     Pick<MatchResult, 'program_id' | 'program_name' | 'outcome'>,
@@ -96,6 +129,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 interface FetchOptions {
   questions?: (signal?: AbortSignal) => Promise<Response>
   match?: (body: unknown, signal?: AbortSignal) => Promise<Response>
+  programs?: (url: string, signal?: AbortSignal) => Promise<Response>
 }
 
 function installFetch(options: FetchOptions = {}) {
@@ -114,6 +148,11 @@ function installFetch(options: FetchOptions = {}) {
           ? options.match(body, init?.signal ?? undefined)
           : Promise.resolve(jsonResponse(emptyResponse()))
       }
+      if (url.includes('/programs')) {
+        return options.programs
+          ? options.programs(url, init?.signal ?? undefined)
+          : Promise.resolve(jsonResponse({ detail: 'Not Found' }, 404))
+      }
       return Promise.resolve(jsonResponse({ detail: 'Not Found' }, 404))
     },
   )
@@ -131,12 +170,57 @@ async function readyForm(): Promise<HTMLElement> {
   return screen.findByLabelText(ageQuestion.label)
 }
 
+function currentProgress(): string {
+  for (const node of screen.queryAllByRole('status')) {
+    const text = (node.textContent ?? '').trim()
+    if (/^[123]\/3$/.test(text)) {
+      return text
+    }
+  }
+  return ''
+}
+
+/**
+ * Walk the wizard to the review page and submit. If a page blocks on
+ * validation, stop where the wizard stopped; the caller's assertions still
+ * see the same error state as before the wizard existed.
+ */
 async function submit(): Promise<void> {
   const user = userEvent.setup()
-  const button = await screen.findByRole('button', {
-    name: MATCH_COPY.submit,
+
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('button', { name: MATCH_COPY.next }) ??
+        screen.queryByRole('button', { name: MATCH_COPY.seeResults }),
+    ).not.toBeNull(),
+  )
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const before = currentProgress()
+    const next = screen.queryByRole('button', { name: MATCH_COPY.next })
+    if (next === null) {
+      break
+    }
+    await user.click(next)
+    await waitFor(() => {
+      const progressChanged = currentProgress() !== before
+      const errorShown = screen.queryAllByRole('alert').length > 0
+      expect(progressChanged || errorShown).toBe(true)
+    })
+    if (
+      currentProgress() === before &&
+      screen.queryAllByRole('alert').length > 0
+    ) {
+      return
+    }
+  }
+
+  const seeResults = screen.queryByRole('button', {
+    name: MATCH_COPY.seeResults,
   })
-  await user.click(button)
+  if (seeResults !== null) {
+    await user.click(seeResults)
+  }
 }
 
 afterEach(() => {
@@ -245,9 +329,7 @@ describe('MatchPage form', () => {
       screen.getByLabelText(stateQuestion.label),
       'KA',
     )
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     await waitFor(() =>
       expect(posted).toEqual({ answers: { age: 42, state: 'KA' } }),
@@ -260,9 +342,7 @@ describe('MatchPage form', () => {
     render(<MatchPage />)
 
     await user.type(await readyForm(), '12abc')
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     expect(
       screen.getByText(MATCH_COPY.errors.numberFormat),
@@ -276,10 +356,18 @@ describe('MatchPage form', () => {
       resolveMatch = resolve
     })
     const fetchMock = installFetch({ match: () => pending })
+    const user = userEvent.setup()
     render(<MatchPage />)
 
+    await user.click(
+      await screen.findByRole('button', { name: MATCH_COPY.next }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: MATCH_COPY.next }),
+    )
+
     const submitButton = await screen.findByRole('button', {
-      name: MATCH_COPY.submit,
+      name: MATCH_COPY.seeResults,
     })
     const form = submitButton.closest('form')
     expect(form).not.toBeNull()
@@ -320,9 +408,7 @@ describe('MatchPage form', () => {
     render(<MatchPage />)
 
     await user.type(await readyForm(), '33')
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     expect(
       await screen.findByText(
@@ -345,12 +431,9 @@ describe('MatchPage form', () => {
         return new Promise<Response>(() => {})
       },
     })
-    const user = userEvent.setup()
     const { unmount } = render(<MatchPage />)
 
-    await user.click(
-      await screen.findByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
     await waitFor(() => expect(signal).toBeDefined())
 
     unmount()
@@ -381,9 +464,7 @@ describe('MatchPage form', () => {
     render(<MatchPage />)
 
     await user.type(await readyForm(), '42')
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     expect(
       await screen.findByText('Must be a finite number.'),
@@ -415,9 +496,7 @@ describe('MatchPage form', () => {
     render(<MatchPage />)
 
     await user.type(await readyForm(), '42')
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     const messages = await screen.findAllByText(
       MATCH_COPY.errors.genericField,
@@ -574,9 +653,7 @@ describe('MatchPage results', () => {
       await screen.findByLabelText(stateQuestion.label),
       'KA',
     )
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     expect(
       await screen.findByRole('heading', {
@@ -661,9 +738,7 @@ describe('MatchPage results', () => {
     render(<MatchPage />)
 
     await user.type(await readyForm(), '42')
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     expect(
       await screen.findByText(
@@ -702,9 +777,7 @@ describe('MatchPage results', () => {
     render(<MatchPage />)
 
     await user.type(await readyForm(), '42')
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.submit }),
-    )
+    await submit()
 
     await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading })
     expect(
@@ -716,10 +789,23 @@ describe('MatchPage results', () => {
 describe('MatchPage authored text', () => {
   it('uses no forbidden words on the rendered form', async () => {
     installFetch()
+    const user = userEvent.setup()
     render(<MatchPage />)
 
     await readyForm()
+    expect(findForbiddenWords(document.body.textContent ?? '')).toEqual([])
 
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+
+    expect(await screen.findByText(MATCH_COPY.noQuestionsHere))
+      .toBeInTheDocument()
+    expect(findForbiddenWords(document.body.textContent ?? '')).toEqual([])
+
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+
+    expect(
+      await screen.findByRole('heading', { name: MATCH_COPY.reviewHeading }),
+    ).toBeInTheDocument()
     expect(findForbiddenWords(document.body.textContent ?? '')).toEqual([])
   })
 
@@ -757,5 +843,235 @@ describe('MatchPage authored text', () => {
     const pageText = document.body.textContent ?? ''
     expect(pageText).toContain('Draft · not verified')
     expect(findForbiddenWords(pageText)).toEqual([])
+  })
+})
+
+describe('MatchPage wizard', () => {
+  function installWizardFetch(options: FetchOptions = {}) {
+    return installFetch({
+      ...options,
+      questions:
+        options.questions ??
+        (() => Promise.resolve(jsonResponse([...questions, categoryQuestion]))),
+    })
+  }
+
+  it('walks three pages with progress and the right questions on each', async () => {
+    installWizardFetch()
+    const user = userEvent.setup()
+    renderWithCategory(educationCategory)
+
+    expect(await screen.findByText(MATCH_COPY.progress(1, 3)))
+      .toBeInTheDocument()
+    expect(screen.getByLabelText(ageQuestion.label)).toBeInTheDocument()
+    expect(
+      screen.queryByLabelText(categoryQuestion.label),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+
+    expect(screen.getByText(MATCH_COPY.progress(2, 3))).toBeInTheDocument()
+    expect(screen.getByLabelText(categoryQuestion.label)).toBeInTheDocument()
+    expect(screen.queryByLabelText(ageQuestion.label)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+
+    expect(screen.getByText(MATCH_COPY.progress(3, 3))).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: MATCH_COPY.reviewHeading }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows answers on review, changes one page, then submits once', async () => {
+    let posted: unknown = null
+    installWizardFetch({
+      match: (body) => {
+        posted = body
+        return Promise.resolve(jsonResponse(emptyResponse()))
+      },
+    })
+    const user = userEvent.setup()
+    renderWithCategory(educationCategory)
+
+    await user.type(await readyForm(), '42')
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+    await user.selectOptions(
+      screen.getByLabelText(categoryQuestion.label),
+      'general',
+    )
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+
+    expect(screen.getByText('42')).toBeInTheDocument()
+    expect(screen.getByText('General')).toBeInTheDocument()
+
+    const changeButtons = screen.getAllByRole('button', {
+      name: MATCH_COPY.changePage,
+    })
+    await user.click(changeButtons[0] as HTMLElement)
+
+    expect(screen.getByText(MATCH_COPY.progress(1, 3))).toBeInTheDocument()
+    expect(screen.getByLabelText(ageQuestion.label)).toHaveValue('42')
+
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+    await user.click(
+      screen.getByRole('button', { name: MATCH_COPY.seeResults }),
+    )
+
+    await waitFor(() =>
+      expect(posted).toEqual({
+        answers: { age: 42, social_category: 'general' },
+      }),
+    )
+  })
+
+  it('shows every category question and filters nothing without a category', async () => {
+    const fetchMock = installWizardFetch()
+    const user = userEvent.setup()
+    render(<MatchPage />)
+
+    await user.click(
+      await screen.findByRole('button', { name: MATCH_COPY.next }),
+    )
+    expect(screen.getByLabelText(categoryQuestion.label)).toBeInTheDocument()
+
+    await submit()
+    await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading })
+
+    expect(
+      fetchMock.mock.calls.filter(([input]) =>
+        String(input).includes('/programs'),
+      ),
+    ).toHaveLength(0)
+  })
+
+  it('filters results by program id for the chosen category', async () => {
+    const programUrls: string[] = []
+    const results: MatchResult[] = [
+      makeResult({
+        program_id: 1,
+        program_name: 'Outside Category',
+        outcome: 'matches',
+      }),
+      makeResult({
+        program_id: 2,
+        program_name: 'Inside Category',
+        outcome: 'matches',
+      }),
+    ]
+    installWizardFetch({
+      match: () =>
+        Promise.resolve(
+          jsonResponse({ disclaimer: 'Draft comparison only.', results }),
+        ),
+      programs: (url) => {
+        programUrls.push(url)
+        return Promise.resolve(
+          jsonResponse({ items: [{ id: 2 }], total: 1, limit: 100, offset: 0 }),
+        )
+      },
+    })
+    renderWithCategory(educationCategory)
+
+    await submit()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Inside Category' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Outside Category' }),
+    ).not.toBeInTheDocument()
+    expect(programUrls).toHaveLength(1)
+    expect(programUrls[0]).toContain('category_code=education')
+    expect(programUrls[0]).toContain('limit=100')
+  })
+
+  it('shows all results with a note when the category filter fails', async () => {
+    installWizardFetch({
+      match: () =>
+        Promise.resolve(
+          jsonResponse({
+            disclaimer: 'Draft comparison only.',
+            results: [
+              makeResult({
+                program_id: 1,
+                program_name: 'Kept Result',
+                outcome: 'matches',
+              }),
+            ],
+          }),
+        ),
+      programs: () =>
+        Promise.resolve(
+          jsonResponse(
+            {
+              error: {
+                code: 'server_error',
+                message: 'Programs are unavailable.',
+                fields: {},
+              },
+            },
+            500,
+          ),
+        ),
+    })
+    renderWithCategory(educationCategory)
+
+    await submit()
+
+    expect(
+      await screen.findByRole('heading', { name: 'Kept Result' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(MATCH_COPY.filterUnavailable)).toBeInTheDocument()
+  })
+
+  it('sends Change answers to the page holding the first unanswered question', async () => {
+    installWizardFetch({
+      match: () =>
+        Promise.resolve(
+          jsonResponse({
+            disclaimer: 'Draft comparison only.',
+            results: [
+              makeResult({
+                program_id: 1,
+                program_name: 'Program',
+                outcome: 'matches',
+                unanswered_question_codes: ['social_category'],
+              }),
+            ],
+          }),
+        ),
+    })
+    const user = userEvent.setup()
+    renderWithCategory(educationCategory)
+
+    await submit()
+    await screen.findByRole('heading', { name: MATCH_COPY.unansweredHeading })
+
+    await user.click(
+      screen.getByRole('button', { name: MATCH_COPY.changeAnswers }),
+    )
+
+    expect(screen.getByText(MATCH_COPY.progress(2, 3))).toBeInTheDocument()
+    expect(screen.getByLabelText(categoryQuestion.label)).toHaveFocus()
+  })
+
+  it('keeps answers out of the URL and browser storage', async () => {
+    const fetchMock = installWizardFetch()
+    const user = userEvent.setup()
+    renderWithCategory(educationCategory)
+
+    await user.type(await readyForm(), '42')
+    await submit()
+
+    await waitFor(() => expect(matchCalls(fetchMock)).toBe(1))
+
+    expect(window.location.search).toBe('')
+    expect(window.localStorage.length).toBe(0)
+    expect(
+      Object.keys(window.sessionStorage).every(
+        (key) => key === 'janshay.lang' || key === 'jansahay.lang',
+      ),
+    ).toBe(true)
   })
 })

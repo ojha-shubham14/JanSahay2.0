@@ -4,6 +4,7 @@ import {
   ApiRequestError,
   getCategoryGroups,
   getProgram,
+  getProgramIdsByCategory,
   getPrograms,
   getQuestions,
   messageFromBody,
@@ -294,5 +295,88 @@ describe('matching requests', () => {
         answers: { detail: 'not a string' },
       },
     })
+  })
+})
+
+describe('getProgramIdsByCategory', () => {
+  it('requests one category page and returns its ids', async () => {
+    const fetchMock = stubFetch(() =>
+      Promise.resolve(
+        responseWith({
+          items: [{ id: 4 }, { id: 9 }],
+          total: 2,
+          limit: 100,
+          offset: 0,
+        }),
+      ),
+    )
+
+    const ids = await getProgramIdsByCategory('education')
+
+    expect(ids).toEqual(new Set([4, 9]))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url] = fetchMock.mock.calls[0]
+    expect(String(url)).toContain('category_code=education')
+    expect(String(url)).toContain('limit=100')
+    expect(String(url)).toContain('offset=0')
+  })
+
+  it('follows offset until every reported row is read', async () => {
+    const fetchMock = stubFetch((url) => {
+      if (url.includes('offset=2')) {
+        return Promise.resolve(
+          responseWith({
+            items: [{ id: 7 }],
+            total: 3,
+            limit: 100,
+            offset: 2,
+          }),
+        )
+      }
+      return Promise.resolve(
+        responseWith({
+          items: [{ id: 4 }, { id: 5 }],
+          total: 3,
+          limit: 100,
+          offset: 0,
+        }),
+      )
+    })
+
+    const ids = await getProgramIdsByCategory('health')
+
+    expect(ids).toEqual(new Set([4, 5, 7]))
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain('offset=2')
+  })
+
+  it('rejects an unexpected programs response shape', async () => {
+    stubFetch(() => Promise.resolve(responseWith({ items: 'nope' })))
+
+    await expect(getProgramIdsByCategory('education')).rejects.toThrow(
+      'The server returned an unexpected response.',
+    )
+  })
+
+  it('rejects with a readable message when the request fails', async () => {
+    stubFetch(() => Promise.reject(new TypeError('Failed to fetch')))
+
+    await expect(getProgramIdsByCategory('education')).rejects.toThrow(
+      'Could not reach the server. Check that the backend is running.',
+    )
+  })
+
+  it('passes an abort through instead of hiding it', async () => {
+    const controller = new AbortController()
+    controller.abort()
+    const abortError = new DOMException('Aborted', 'AbortError')
+    stubFetch(() => Promise.reject(abortError))
+
+    const error = await getProgramIdsByCategory(
+      'education',
+      controller.signal,
+    ).catch((caught: unknown) => caught)
+
+    expect(error).toBe(abortError)
   })
 })
