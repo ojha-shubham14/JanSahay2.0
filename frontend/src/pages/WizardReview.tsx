@@ -1,6 +1,7 @@
 import type { Question } from '../api/types'
+import { useLanguageOrDefault } from '../i18n/languageContext'
 
-import { MATCH_COPY } from './matchCopy'
+import type { MatchCopy } from './matchCopy'
 import { answerText } from './matchWizard'
 
 interface WizardReviewProps {
@@ -18,11 +19,13 @@ function ReviewGroup({
   title,
   questions,
   draft,
+  copy,
   onChange,
 }: {
   title: string
   questions: Question[]
   draft: Record<string, string>
+  copy: MatchCopy
   onChange: () => void
 }) {
   return (
@@ -30,17 +33,17 @@ function ReviewGroup({
       <div className="wizard-review__header">
         <h3 className="wizard-review__title">{title}</h3>
         <button type="button" className="button button--secondary" onClick={onChange}>
-          {MATCH_COPY.changePage}
+          {copy.changePage}
         </button>
       </div>
 
       {questions.length === 0 ? (
-        <p className="wizard-review__empty">{MATCH_COPY.noQuestionsHere}</p>
+        <p className="wizard-review__empty">{copy.noQuestionsHere}</p>
       ) : (
         <div className="wizard-review__list">
           {questions.map((question) => {
-            const text = answerText(question, draft)
-            const empty = text === MATCH_COPY.notAnsweredOption
+            const text = answerText(question, draft, copy)
+            const empty = text === copy.notAnsweredOption
             return (
               <div className="wizard-review__row" key={question.field_key}>
                 <p className="wizard-review__label">{question.label}</p>
@@ -75,22 +78,26 @@ export function WizardReview({
   onChangePage,
   onBack,
 }: WizardReviewProps) {
+  const copy = useLanguageOrDefault().dict.match
+
   return (
     <div className="wizard-review">
-      <h2 className="wizard-step__title">{MATCH_COPY.reviewHeading}</h2>
-      <p className="match-form__note">{MATCH_COPY.reviewNote}</p>
+      <h2 className="wizard-step__title">{copy.reviewHeading}</h2>
+      <p className="match-form__note">{copy.reviewNote}</p>
 
       <ReviewGroup
-        title={MATCH_COPY.commonQuestions}
+        title={copy.commonQuestions}
         questions={common}
         draft={draft}
+        copy={copy}
         onChange={() => onChangePage(1)}
       />
 
       <ReviewGroup
-        title={categoryName ?? MATCH_COPY.categoryQuestions}
+        title={categoryName ?? copy.categoryQuestions}
         questions={category}
         draft={draft}
+        copy={copy}
         onChange={() => onChangePage(2)}
       />
 
@@ -100,10 +107,10 @@ export function WizardReview({
           className="button button--secondary"
           onClick={onBack}
         >
-          {MATCH_COPY.back}
+          {copy.back}
         </button>
         <button type="submit" className="button" disabled={submitting}>
-          {submitting ? MATCH_COPY.submitting : MATCH_COPY.seeResults}
+          {submitting ? copy.submitting : copy.seeResults}
         </button>
       </div>
     </div>
