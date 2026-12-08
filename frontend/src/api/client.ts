@@ -87,7 +87,7 @@ export function toErrorMessage(error: unknown): string {
   return 'Something went wrong. Please try again.'
 }
 
-function isAbortError(error: unknown): boolean {
+export function isAbortError(error: unknown): boolean {
   if (error instanceof Error) {
     return error.name === 'AbortError'
   }
