@@ -1025,6 +1025,45 @@ describe('MatchPage wizard', () => {
     expect(screen.getByText(MATCH_COPY.filterUnavailable)).toBeInTheDocument()
   })
 
+  it('keeps the page stable when the category filter aborts', async () => {
+    const holder: { reject: ((reason?: unknown) => void) | null } = { reject: null }
+    installWizardFetch({
+      match: () =>
+        Promise.resolve(
+          jsonResponse({
+            disclaimer: 'Draft comparison only.',
+            results: [
+              makeResult({
+                program_id: 1,
+                program_name: 'Kept Result',
+                outcome: 'matches',
+              }),
+            ],
+          }),
+        ),
+      programs: () =>
+        new Promise<Response>((_resolve, reject) => {
+          holder.reject = reject
+        }),
+    })
+    renderWithCategory(educationCategory)
+
+    await submit()
+    await waitFor(() => expect(holder.reject).not.toBeNull())
+
+    const reject = holder.reject
+    await act(async () => {
+      reject?.(new DOMException('aborted', 'AbortError'))
+    })
+
+    expect(
+      screen.queryByText(MATCH_COPY.filterUnavailable),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: MATCH_COPY.reviewHeading }),
+    ).toBeInTheDocument()
+  })
+
   it('sends Change answers to the page holding the first unanswered question', async () => {
     installWizardFetch({
       match: () =>

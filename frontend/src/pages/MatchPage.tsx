@@ -5,6 +5,7 @@ import {
   ApiRequestError,
   getProgramIdsByCategory,
   getQuestions,
+  isAbortError,
   postMatch,
   toErrorMessage,
 } from '../api/client'
@@ -96,10 +97,6 @@ function collectUnansweredCodes(results: MatchResult[]): string[] {
     }
   }
   return codes
-}
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof Error && error.name === 'AbortError'
 }
 
 export function MatchPage() {
