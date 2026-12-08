@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { IntroAnimation } from './components/IntroAnimation'
 import { LanguageGate } from './components/LanguageGate'
 import { Link } from './components/Link'
+import { ThemeSwitcher } from './components/ThemeSwitcher'
 import { useRoute } from './hooks/useRoute'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { useLanguage } from './i18n/languageContext'
@@ -11,6 +12,7 @@ import { MatchPage } from './pages/MatchPage'
 import { SchemeDetailPage } from './pages/SchemeDetailPage'
 import { SchemesPage } from './pages/SchemesPage'
 import { SearchFlowProvider } from './state/SearchFlowProvider'
+import { ThemeProvider } from './theme/ThemeProvider'
 
 const MAX_PROGRAM_ID = 2147483647
 
@@ -75,6 +77,7 @@ function AppShell() {
     <main className="page">
       <header className="page__header">
         <h1 className="page__title">JanSahay</h1>
+        <ThemeSwitcher />
       </header>
 
       {content}
@@ -84,11 +87,13 @@ function AppShell() {
 
 function App() {
   return (
-    <LanguageProvider>
-      <SearchFlowProvider>
-        <AppShell />
-      </SearchFlowProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <SearchFlowProvider>
+          <AppShell />
+        </SearchFlowProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   )
 }
 

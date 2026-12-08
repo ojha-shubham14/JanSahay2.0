@@ -94,6 +94,16 @@
   border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-ui),
+    border-color var(--transition-ui), transform var(--transition-ui);
+}
+
+@media (hover: hover) {
+  .gate:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-card-hover);
+    transform: var(--lift-hover);
+  }
 }
 
 .gate__title {
@@ -119,19 +129,32 @@
 .gate__option {
   min-height: 46px;
   padding: 10px 20px;
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid var(--color-field-border);
   border-radius: 6px;
   background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--transition-ui),
+    background-color var(--transition-ui), color var(--transition-ui);
 }
 
 .gate__option:hover {
   border-color: var(--color-accent);
-  background: var(--color-neutral-soft);
+  background: var(--color-accent-pastel);
+  color: var(--color-accent-pastel-ink);
+}
+
+.gate__option:active {
+  border-color: var(--color-accent-active);
+  background: var(--color-accent-pastel);
+  color: var(--color-accent-pastel-ink);
+}
+
+.gate__option:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* Landing page */
@@ -172,12 +195,21 @@
   border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-ui),
+    border-color var(--transition-ui), transform var(--transition-ui);
+}
+
+@media (hover: hover) {
+  .choice-card:not(.choice-card--disabled):hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-card-hover);
+    transform: var(--lift-hover);
+  }
 }
 
 .choice-card--disabled {
   background: var(--color-neutral-soft);
   color: var(--color-muted);
-  box-shadow: none;
 }
 
 .choice-card--disabled .choice-card__title {
@@ -233,22 +265,29 @@
   width: 100%;
   box-sizing: border-box;
   padding: var(--space-3);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-field-border);
   border-radius: 8px;
-  background: var(--color-surface);
+  background: var(--color-field-bg);
   color: var(--color-ink);
   font: inherit;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color var(--transition-ui),
+    background-color var(--transition-ui), box-shadow var(--transition-ui);
 }
 
 .landing__select:hover {
-  border-color: var(--color-line-strong);
+  border-color: var(--color-field-border-hover);
 }
 
 .landing__select:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 1px;
-  border-color: var(--color-accent);
+  border-color: var(--color-focus);
+}
+
+.landing__select:disabled {
+  background: var(--color-field-bg-disabled);
+  color: var(--color-muted);
+  cursor: not-allowed;
 }
 
 .landing__note {
@@ -292,8 +331,15 @@
     opacity: 1;
   }
 
+  .choice-card,
+  .gate,
   .gate__option,
   .landing__select {
     transition: none;
+  }
+
+  .choice-card:not(.choice-card--disabled):hover,
+  .gate:hover {
+    transform: none;
   }
 }
