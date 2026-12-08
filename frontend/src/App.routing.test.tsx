@@ -147,6 +147,7 @@ describe('App routing', () => {
   })
 
   it('opens the detail page from a card link and links back', async () => {
+    window.history.replaceState({}, '', '/schemes')
     const fetchMock = installFetch()
     const user = userEvent.setup()
     render(<App />)

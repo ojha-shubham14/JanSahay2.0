@@ -1,0 +1,180 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { CategoryGroup } from '../api/types'
+import { LanguageProvider } from '../i18n/LanguageProvider'
+import { useSearchFlow } from '../state/searchFlowContext'
+import { SearchFlowProvider } from '../state/SearchFlowProvider'
+import { LandingPage } from './LandingPage'
+
+const groups: CategoryGroup[] = [
+  {
+    id: 1,
+    code: 'student',
+    name: 'STUDENT',
+    display_order: 1,
+    categories: [{ id: 11, code: 'education', name: 'Education' }],
+  },
+  {
+    id: 2,
+    code: 'business',
+    name: 'BUSINESS',
+    display_order: 2,
+    categories: [{ id: 12, code: 'business', name: 'Business' }],
+  },
+  {
+    id: 3,
+    code: 'agri',
+    name: 'AGRI',
+    display_order: 3,
+    categories: [{ id: 13, code: 'agriculture', name: 'Agriculture' }],
+  },
+]
+
+function CategoryProbe() {
+  const { category } = useSearchFlow()
+  return <p data-testid="chosen-category">{category?.code ?? 'none'}</p>
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    text: () => Promise.resolve(JSON.stringify(body)),
+  } as Response
+}
+
+function installFetch(body: CategoryGroup[] = groups) {
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    if (String(input).includes('/category-groups')) {
+      return Promise.resolve(jsonResponse(body))
+    }
+    return Promise.resolve(jsonResponse({ detail: 'Not Found' }, 404))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+function renderLanding() {
+  return render(
+    <LanguageProvider>
+      <SearchFlowProvider>
+        <LandingPage />
+        <CategoryProbe />
+      </SearchFlowProvider>
+    </LanguageProvider>,
+  )
+}
+
+async function waitForGroups() {
+  await waitFor(() =>
+    expect(screen.queryByText('Loading categories…')).not.toBeInTheDocument(),
+  )
+}
+
+beforeEach(() => {
+  window.history.replaceState({}, '', '/')
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  window.history.replaceState({}, '', '/')
+})
+
+describe('LandingPage', () => {
+  it('asks what to search for and shows the English-content note', async () => {
+    installFetch()
+    renderLanding()
+
+    expect(
+      screen.getByRole('heading', { name: 'What do you want to search for?' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Government Schemes' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Scheme names, rules and sources are shown in English as recorded.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('offers Education, Agriculture and Business in the dropdown', () => {
+    installFetch()
+    renderLanding()
+
+    const select = screen.getByLabelText('Category')
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Choose a category', 'Education', 'Agriculture', 'Business'])
+  })
+
+  it('keeps Continue disabled until a category is chosen', () => {
+    installFetch()
+    renderLanding()
+
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  })
+
+  it('sets the category in memory and navigates to /match', async () => {
+    const fetchMock = installFetch()
+    const user = userEvent.setup()
+    renderLanding()
+    await waitForGroups()
+
+    await user.selectOptions(screen.getByLabelText('Category'), 'education')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    await waitFor(() =>
+      expect(screen.getByTestId('chosen-category')).toHaveTextContent(
+        'education',
+      ),
+    )
+    expect(window.location.pathname).toBe('/match')
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes('/category-groups'),
+      ),
+    ).toBe(true)
+    expect(window.sessionStorage.length).toBe(0)
+  })
+
+  it('reports a category that the API does not resolve', async () => {
+    installFetch(groups.filter((group) => group.code !== 'business'))
+    const user = userEvent.setup()
+    renderLanding()
+    await waitForGroups()
+
+    await user.selectOptions(screen.getByLabelText('Category'), 'business')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(
+      await screen.findByRole('alert'),
+    ).toHaveTextContent('That category could not be loaded. Please try again.')
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByTestId('chosen-category')).toHaveTextContent('none')
+  })
+
+  it('shows a disabled Coming soon card that claims no working feature', () => {
+    installFetch()
+    renderLanding()
+
+    const heading = screen.getByRole('heading', {
+      name: 'Recycling and civic issues',
+    })
+    const card = heading.closest('section')
+    expect(card).not.toBeNull()
+
+    expect(card).toHaveAttribute('aria-disabled', 'true')
+    expect(within(card as HTMLElement).queryAllByRole('button')).toHaveLength(0)
+    expect(within(card as HTMLElement).queryAllByRole('link')).toHaveLength(0)
+    expect(card).toHaveTextContent('Coming soon')
+    expect(card).toHaveTextContent(
+      'not available yet',
+    )
+  })
+})
