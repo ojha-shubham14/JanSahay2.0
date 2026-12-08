@@ -10,6 +10,8 @@
  * apply, deadline, and any date about a program.
  */
 
+import { matchStrings, type MatchCopy } from '../pages/matchCopy'
+
 import type { LanguageCode } from './types'
 
 export interface LandingCopy {
@@ -44,6 +46,7 @@ export interface Dictionary {
     system: string
   }
   landing: LandingCopy
+  match: MatchCopy
 }
 
 /** Language names are proper nouns, so they read the same in every dictionary. */
@@ -91,6 +94,7 @@ const en: Dictionary = {
     categoryError: 'That category could not be loaded. Please try again.',
     loading: 'Loading categories…',
   },
+  match: matchStrings,
 }
 
 // Draft translation, needs native review.
@@ -129,6 +133,61 @@ const hi: Dictionary = {
       'योजनाओं के नाम, नियम और स्रोत जैसा दर्ज है वैसे अंग्रेज़ी में दिखाए जाते हैं।',
     categoryError: 'श्रेणी लोड नहीं हो सकी। फिर से कोशिश करें।',
     loading: 'श्रेणियाँ लोड हो रही हैं…',
+  },
+  match: {
+    title: 'मेरे लिए योजनाएँ खोजें',
+    listingIntro:
+      'Answer a few optional questions to compare your answers with the recorded draft rules.',
+    backToSchemes: '← योजनाओं पर वापस जाएँ',
+    loadingQuestions: 'प्रश्न लोड हो रहे हैं…',
+    questionsErrorHeading: 'प्रश्न लोड नहीं हो सके।',
+    retry: 'फिर से कोशिश करें',
+    formIntro: 'Answer any questions you can. Every question is optional.',
+    formNote: 'Your answers are not saved.',
+    notAnsweredOption: 'उत्तर नहीं दिया गया',
+    submit: 'See recorded draft rules',
+    submitting: 'जाँच हो रही है…',
+    next: 'आगे',
+    back: 'पीछे',
+    changePage: 'बदलें',
+    seeResults: 'परिणाम देखें',
+    commonQuestions: 'सामान्य प्रश्न',
+    categoryQuestions: 'श्रेणी के प्रश्न',
+    reviewHeading: 'अपने उत्तरों की समीक्षा करें',
+    reviewNote: 'परिणाम देखने से पहले अपने उत्तर जाँचें। कुछ भी सहेजा नहीं जाता।',
+    noQuestionsHere: 'यहाँ कोई प्रश्न दर्ज नहीं है।',
+    filterUnavailable:
+      'श्रेणी फ़िल्टर लागू नहीं हो सका, इसलिए सभी दर्ज ड्राफ़्ट कार्यक्रम दिखाए जा रहे हैं।',
+    resultsHeading: 'परिणाम',
+    changeAnswers: 'उत्तर बदलें',
+    unansweredHeading: 'स्पष्ट परिणाम के लिए इनका उत्तर दें',
+    unaffectedHeading: 'इन उत्तरों का किसी परिणाम पर असर नहीं पड़ा:',
+    noResults: 'अभी कोई कार्यक्रम दर्ज नहीं है।',
+    rulesHeading: 'जाँचे गए दर्ज ड्राफ़्ट नियम',
+    outcomeGroups: {
+      matches: 'दर्ज ड्राफ़्ट नियमों से मेल खाते कार्यक्रम',
+      unknown: 'पर्याप्त जानकारी नहीं',
+      does_not_match: 'दर्ज ड्राफ़्ट नियमों से मेल नहीं खाते कार्यक्रम',
+    },
+    ruleStatus: {
+      satisfied: 'शर्त पूरी हुई',
+      not_satisfied: 'शर्त पूरी नहीं हुई',
+      needs_verification: 'जाँच आवश्यक',
+      not_applicable: 'आपके उत्तरों से संबंधित नहीं',
+      excluded: 'Excluded by this condition',
+      clear: 'Condition passed',
+    },
+    tags: {
+      mandatory: 'अनिवार्य',
+      exclusion: 'बहिष्करण',
+    },
+    errors: {
+      numberFormat: 'संख्या में केवल अंक लिखें।',
+      numberTooLarge: 'छोटी संख्या लिखें।',
+      optionRequired: 'सूची में दिए विकल्पों में से एक चुनें।',
+      genericField: 'कृपया इस उत्तर को जाँचें।',
+      submitForm: 'कृपया अपने उत्तर जाँचें।',
+    },
   },
 }
 
@@ -170,6 +229,63 @@ const kn: Dictionary = {
     categoryError: 'ವರ್ಗವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     loading: 'ವರ್ಗಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…',
   },
+  match: {
+    title: 'ನನಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ',
+    listingIntro:
+      'Answer a few optional questions to compare your answers with the recorded draft rules.',
+    backToSchemes: '← ಯೋಜನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ',
+    loadingQuestions: 'ಪ್ರಶ್ನೆಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…',
+    questionsErrorHeading: 'ಪ್ರಶ್ನೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
+    retry: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+    formIntro: 'Answer any questions you can. Every question is optional.',
+    formNote: 'Your answers are not saved.',
+    notAnsweredOption: 'ಉತ್ತರ ನೀಡಿಲ್ಲ',
+    submit: 'See recorded draft rules',
+    submitting: 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…',
+    next: 'ಮುಂದೆ',
+    back: 'ಹಿಂದೆ',
+    changePage: 'ಬದಲಿಸಿ',
+    seeResults: 'ಫಲಿತಾಂಶಗಳನ್ನು ನೋಡಿ',
+    commonQuestions: 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು',
+    categoryQuestions: 'ವರ್ಗದ ಪ್ರಶ್ನೆಗಳು',
+    reviewHeading: 'ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ',
+    reviewNote:
+      'ಫಲಿತಾಂಶಗಳನ್ನು ನೋಡುವ ಮೊದಲು ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ಏನನ್ನೂ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.',
+    noQuestionsHere: 'ಇಲ್ಲಿ ಯಾವುದೇ ಪ್ರಶ್ನೆಗಳು ದಾಖಲಾಗಿಲ್ಲ.',
+    filterUnavailable:
+      'ವರ್ಗ ಫಿಲ್ಟರ್ ಅನ್ನು ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಎಲ್ಲಾ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
+    resultsHeading: 'ಫಲಿತಾಂಶಗಳು',
+    changeAnswers: 'ಉತ್ತರಗಳನ್ನು ಬದಲಿಸಿ',
+    unansweredHeading: 'ಸ್ಪಷ್ಟ ಫಲಿತಾಂಶಕ್ಕಾಗಿ ಇವುಗಳಿಗೆ ಉತ್ತರಿಸಿ',
+    unaffectedHeading:
+      'ಈ ಉತ್ತರಗಳು ಯಾವುದೇ ಫಲಿತಾಂಶದ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರಲಿಲ್ಲ:',
+    noResults: 'ಇನ್ನೂ ಯಾವುದೇ ಕಾರ್ಯಕ್ರಮಗಳು ದಾಖಲಾಗಿಲ್ಲ.',
+    rulesHeading: 'ಪರಿಶೀಲಿಸಿದ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳು',
+    outcomeGroups: {
+      matches: 'ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವ ಕಾರ್ಯಕ್ರಮಗಳು',
+      unknown: 'ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಇಲ್ಲ',
+      does_not_match: 'ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದದ ಕಾರ್ಯಕ್ರಮಗಳು',
+    },
+    ruleStatus: {
+      satisfied: 'ಷರತ್ತು ಪೂರೈಸಿದೆ',
+      not_satisfied: 'ಷರತ್ತು ಪೂರೈಸಿಲ್ಲ',
+      needs_verification: 'ಪರಿಶೀಲನೆ ಬೇಕು',
+      not_applicable: 'ನಿಮ್ಮ ಉತ್ತರಗಳಿಗೆ ಸಂಬಂಧಿಸಿಲ್ಲ',
+      excluded: 'Excluded by this condition',
+      clear: 'Condition passed',
+    },
+    tags: {
+      mandatory: 'ಕಡ್ಡಾಯ',
+      exclusion: 'ಹೊರಗಿಡುವಿಕೆ',
+    },
+    errors: {
+      numberFormat: 'ಸಂಖ್ಯೆಯಲ್ಲಿ ಅಂಕಿಗಳನ್ನು ಮಾತ್ರ ಬರೆಯಿರಿ.',
+      numberTooLarge: 'ಚಿಕ್ಕ ಸಂಖ್ಯೆಯನ್ನು ಬರೆಯಿರಿ.',
+      optionRequired: 'ಪಟ್ಟಿಯಲ್ಲಿರುವ ಆಯ್ಕೆಗಳಲ್ಲಿ ಒಂದನ್ನು ಆರಿಸಿ.',
+      genericField: 'ಈ ಉತ್ತರವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+      submitForm: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
+    },
+  },
 }
 
 // Draft translation, needs native review.
@@ -210,6 +326,62 @@ const ta: Dictionary = {
     categoryError: 'வகையை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.',
     loading: 'வகைகள் ஏற்றப்படுகின்றன…',
   },
+  match: {
+    title: 'எனக்கான திட்டங்களைத் தேடுங்கள்',
+    listingIntro:
+      'Answer a few optional questions to compare your answers with the recorded draft rules.',
+    backToSchemes: '← திட்டங்களுக்குத் திரும்பு',
+    loadingQuestions: 'கேள்விகள் ஏற்றப்படுகின்றன…',
+    questionsErrorHeading: 'கேள்விகளை ஏற்ற முடியவில்லை.',
+    retry: 'மீண்டும் முயலவும்',
+    formIntro: 'Answer any questions you can. Every question is optional.',
+    formNote: 'Your answers are not saved.',
+    notAnsweredOption: 'பதில் அளிக்கவில்லை',
+    submit: 'See recorded draft rules',
+    submitting: 'சரிபார்க்கப்படுகிறது…',
+    next: 'அடுத்து',
+    back: 'பின்',
+    changePage: 'மாற்று',
+    seeResults: 'முடிவுகளைக் காண்க',
+    commonQuestions: 'பொதுக் கேள்விகள்',
+    categoryQuestions: 'வகைக் கேள்விகள்',
+    reviewHeading: 'உங்கள் பதில்களை மதிப்பாய்வு செய்யுங்கள்',
+    reviewNote:
+      'முடிவுகளைப் பார்க்கும் முன் உங்கள் பதில்களைச் சரிபார்க்கவும். எதுவும் சேமிக்கப்படாது.',
+    noQuestionsHere: 'இங்கு கேள்விகள் எதுவும் பதிவு செய்யப்படவில்லை.',
+    filterUnavailable:
+      'வகை வடிகட்டியைப் பயன்படுத்த முடியவில்லை, எனவே பதிவு செய்யப்பட்ட அனைத்து வரைவுத் திட்டங்களும் காட்டப்படுகின்றன.',
+    resultsHeading: 'முடிவுகள்',
+    changeAnswers: 'பதில்களை மாற்று',
+    unansweredHeading: 'தெளிவான முடிவுக்கு இவற்றுக்குப் பதிலளிக்கவும்',
+    unaffectedHeading: 'இந்தப் பதில்கள் எந்த முடிவையும் பாதிக்கவில்லை:',
+    noResults: 'இன்னும் திட்டங்கள் எதுவும் பதிவு செய்யப்படவில்லை.',
+    rulesHeading: 'மதிப்பாய்வு செய்யப்பட்ட பதிவு வரைவு விதிகள்',
+    outcomeGroups: {
+      matches: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் பொருந்தும் திட்டங்கள்',
+      unknown: 'போதுமான தகவல் இல்லை',
+      does_not_match: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் பொருந்தாத திட்டங்கள்',
+    },
+    ruleStatus: {
+      satisfied: 'நிபந்தனை நிறைவேறியது',
+      not_satisfied: 'நிபந்தனை நிறைவேறவில்லை',
+      needs_verification: 'மேலும் சரிபார்ப்பு தேவை',
+      not_applicable: 'உங்கள் பதில்களுக்குத் தொடர்பில்லை',
+      excluded: 'Excluded by this condition',
+      clear: 'Condition passed',
+    },
+    tags: {
+      mandatory: 'கட்டாயம்',
+      exclusion: 'விலக்கு',
+    },
+    errors: {
+      numberFormat: 'எண்ணில் இலக்கங்களை மட்டும் உள்ளிடவும்.',
+      numberTooLarge: 'சிறிய எண்ணை உள்ளிடவும்.',
+      optionRequired: 'பட்டியலில் உள்ள விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுக்கவும்.',
+      genericField: 'இந்தப் பதிலைச் சரிபார்க்கவும்.',
+      submitForm: 'உங்கள் பதில்களைச் சரிபார்க்கவும்.',
+    },
+  },
 }
 
 // Draft translation, needs native review.
@@ -249,6 +421,62 @@ const te: Dictionary = {
       'పథకాల పేర్లు, నియమాలు మరియు మూలాలు నమోదు చేసినట్లు ఇంగ్లీషులో చూపబడతాయి.',
     categoryError: 'వర్గం లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
     loading: 'వర్గాలు లోడ్ అవుతున్నాయి…',
+  },
+  match: {
+    title: 'నా కోసం పథకాలను వెతకండి',
+    listingIntro:
+      'Answer a few optional questions to compare your answers with the recorded draft rules.',
+    backToSchemes: '← పథకాలకు తిరిగి వెళ్లండి',
+    loadingQuestions: 'ప్రశ్నలు లోడ్ అవుతున్నాయి…',
+    questionsErrorHeading: 'ప్రశ్నలను లోడ్ చేయలేకపోయాము.',
+    retry: 'మళ్లీ ప్రయత్నించండి',
+    formIntro: 'Answer any questions you can. Every question is optional.',
+    formNote: 'Your answers are not saved.',
+    notAnsweredOption: 'సమాధానం ఇవ్వలేదు',
+    submit: 'See recorded draft rules',
+    submitting: 'తనిఖీ చేస్తోంది…',
+    next: 'తదుపరి',
+    back: 'వెనుక',
+    changePage: 'మార్చండి',
+    seeResults: 'ఫలితాలు చూడండి',
+    commonQuestions: 'సాధారణ ప్రశ్నలు',
+    categoryQuestions: 'వర్గ ప్రశ్నలు',
+    reviewHeading: 'మీ సమాధానాలను సమీక్షించండి',
+    reviewNote:
+      'ఫలితాలను చూసే ముందు మీ సమాధానాలను తనిఖీ చేయండి. ఏదీ సేవ్ చేయబడదు.',
+    noQuestionsHere: 'ఇక్కడ ఏ ప్రశ్నలు నమోదు చేయబడలేదు.',
+    filterUnavailable:
+      'వర్గ ఫిల్టర్ వర్తించలేకపోయింది, కాబట్టి నమోదు చేసిన అన్ని డ్రాఫ్ట్ కార్యక్రమాలు చూపబడుతున్నాయి.',
+    resultsHeading: 'ఫలితాలు',
+    changeAnswers: 'సమాధానాలు మార్చండి',
+    unansweredHeading: 'స్పష్టమైన ఫలితం కోసం వీటికి సమాధానం ఇవ్వండి',
+    unaffectedHeading: 'ఈ సమాధానాలు ఏ ఫలితాన్నీ ప్రభావితం చేయలేదు:',
+    noResults: 'ఇంకా ఏ కార్యక్రమాలు నమోదు చేయబడలేదు.',
+    rulesHeading: 'తనిఖీ చేసిన నమోదు డ్రాఫ్ట్ నియమాలు',
+    outcomeGroups: {
+      matches: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో సరిపోలే కార్యక్రమాలు',
+      unknown: 'సరిపడా సమాచారం లేదు',
+      does_not_match: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో సరిపోలని కార్యక్రమాలు',
+    },
+    ruleStatus: {
+      satisfied: 'షరతు నెరవేరింది',
+      not_satisfied: 'షరతు నెరవేరలేదు',
+      needs_verification: 'మరింత ధృవీకరణ అవసరం',
+      not_applicable: 'మీ సమాధానాలకు సంబంధం లేదు',
+      excluded: 'Excluded by this condition',
+      clear: 'Condition passed',
+    },
+    tags: {
+      mandatory: 'తప్పనిసరి',
+      exclusion: 'మినహాయింపు',
+    },
+    errors: {
+      numberFormat: 'సంఖ్యలో అంకెలు మాత్రమే నమోదు చేయండి.',
+      numberTooLarge: 'చిన్న సంఖ్యను నమోదు చేయండి.',
+      optionRequired: 'జాబితాలోని ఎంపికలలో ఒకటి ఎంచుకోండి.',
+      genericField: 'దయచేసి ఈ సమాధానాన్ని తనిఖీ చేయండి.',
+      submitForm: 'దయచేసి మీ సమాధానాలను తనిఖీ చేయండి.',
+    },
   },
 }
 
