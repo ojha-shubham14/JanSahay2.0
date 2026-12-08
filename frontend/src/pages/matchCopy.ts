@@ -4,7 +4,14 @@
  * The API also sends text (reason, outcome_label, rule descriptions); that
  * text is shown verbatim and is not part of this module. Keeping our own copy
  * here makes the forbidden-word check small and reliable.
+ *
+ * The text-only part is exported as `matchStrings` so the translation
+ * dictionary can reuse this English copy as its `en.match` section instead of
+ * duplicating it. `MATCH_COPY` keeps the old shape (text + progress + money
+ * prefix) for the pages that still render English in this change.
  */
+
+import type { LanguageCode } from '../i18n/types'
 
 /**
  * The exact badge text reused from StatusBadge. It is the only place the word
@@ -22,6 +29,22 @@ export const FORBIDDEN_WORDS = [
 ] as const
 
 /**
+ * Root forms of the same forbidden meanings in each translated language.
+ * Checked with the same substring rule as the English list. These are root
+ * stems, not full words, so a compound such as "not eligible" is caught too.
+ * Draft list: review with a native speaker before relying on it.
+ */
+export const FORBIDDEN_WORDS_BY_LANGUAGE: Record<
+  Exclude<LanguageCode, 'en'>,
+  readonly string[]
+> = {
+  hi: ['पात्र', 'स्वीकृत', 'मंजूर', 'आवेदन', 'तिथि', 'तारीख', 'सत्यापित'],
+  kn: ['ಅರ್ಹ', 'ಅನುಮೋದ', 'ಅರ್ಜಿ', 'ದಿನಾಂಕ', 'ಗಡುವು', 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ'],
+  ta: ['தகுதி', 'ஒப்புதல்', 'அங்கீகரி', 'விண்ணப்ப', 'தேதி', 'காலக்கெடு', 'சரிபார்க்கப்பட்ட'],
+  te: ['అర్హ', 'ఆమోద', 'దరఖాస్తు', 'తేదీ', 'గడువు', 'ధృవీకరించబడిన'],
+}
+
+/**
  * Return the forbidden words found in one string, ignoring the exact badge
  * text. Used by the copy tests; not part of the UI.
  */
@@ -31,7 +54,87 @@ export function findForbiddenWords(text: string): string[] {
   return FORBIDDEN_WORDS.filter((word) => lower.includes(word))
 }
 
-export const MATCH_COPY = {
+/**
+ * The same check for one language: the English list always applies, and a
+ * translated language also checks its own root forms. Used by the dictionary
+ * tests; not part of the UI.
+ */
+export function findForbiddenWordsInLanguage(
+  text: string,
+  code: LanguageCode,
+): string[] {
+  const english = findForbiddenWords(text)
+  if (code === 'en') {
+    return english
+  }
+
+  const withoutBadge = text.split(DRAFT_BADGE_TEXT).join('').toLowerCase()
+  const local = FORBIDDEN_WORDS_BY_LANGUAGE[code].filter((word) =>
+    withoutBadge.includes(word.toLowerCase()),
+  )
+  return [...english, ...local]
+}
+
+/**
+ * Text-only copy. This is the part that is translated per language; the
+ * progress counter and the rupee prefix stay outside it because numerals and
+ * the currency symbol read the same in every supported language.
+ */
+export interface MatchCopy {
+  title: string
+  listingIntro: string
+  backToSchemes: string
+  loadingQuestions: string
+  questionsErrorHeading: string
+  retry: string
+  formIntro: string
+  formNote: string
+  notAnsweredOption: string
+  submit: string
+  submitting: string
+  next: string
+  back: string
+  changePage: string
+  seeResults: string
+  commonQuestions: string
+  categoryQuestions: string
+  reviewHeading: string
+  reviewNote: string
+  noQuestionsHere: string
+  filterUnavailable: string
+  resultsHeading: string
+  changeAnswers: string
+  unansweredHeading: string
+  unaffectedHeading: string
+  noResults: string
+  rulesHeading: string
+  outcomeGroups: {
+    matches: string
+    unknown: string
+    does_not_match: string
+  }
+  ruleStatus: {
+    satisfied: string
+    not_satisfied: string
+    needs_verification: string
+    not_applicable: string
+    excluded: string
+    clear: string
+  }
+  tags: {
+    mandatory: string
+    exclusion: string
+  }
+  errors: {
+    numberFormat: string
+    numberTooLarge: string
+    optionRequired: string
+    genericField: string
+    submitForm: string
+  }
+}
+
+export const matchStrings: MatchCopy = {
   title: 'Find schemes for me',
   listingIntro:
     'Answer a few optional questions to compare your answers with the recorded draft rules.',
@@ -48,7 +151,6 @@ export const MATCH_COPY = {
   back: 'Back',
   changePage: 'Change',
   seeResults: 'See results',
-  progress: (step: number, total: number) => `${step}/${total}`,
   commonQuestions: 'Common questions',
   categoryQuestions: 'Category questions',
   reviewHeading: 'Review your answers',
@@ -56,7 +158,6 @@ export const MATCH_COPY = {
   noQuestionsHere: 'No questions are recorded here.',
   filterUnavailable:
     'The category filter could not be applied, so all recorded draft programs are shown.',
-  moneyPrefix: '₹',
   resultsHeading: 'Results',
   changeAnswers: 'Change answers',
   unansweredHeading: 'Answer these to get a clearer result',
@@ -87,4 +188,11 @@ export const MATCH_COPY = {
     genericField: 'Please check this answer.',
     submitForm: 'Please check your answers.',
   },
+}
+
+/** Text copy plus the two non-translated display values. */
+export const MATCH_COPY = {
+  ...matchStrings,
+  progress: (step: number, total: number) => `${step}/${total}`,
+  moneyPrefix: '₹',
 } as const
