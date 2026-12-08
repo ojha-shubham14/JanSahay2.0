@@ -7,10 +7,16 @@
   --color-line-strong: #d1d5db;
   --color-ink: #111827;
   --color-muted: #4b5563;
-  --color-accent: #15803d;
-  --color-accent-strong: #14532d;
+
+  /* Professional indigo accent. Green is never used as an accent. */
+  --color-accent: #4f46e5;
+  --color-accent-strong: #4338ca;
+  --color-accent-active: #3730a3;
+  --color-accent-text: #4338ca;
+  --color-accent-pastel: #e0e7ff;
+  --color-accent-pastel-ink: #312e81;
   --color-on-accent: #ffffff;
-  --color-ok: #157347;
+
   --color-danger: #b42318;
   --color-danger-soft: #fdf1f0;
   --color-danger-line: #f1b8b2;
@@ -18,11 +24,21 @@
   --color-draft-text: #7a4d00;
   --color-draft-line: #e8c46a;
   --color-neutral-soft: #f3f4f6;
-  --color-focus: #15803d;
+  --color-focus: #4f46e5;
+
+  /* A field border has to be visible on the surface: 3.6:1 on white. */
+  --color-field-border: #7d8799;
+  --color-field-border-hover: #4b5563;
+  --color-field-bg: #ffffff;
+  --color-field-bg-disabled: #f3f4f6;
 
   --radius-card: 12px;
-  --shadow-card: 0 1px 3px rgb(0 0 0 / 10%);
-  --shadow-card-hover: 0 2px 6px rgb(0 0 0 / 15%);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 10px rgb(15 23 42 / 8%);
+  --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 8%),
+    0 10px 22px rgb(15 23 42 / 14%);
+  --shadow-focus-gap: 0 0 0 2px var(--color-surface);
+  --transition-ui: 160ms ease;
+  --lift-hover: translateY(-2px);
 
   --font-sans: Mulish, system-ui, sans-serif;
 
@@ -92,8 +108,20 @@
 
   @media (prefers-reduced-motion: reduce) {
     .scheme-card,
+    .choice-card,
+    .gate,
+    .gate__option,
+    .landing__select,
+    .match-field,
+    .match-field__input,
+    .match-card,
+    .schemes__intro,
+    .variant,
+    .wizard-review__group,
+    .theme-switcher__option,
     .button,
-    .match-field__input {
+    .back-link,
+    .source-list a {
       transition: none;
     }
   }

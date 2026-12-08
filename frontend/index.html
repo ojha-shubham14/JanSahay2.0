@@ -11,6 +11,34 @@
       rel="stylesheet"
     />
     <title>frontend</title>
+    <script>
+      // Applies the saved theme before the first paint so no other theme
+      // flashes. Mirrors resolveTheme in src/theme/theme.ts.
+      (function () {
+        var pref = 'system'
+        try {
+          var stored = window.localStorage.getItem('jansahay.theme')
+          if (stored === 'light' || stored === 'dark' || stored === 'system') {
+            pref = stored
+          }
+        } catch (error) {
+          // Storage can be blocked: fall back to following the system.
+        }
+        var dark = pref === 'dark'
+        try {
+          if (pref === 'system' && typeof window.matchMedia === 'function') {
+            dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          }
+        } catch (error) {
+          // matchMedia can be missing: light is the safe default.
+        }
+        document.documentElement.setAttribute(
+          'data-theme',
+          dark ? 'dark' : 'light',
+        )
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

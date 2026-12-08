@@ -95,7 +95,8 @@
   border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  transition: box-shadow var(--transition-ui),
+    border-color var(--transition-ui), transform var(--transition-ui);
 }
 
 .scheme-card__name {
@@ -166,6 +167,7 @@
   .scheme-card:hover {
     border-color: var(--color-line-strong);
     box-shadow: var(--shadow-card-hover);
+    transform: var(--lift-hover);
   }
 }
 
@@ -179,26 +181,29 @@
   font: inherit;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color var(--transition-ui),
+    border-color var(--transition-ui), color var(--transition-ui),
+    box-shadow var(--transition-ui);
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   background: var(--color-accent-strong);
+}
+
+.button:active:not(:disabled) {
+  border-color: var(--color-accent-active);
+  background: var(--color-accent-active);
 }
 
 .button:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--color-surface);
+  box-shadow: var(--shadow-focus-gap);
 }
 
 .button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.button:disabled:hover {
-  background: var(--color-accent);
 }
 
 @media (max-width: 480px) {
@@ -224,12 +229,15 @@
 
 .back-link {
   align-self: flex-start;
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-weight: 600;
   text-decoration: none;
+  transition: color var(--transition-ui);
 }
 
-.back-link:hover {
+.back-link:hover,
+.back-link:active {
+  color: var(--color-accent-pastel-ink);
   text-decoration: underline;
 }
 
@@ -329,6 +337,17 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-ui),
+    border-color var(--transition-ui), transform var(--transition-ui);
+}
+
+@media (hover: hover) {
+  .variant:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-card-hover);
+    transform: var(--lift-hover);
+  }
 }
 
 .variant__label {
@@ -385,7 +404,14 @@
 }
 
 .source-list a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
+  transition: color var(--transition-ui);
+}
+
+.source-list a:hover,
+.source-list a:active {
+  color: var(--color-accent-pastel-ink);
+  text-decoration: underline;
 }
 
 .muted {

@@ -1,0 +1,21 @@
+import { createContext, useContext } from 'react'
+
+import type { ResolvedTheme, ThemePreference } from './theme'
+
+export interface ThemeContextValue {
+  /** What the user picked: light, dark, or follow the system. */
+  preference: ThemePreference
+  /** What is actually painted right now. */
+  resolved: ResolvedTheme
+  setPreference: (preference: ThemePreference) => void
+}
+
+export const ThemeContext = createContext<ThemeContextValue | null>(null)
+
+export function useTheme(): ThemeContextValue {
+  const value = useContext(ThemeContext)
+  if (value === null) {
+    throw new Error('useTheme must be used inside ThemeProvider')
+  }
+  return value
+}

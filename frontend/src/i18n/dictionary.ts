@@ -37,6 +37,12 @@ export interface Dictionary {
     title: string
     hint: string
   }
+  theme: {
+    groupLabel: string
+    light: string
+    dark: string
+    system: string
+  }
   landing: LandingCopy
 }
 
@@ -57,6 +63,12 @@ const en: Dictionary = {
   gate: {
     title: 'Choose your language',
     hint: 'You can choose again in a new session.',
+  },
+  theme: {
+    groupLabel: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
   },
   landing: {
     heading: 'What do you want to search for?',
@@ -91,6 +103,12 @@ const hi: Dictionary = {
     title: 'अपनी भाषा चुनें',
     hint: 'आप नए सत्र में फिर से चुन सकते हैं।',
   },
+  theme: {
+    groupLabel: 'थीम',
+    light: 'हल्का',
+    dark: 'गहरा',
+    system: 'सिस्टम',
+  },
   landing: {
     heading: 'आप क्या खोजना चाहते हैं?',
     schemesTitle: 'सरकारी योजनाएँ',
@@ -123,6 +141,12 @@ const kn: Dictionary = {
   gate: {
     title: 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
     hint: 'ಹೊಸ ಸೆಷನ್‌ನಲ್ಲಿ ಇದನ್ನು ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಬಹುದು.',
+  },
+  theme: {
+    groupLabel: 'ಥೀಮ್',
+    light: 'ತಿಳಿ',
+    dark: 'ಗಾಢ',
+    system: 'ಸಿಸ್ಟಂ',
   },
   landing: {
     heading: 'ನೀವು ಏನನ್ನು ಹುಡುಕಲು ಬಯಸುತ್ತೀರಿ?',
@@ -158,6 +182,12 @@ const ta: Dictionary = {
     title: 'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்',
     hint: 'புதிய அமர்வில் இதை மீண்டும் தேர்ந்தெடுக்கலாம்.',
   },
+  theme: {
+    groupLabel: 'தோற்றம்',
+    light: 'வெளிச்சம்',
+    dark: 'இருள்',
+    system: 'கணினி இயல்பு',
+  },
   landing: {
     heading: 'நீங்கள் எதைத் தேட விரும்புகிறீர்கள்?',
     schemesTitle: 'அரசு திட்டங்கள்',
@@ -191,6 +221,12 @@ const te: Dictionary = {
   gate: {
     title: 'మీ భాషను ఎంచుకోండి',
     hint: 'కొత్త సెషన్‌లో దీన్ని మళ్లీ ఎంచుకోవచ్చు.',
+  },
+  theme: {
+    groupLabel: 'థీమ్',
+    light: 'లేత',
+    dark: 'గాఢ',
+    system: 'సిస్టమ్',
   },
   landing: {
     heading: 'మీరు ఏమి వెతకాలనుకుంటున్నారు?',

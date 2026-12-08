@@ -1,0 +1,162 @@
+/* ---------------------------------------------------------------
+   Theme: dark palette overrides and the header switcher.
+
+   This file is imported after index.css, and its rules are unlayered,
+   so they win over the declarations Tailwind emits from @theme.
+   --------------------------------------------------------------- */
+
+html[data-theme='dark'] {
+  --color-page: #0b1220;
+  --color-surface: #131c2e;
+  --color-line: #2b3648;
+  --color-line-strong: #44536c;
+  --color-ink: #f3f5f9;
+  --color-muted: #c3cbd9;
+
+  --color-accent: #5b5bd6;
+  --color-accent-strong: #4a4ac0;
+  --color-accent-active: #3f3fae;
+  --color-accent-text: #a5b4fc;
+  --color-accent-pastel: #232a4d;
+  --color-accent-pastel-ink: #c7d2fe;
+  --color-on-accent: #ffffff;
+
+  --color-danger: #fca5a5;
+  --color-danger-soft: #2a1716;
+  --color-danger-line: #7f3a34;
+  --color-draft-bg: #2a2110;
+  --color-draft-text: #f5c76b;
+  --color-draft-line: #6b5320;
+  --color-neutral-soft: #1a2333;
+  --color-focus: #a5b4fc;
+
+  --color-field-border: #6b7a95;
+  --color-field-border-hover: #93a3bf;
+  --color-field-bg: #0e1626;
+  --color-field-bg-disabled: #1a2333;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 50%), 0 6px 16px rgb(0 0 0 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 5%);
+  --shadow-card-hover: 0 2px 6px rgb(0 0 0 / 55%),
+    0 12px 26px rgb(0 0 0 / 65%);
+}
+
+/* Theme switcher */
+
+.theme-switcher {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-neutral-soft);
+}
+
+.theme-switcher__option {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-ui),
+    border-color var(--transition-ui), color var(--transition-ui);
+}
+
+.theme-switcher__option:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.theme-switcher__option:active {
+  background: var(--color-accent-pastel);
+  border-color: var(--color-accent-pastel);
+  color: var(--color-accent-pastel-ink);
+}
+
+.theme-switcher__option:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.theme-switcher__option[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.theme-switcher__option[aria-pressed='true']:hover {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}
+
+.theme-switcher__option[aria-pressed='true']:active {
+  border-color: var(--color-accent-active);
+  background: var(--color-accent-active);
+  color: var(--color-on-accent);
+}
+
+@media (max-width: 480px) {
+  .page__header {
+    row-gap: var(--space-2);
+  }
+
+  .theme-switcher {
+    gap: 0;
+    max-width: 100%;
+    margin-left: auto;
+    padding: 2px;
+  }
+
+  .theme-switcher__option {
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+  }
+}
+
+/*
+ * Reduced motion. These rules must stay unlayered: the matching block in
+ * index.css sits inside @layer base and is therefore beaten by the unlayered
+ * transition declarations in the three stylesheets.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .back-link,
+  .source-list a,
+  .scheme-card,
+  .choice-card,
+  .gate,
+  .gate__option,
+  .landing__select,
+  .variant,
+  .schemes__intro,
+  .match-field,
+  .match-field__input,
+  .match-card,
+  .wizard-review__group,
+  .theme-switcher__option {
+    transition: none;
+  }
+
+  .scheme-card:hover,
+  .choice-card:not(.choice-card--disabled):hover,
+  .gate:hover,
+  .variant:hover,
+  .schemes__intro:hover,
+  .match-field:hover,
+  .match-card:hover,
+  .wizard-review__group:hover {
+    transform: none;
+  }
+}
