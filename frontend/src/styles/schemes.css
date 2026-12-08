@@ -23,31 +23,6 @@
   letter-spacing: -0.01em;
 }
 
-.page__health {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.page__health::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: currentColor;
-}
-
-.page__health--ok {
-  color: var(--color-ok);
-}
-
-.page__health--down {
-  color: var(--color-danger);
-}
-
 .schemes {
   display: flex;
   flex-direction: column;
