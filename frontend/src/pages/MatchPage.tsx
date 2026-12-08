@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import {
   ApiRequestError,
+  getProgramIdsByCategory,
   getQuestions,
   postMatch,
   toErrorMessage,
@@ -11,9 +12,23 @@ import type { MatchResponse, MatchResult, Question } from '../api/types'
 import { Link } from '../components/Link'
 import { MatchResults } from '../components/MatchResults'
 import { QuestionField } from '../components/QuestionField'
+import { SearchFlowContext } from '../state/searchFlowContext'
 
 import { buildAnswers } from './matchAnswers'
 import { MATCH_COPY } from './matchCopy'
+import {
+  allWizardQuestions,
+  isSupportedQuestion,
+  pageOfFirstUnanswered,
+  pageOfQuestion,
+  pageQuestions,
+  splitQuestions,
+  stepAfter,
+  stepBefore,
+  WIZARD_PAGE_COUNT,
+} from './matchWizard'
+import type { WizardStep } from './matchWizard'
+import { WizardReview } from './WizardReview'
 
 type QuestionsState =
   | { status: 'loading' }
@@ -28,13 +43,6 @@ interface SubmitProblem {
 interface MappedValidation {
   fieldErrors: Record<string, string>
   formMessage: string | null
-}
-
-function isSupportedQuestion(question: Question): boolean {
-  return (
-    question.answer_type === 'number' ||
-    question.answer_type === 'single_choice'
-  )
 }
 
 /**
@@ -90,7 +98,16 @@ function collectUnansweredCodes(results: MatchResult[]): string[] {
   return codes
 }
 
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError'
+}
+
 export function MatchPage() {
+  // MatchPage is always rendered inside SearchFlowProvider in the app. Reading
+  // the context directly keeps the page renderable on its own (no category).
+  const searchFlow = useContext(SearchFlowContext)
+  const category = searchFlow?.category ?? null
+
   const [questionsState, setQuestionsState] = useState<QuestionsState>({
     status: 'loading',
   })
@@ -99,7 +116,9 @@ export function MatchPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitProblem, setSubmitProblem] = useState<SubmitProblem | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [view, setView] = useState<'form' | 'results'>('form')
+  const [view, setView] = useState<'wizard' | 'results'>('wizard')
+  const [step, setStep] = useState<WizardStep>(1)
+  const [filterNote, setFilterNote] = useState<string | null>(null)
   const [results, setResults] = useState<MatchResponse | null>(null)
   const [answeredCodes, setAnsweredCodes] = useState<string[]>([])
   const [focusFieldKey, setFocusFieldKey] = useState<string | null>(null)
@@ -108,6 +127,13 @@ export function MatchPage() {
   const requestIdRef = useRef(0)
   const submitControllerRef = useRef<AbortController | null>(null)
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
+
+  const split = splitQuestions(
+    questionsState.status === 'ready' ? questionsState.questions : [],
+    category?.id ?? null,
+  )
+  const wizardQuestions = allWizardQuestions(split)
+  const currentQuestions = pageQuestions(split, step)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -166,16 +192,47 @@ export function MatchPage() {
     setSubmitProblem(null)
   }
 
+  function validateQuestions(questions: Question[]): boolean {
+    const { errors } = buildAnswers(questions, draft)
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors)
+      setSubmitProblem(null)
+      return false
+    }
+    setFieldErrors({})
+    return true
+  }
+
+  function goNext() {
+    if (!validateQuestions(currentQuestions)) {
+      return
+    }
+    setFocusFieldKey(null)
+    setStep(stepAfter(step))
+  }
+
+  function goBack() {
+    setFocusFieldKey(null)
+    setStep(stepBefore(step))
+  }
+
   async function submitAnswers() {
     if (inFlightRef.current || questionsState.status !== 'ready') {
       return
     }
 
-    const questions = questionsState.questions
-    const { answers, errors } = buildAnswers(questions, draft)
+    const { answers, errors } = buildAnswers(wizardQuestions, draft)
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
       setSubmitProblem(null)
+      const keys = Object.keys(errors)
+      const firstKey = keys.length > 0 ? (keys[0] as string) : null
+      const errorPage =
+        firstKey === null ? null : pageOfQuestion(split, firstKey)
+      if (errorPage !== null) {
+        setFocusFieldKey(firstKey)
+        setStep(errorPage)
+      }
       return
     }
 
@@ -194,21 +251,61 @@ export function MatchPage() {
       if (requestId !== requestIdRef.current) {
         return
       }
+
+      let finalResponse = response
+      let note: string | null = null
+
+      if (category !== null) {
+        try {
+          const programIds = await getProgramIdsByCategory(
+            category.code,
+            controller.signal,
+          )
+          if (requestId !== requestIdRef.current) {
+            return
+          }
+          finalResponse = {
+            ...response,
+            results: response.results.filter((result) =>
+              programIds.has(result.program_id),
+            ),
+          }
+        } catch (error) {
+          if (requestId !== requestIdRef.current || controller.signal.aborted) {
+            return
+          }
+          if (!isAbortError(error)) {
+            note = MATCH_COPY.filterUnavailable
+          } else {
+            return
+          }
+        }
+      }
+
       setAnsweredCodes(Object.keys(answers))
-      setResults(response)
+      setFilterNote(note)
+      setResults(finalResponse)
       setView('results')
     } catch (error) {
       if (requestId !== requestIdRef.current || controller.signal.aborted) {
         return
       }
       if (error instanceof ApiRequestError && error.status === 422) {
-        const mapped = mapValidationErrors(error.fields, questions)
+        const mapped = mapValidationErrors(error.fields, wizardQuestions)
         setFieldErrors(mapped.fieldErrors)
         setSubmitProblem(
           mapped.formMessage === null
             ? null
             : { message: mapped.formMessage, canRetry: false },
         )
+        const keys = Object.keys(mapped.fieldErrors)
+        const firstKey = keys.length > 0 ? (keys[0] as string) : null
+        const errorPage =
+          firstKey === null ? null : pageOfQuestion(split, firstKey)
+        if (errorPage !== null) {
+          setFocusFieldKey(firstKey)
+          setStep(errorPage)
+        }
         return
       }
       setSubmitProblem({
@@ -226,39 +323,59 @@ export function MatchPage() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    void submitAnswers()
+    if (step === 3) {
+      void submitAnswers()
+      return
+    }
+    goNext()
   }
 
   function handleChangeAnswers() {
     if (results === null) {
       return
     }
-    const renderedKeys = new Set(
-      questionsState.status === 'ready'
-        ? questionsState.questions
-            .filter(isSupportedQuestion)
-            .map((question) => question.field_key)
-        : [],
-    )
-    const firstUnanswered = collectUnansweredCodes(results.results).find(
-      (code) => renderedKeys.has(code),
-    )
-    setFocusFieldKey(firstUnanswered ?? null)
-    setView('form')
+    const codes = collectUnansweredCodes(results.results)
+    const page = pageOfFirstUnanswered(split, codes)
+    const firstCode =
+      page === null
+        ? null
+        : codes.find((code) => pageOfQuestion(split, code) === page) ?? null
+    setFocusFieldKey(firstCode)
+    setStep(page ?? 1)
+    setView('wizard')
   }
 
-  const supportedQuestions =
-    questionsState.status === 'ready'
-      ? questionsState.questions.filter(isSupportedQuestion)
-      : []
   const unansweredCodes =
     results === null ? [] : collectUnansweredCodes(results.results)
 
-  function renderForm() {
+  function renderFields(questions: Question[]) {
+    if (questions.length === 0) {
+      return (
+        <p className="wizard-step__empty">{MATCH_COPY.noQuestionsHere}</p>
+      )
+    }
     return (
-      <form className="match-form" onSubmit={handleSubmit} noValidate>
-        <p className="match-form__intro">{MATCH_COPY.formIntro}</p>
-        <p className="match-form__note">{MATCH_COPY.formNote}</p>
+      <div className="match-form__fields wizard-step__fields">
+        {questions.map((question) => (
+          <QuestionField
+            key={question.field_key}
+            question={question}
+            value={draft[question.field_key] ?? ''}
+            error={fieldErrors[question.field_key] ?? null}
+            shouldFocus={focusFieldKey === question.field_key}
+            onChange={handleAnswerChange}
+          />
+        ))}
+      </div>
+    )
+  }
+
+  function renderWizard() {
+    return (
+      <form className="match-form wizard" onSubmit={handleSubmit} noValidate>
+        <p className="wizard__progress" role="status">
+          {MATCH_COPY.progress(step, WIZARD_PAGE_COUNT)}
+        </p>
 
         {submitProblem !== null && (
           <div className="match__error">
@@ -275,22 +392,57 @@ export function MatchPage() {
           </div>
         )}
 
-        <div className="match-form__fields">
-          {supportedQuestions.map((question) => (
-            <QuestionField
-              key={question.field_key}
-              question={question}
-              value={draft[question.field_key] ?? ''}
-              error={fieldErrors[question.field_key] ?? null}
-              shouldFocus={focusFieldKey === question.field_key}
-              onChange={handleAnswerChange}
-            />
-          ))}
-        </div>
+        <div className="wizard-step" key={step}>
+          {step === 1 && (
+            <>
+              <h2 className="wizard-step__title">
+                {MATCH_COPY.commonQuestions}
+              </h2>
+              {renderFields(split.common)}
+            </>
+          )}
 
-        <button type="submit" className="button" disabled={submitting}>
-          {submitting ? MATCH_COPY.submitting : MATCH_COPY.submit}
-        </button>
+          {step === 2 && (
+            <>
+              <h2 className="wizard-step__title">
+                {category?.name ?? MATCH_COPY.categoryQuestions}
+              </h2>
+              {renderFields(split.category)}
+            </>
+          )}
+
+          {step === 3 && (
+            <WizardReview
+              common={split.common}
+              category={split.category}
+              draft={draft}
+              categoryName={category?.name ?? null}
+              submitting={submitting}
+              onChangePage={(target) => {
+                setFocusFieldKey(null)
+                setStep(target)
+              }}
+              onBack={goBack}
+            />
+          )}
+
+          {step !== 3 && (
+            <div className="wizard-step__actions">
+              {step > 1 && (
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={goBack}
+                >
+                  {MATCH_COPY.back}
+                </button>
+              )}
+              <button type="submit" className="button" disabled={submitting}>
+                {MATCH_COPY.next}
+              </button>
+            </div>
+          )}
+        </div>
       </form>
     )
   }
@@ -326,16 +478,23 @@ export function MatchPage() {
 
       {questionsState.status === 'ready' &&
         (view === 'results' && results !== null ? (
-          <MatchResults
-            response={results}
-            questions={questionsState.questions}
-            answeredCodes={answeredCodes}
-            unansweredCodes={unansweredCodes}
-            headingRef={resultsHeadingRef}
-            onChangeAnswers={handleChangeAnswers}
-          />
+          <>
+            {filterNote !== null && (
+              <p className="match__note" role="status">
+                {filterNote}
+              </p>
+            )}
+            <MatchResults
+              response={results}
+              questions={questionsState.questions}
+              answeredCodes={answeredCodes}
+              unansweredCodes={unansweredCodes}
+              headingRef={resultsHeadingRef}
+              onChangeAnswers={handleChangeAnswers}
+            />
+          </>
         ) : (
-          renderForm()
+          renderWizard()
         ))}
     </div>
   )

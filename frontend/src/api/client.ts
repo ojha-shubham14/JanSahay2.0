@@ -88,7 +88,14 @@ export function toErrorMessage(error: unknown): string {
 }
 
 function isAbortError(error: unknown): boolean {
-  return error instanceof Error && error.name === 'AbortError'
+  if (error instanceof Error) {
+    return error.name === 'AbortError'
+  }
+  return (
+    typeof DOMException !== 'undefined' &&
+    error instanceof DOMException &&
+    error.name === 'AbortError'
+  )
 }
 
 /**
@@ -219,6 +226,47 @@ export async function getPrograms(
     limit: typeof body.limit === 'number' ? body.limit : limit,
     offset: typeof body.offset === 'number' ? body.offset : 0,
   }
+}
+
+/**
+ * Collect every program id in one category. The programs endpoint caps
+ * `limit` at 100, so this follows `offset` until all reported rows are read.
+ * Returns ids only; matching results are filtered by their `program_id`.
+ */
+export async function getProgramIdsByCategory(
+  categoryCode: string,
+  signal?: AbortSignal,
+): Promise<Set<number>> {
+  const ids = new Set<number>()
+  let offset = 0
+
+  for (;;) {
+    const query =
+      `?category_code=${encodeURIComponent(categoryCode)}` +
+      `&limit=100&offset=${offset}`
+    const body = await requestJson(`/programs${query}`, { signal })
+    if (
+      !isRecord(body) ||
+      !Array.isArray(body.items) ||
+      typeof body.total !== 'number'
+    ) {
+      throw new Error('The server returned an unexpected response.')
+    }
+
+    for (const item of body.items) {
+      if (isRecord(item) && typeof item.id === 'number') {
+        ids.add(item.id)
+      }
+    }
+
+    const pageSize = body.items.length
+    offset += pageSize
+    if (pageSize === 0 || offset >= body.total) {
+      break
+    }
+  }
+
+  return ids
 }
 
 export async function getProgram(
