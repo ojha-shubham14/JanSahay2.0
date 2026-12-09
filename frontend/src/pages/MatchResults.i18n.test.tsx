@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MatchResponse, MatchResult, Question } from '../api/types'
 import { DICTIONARIES } from '../i18n/dictionary'
 import { LanguageProvider } from '../i18n/LanguageProvider'
+import { localizeQuestion } from '../i18n/questionTranslations'
 import type { LanguageCode } from '../i18n/types'
 import { SearchFlowContext } from '../state/searchFlowContext'
 
@@ -196,13 +197,16 @@ function renderMatch(code: LanguageCode) {
 
 async function submit(code: LanguageCode): Promise<void> {
   const dict = DICTIONARIES[code]
+  const age = localizeQuestion(ageQuestion, code)
+  const state = localizeQuestion(stateQuestion, code)
+  const category = localizeQuestion(categoryQuestion, code)
   const user = userEvent.setup()
 
-  await user.type(await screen.findByLabelText(ageQuestion.label), '42')
-  await user.selectOptions(screen.getByLabelText(stateQuestion.label), 'KA')
+  await user.type(await screen.findByLabelText(age.label), '42')
+  await user.selectOptions(screen.getByLabelText(state.label), 'KA')
 
   await user.click(screen.getByRole('button', { name: dict.match.next }))
-  await screen.findByLabelText(categoryQuestion.label)
+  await screen.findByLabelText(category.label)
   await user.click(screen.getByRole('button', { name: dict.match.next }))
   await user.click(
     await screen.findByRole('button', { name: dict.match.seeResults }),
@@ -232,11 +236,14 @@ describe.each(TRANSLATED_CODES)(
 
       // Use this language's button names to walk the wizard: this test is
       // about the results view, so the wizard copy is not asserted here.
+      const age = localizeQuestion(ageQuestion, code)
+      const state = localizeQuestion(stateQuestion, code)
+      const category = localizeQuestion(categoryQuestion, code)
       const user = userEvent.setup()
-      await user.type(await screen.findByLabelText(ageQuestion.label), '42')
-      await user.selectOptions(screen.getByLabelText(stateQuestion.label), 'KA')
+      await user.type(await screen.findByLabelText(age.label), '42')
+      await user.selectOptions(screen.getByLabelText(state.label), 'KA')
       await user.click(screen.getByRole('button', { name: dict.match.next }))
-      await screen.findByLabelText(categoryQuestion.label)
+      await screen.findByLabelText(category.label)
       await user.click(screen.getByRole('button', { name: dict.match.next }))
       await user.click(
         await screen.findByRole('button', { name: dict.match.seeResults }),
@@ -278,7 +285,7 @@ describe.each(TRANSLATED_CODES)(
 
       expect(
         screen.getByText(
-          `${dict.match.unaffectedHeading} ${ageQuestion.label}`,
+          `${dict.match.unaffectedHeading} ${localizeQuestion(ageQuestion, code).label}`,
         ),
       ).toBeInTheDocument()
       expect(dict.match.unaffectedHeading).not.toBe(

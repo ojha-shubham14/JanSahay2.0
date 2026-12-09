@@ -1,5 +1,7 @@
 import type { Question } from '../api/types'
 import { useLanguageOrDefault } from '../i18n/languageContext'
+import { localizeQuestion } from '../i18n/questionTranslations'
+import type { LanguageCode } from '../i18n/types'
 
 import type { MatchCopy } from './matchCopy'
 import { answerText } from './matchWizard'
@@ -20,12 +22,14 @@ function ReviewGroup({
   questions,
   draft,
   copy,
+  language,
   onChange,
 }: {
   title: string
   questions: Question[]
   draft: Record<string, string>
   copy: MatchCopy
+  language: LanguageCode
   onChange: () => void
 }) {
   return (
@@ -42,11 +46,12 @@ function ReviewGroup({
       ) : (
         <div className="wizard-review__list">
           {questions.map((question) => {
-            const text = answerText(question, draft, copy)
+            const display = localizeQuestion(question, language)
+            const text = answerText(question, draft, copy, language)
             const empty = text === copy.notAnsweredOption
             return (
               <div className="wizard-review__row" key={question.field_key}>
-                <p className="wizard-review__label">{question.label}</p>
+                <p className="wizard-review__label">{display.label}</p>
                 <p
                   className={
                     empty
@@ -78,7 +83,8 @@ export function WizardReview({
   onChangePage,
   onBack,
 }: WizardReviewProps) {
-  const copy = useLanguageOrDefault().dict.match
+  const { dict, language } = useLanguageOrDefault()
+  const copy = dict.match
 
   return (
     <div className="wizard-review">
@@ -90,6 +96,7 @@ export function WizardReview({
         questions={common}
         draft={draft}
         copy={copy}
+        language={language}
         onChange={() => onChangePage(1)}
       />
 
@@ -98,6 +105,7 @@ export function WizardReview({
         questions={category}
         draft={draft}
         copy={copy}
+        language={language}
         onChange={() => onChangePage(2)}
       />
 

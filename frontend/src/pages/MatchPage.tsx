@@ -19,6 +19,7 @@ import { SearchFlowContext } from '../state/searchFlowContext'
 import { buildAnswers } from './matchAnswers'
 import { MATCH_COPY } from './matchCopy'
 import type { MatchCopy } from './matchCopy'
+import { categoryLabel } from './landingCategories'
 import {
   allWizardQuestions,
   isSupportedQuestion,
@@ -107,8 +108,12 @@ export function MatchPage() {
   // the context directly keeps the page renderable on its own (no category).
   const searchFlow = useContext(SearchFlowContext)
   const category = searchFlow?.category ?? null
-  const { dict } = useLanguageOrDefault()
+  const { dict, language } = useLanguageOrDefault()
   const copy = dict.match
+  const categoryName =
+    category === null
+      ? null
+      : categoryLabel(category.code, category.name, dict.landing.categories)
 
   const [questionsState, setQuestionsState] = useState<QuestionsState>({
     status: 'loading',
@@ -407,7 +412,7 @@ export function MatchPage() {
           {step === 2 && (
             <>
               <h2 className="wizard-step__title">
-                {category?.name ?? copy.categoryQuestions}
+                {categoryName ?? copy.categoryQuestions}
               </h2>
               {renderFields(split.category)}
             </>
@@ -418,7 +423,7 @@ export function MatchPage() {
               common={split.common}
               category={split.category}
               draft={draft}
-              categoryName={category?.name ?? null}
+              categoryName={categoryName}
               submitting={submitting}
               onChangePage={(target) => {
                 setFocusFieldKey(null)
@@ -499,6 +504,7 @@ export function MatchPage() {
               headingRef={resultsHeadingRef}
               onChangeAnswers={handleChangeAnswers}
               copy={copy}
+              language={language}
             />
           </>
         ) : (

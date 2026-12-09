@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 
 import type { Question } from '../api/types'
 import { useLanguageOrDefault } from '../i18n/languageContext'
+import { localizeQuestion } from '../i18n/questionTranslations'
 
 interface QuestionFieldProps {
   question: Question
@@ -24,7 +25,9 @@ export function QuestionField({
   onChange,
 }: QuestionFieldProps) {
   const controlRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null)
-  const copy = useLanguageOrDefault().dict.match
+  const { dict, language } = useLanguageOrDefault()
+  const copy = dict.match
+  const display = localizeQuestion(question, language)
 
   useEffect(() => {
     if (shouldFocus) {
@@ -45,8 +48,8 @@ export function QuestionField({
   const errorId = `${inputId}-error`
 
   const describedBy = [
-    question.why_we_ask !== null && question.why_we_ask !== '' ? whyId : null,
-    question.help_text !== null && question.help_text !== '' ? helpId : null,
+    display.why_we_ask !== null && display.why_we_ask !== '' ? whyId : null,
+    display.help_text !== null && display.help_text !== '' ? helpId : null,
     error !== null ? errorId : null,
   ].filter((id): id is string => id !== null)
 
@@ -61,18 +64,18 @@ export function QuestionField({
   return (
     <div className="match-field">
       <label className="match-field__label" htmlFor={inputId}>
-        {question.label}
+        {display.label}
       </label>
 
-      {question.why_we_ask !== null && question.why_we_ask !== '' && (
+      {display.why_we_ask !== null && display.why_we_ask !== '' && (
         <p className="match-field__help" id={whyId}>
-          {question.why_we_ask}
+          {display.why_we_ask}
         </p>
       )}
 
-      {question.help_text !== null && question.help_text !== '' && (
+      {display.help_text !== null && display.help_text !== '' && (
         <p className="match-field__help" id={helpId}>
-          {question.help_text}
+          {display.help_text}
         </p>
       )}
 
@@ -103,7 +106,7 @@ export function QuestionField({
           onChange={(event) => handleChange(event.target.value)}
         >
           <option value="">{copy.notAnsweredOption}</option>
-          {(question.options_json ?? []).map((option) => (
+          {(display.options_json ?? []).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

@@ -6,6 +6,8 @@ import type {
   MatchResult,
   Question,
 } from '../api/types'
+import { localizeQuestion } from '../i18n/questionTranslations'
+import type { LanguageCode } from '../i18n/types'
 import type { MatchCopy } from '../pages/matchCopy'
 
 import { MatchResultCard } from './MatchResultCard'
@@ -26,14 +28,26 @@ interface MatchResultsProps {
   headingRef: RefObject<HTMLHeadingElement | null>
   onChangeAnswers: () => void
   copy: MatchCopy
+  language: LanguageCode
 }
 
-function labelForCode(code: string, questions: Question[]): string {
-  return questions.find((question) => question.field_key === code)?.label ?? code
+function labelForCode(
+  code: string,
+  questions: Question[],
+  language: LanguageCode,
+): string {
+  const question = questions.find((entry) => entry.field_key === code)
+  return question === undefined
+    ? code
+    : localizeQuestion(question, language).label
 }
 
-function labelsForCodes(codes: string[], questions: Question[]): string[] {
-  return codes.map((code) => labelForCode(code, questions))
+function labelsForCodes(
+  codes: string[],
+  questions: Question[],
+  language: LanguageCode,
+): string[] {
+  return codes.map((code) => labelForCode(code, questions, language))
 }
 
 function outcomesFor(
@@ -51,6 +65,7 @@ export function MatchResults({
   headingRef,
   onChangeAnswers,
   copy,
+  language,
 }: MatchResultsProps) {
   const ruleCodes = new Set(
     response.results.flatMap((result) =>
@@ -84,7 +99,7 @@ export function MatchResults({
             {copy.unansweredHeading}
           </h3>
           <p>
-            {labelsForCodes(unansweredCodes, questions).join(', ')}
+            {labelsForCodes(unansweredCodes, questions, language).join(', ')}
           </p>
           <button
             type="button"
@@ -99,7 +114,7 @@ export function MatchResults({
       {unaffectedCodes.length > 0 && (
         <p className="match-results__note">
           {copy.unaffectedHeading}{' '}
-          {labelsForCodes(unaffectedCodes, questions).join(', ')}
+          {labelsForCodes(unaffectedCodes, questions, language).join(', ')}
         </p>
       )}
 
