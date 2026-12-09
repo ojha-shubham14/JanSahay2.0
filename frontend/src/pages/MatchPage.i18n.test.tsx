@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Question } from '../api/types'
 import { DICTIONARIES } from '../i18n/dictionary'
 import { LanguageProvider } from '../i18n/LanguageProvider'
+import { localizeQuestion } from '../i18n/questionTranslations'
 import type { LanguageCode } from '../i18n/types'
 import { SearchFlowContext } from '../state/searchFlowContext'
 
@@ -112,8 +113,8 @@ function bodyText(): string {
   return document.body.textContent ?? ''
 }
 
-function answerInput(): Promise<HTMLElement> {
-  return screen.findByLabelText(ageQuestion.label)
+function answerInput(code: LanguageCode): Promise<HTMLElement> {
+  return screen.findByLabelText(localizeQuestion(ageQuestion, code).label)
 }
 
 beforeEach(() => {
@@ -131,16 +132,22 @@ describe.each(TRANSLATED_CODES)(
   'MatchPage translated wizard (%s)',
   (code) => {
     const dict = DICTIONARIES[code]
+    const age = localizeQuestion(ageQuestion, code)
+    const state = localizeQuestion(stateQuestion, code)
+    const category = localizeQuestion(categoryQuestion, code)
+    const stateKa =
+      state.options_json?.find((option) => option.value === 'KA')?.label ??
+      'Karnataka'
 
-    it('shows translated fixed text on pages 1-2 and review, with English API labels', async () => {
+    it('shows translated question text on pages 1-2 and review', async () => {
       installFetch()
       const user = userEvent.setup()
       renderMatch(code)
 
-      const ageInput = await answerInput()
+      const ageInput = await answerInput(code)
       expect(ageInput).toBeInTheDocument()
 
-      // Page 1: our own copy is translated, the API question text is English.
+      // Page 1: our copy and the API question text are both translated.
       expect(
         screen.getByRole('heading', { name: dict.match.commonQuestions }),
       ).toBeInTheDocument()
@@ -149,32 +156,30 @@ describe.each(TRANSLATED_CODES)(
       ).toBeInTheDocument()
       expect(dict.match.title).not.toBe(DICTIONARIES.en.match.title)
       expect(screen.getByText(dict.landing.englishNote)).toBeInTheDocument()
-      expect(screen.getByLabelText(ageQuestion.label)).toBeInTheDocument()
-      expect(screen.getByText(ageQuestion.why_we_ask ?? '')).toBeInTheDocument()
-      expect(screen.getByText(ageQuestion.help_text ?? '')).toBeInTheDocument()
-      expect(screen.getByLabelText(stateQuestion.label)).toBeInTheDocument()
+      expect(screen.getByLabelText(age.label)).toBeInTheDocument()
+      expect(screen.getByText(age.why_we_ask ?? '')).toBeInTheDocument()
+      expect(screen.getByText(age.help_text ?? '')).toBeInTheDocument()
+      expect(screen.getByLabelText(state.label)).toBeInTheDocument()
       expect(
         screen.getByRole('option', { name: dict.match.notAnsweredOption }),
       ).toBeInTheDocument()
-      expect(screen.getByRole('option', { name: 'Karnataka' }))
+      expect(screen.getByRole('option', { name: stateKa }))
         .toBeInTheDocument()
       expect(findForbiddenWordsInLanguage(bodyText(), code)).toEqual([])
 
-      await user.type(screen.getByLabelText(ageQuestion.label), '42')
-      await user.selectOptions(
-        screen.getByLabelText(stateQuestion.label),
-        'KA',
-      )
+      await user.type(screen.getByLabelText(age.label), '42')
+      await user.selectOptions(screen.getByLabelText(state.label), 'KA')
 
-      // Page 2: category name stays English, our copy is translated.
+      // Page 2: category name and question text are translated.
       await user.click(
         screen.getByRole('button', { name: dict.match.next }),
       )
+      expect(await screen.findByLabelText(category.label))
+        .toBeInTheDocument()
       expect(
-        await screen.findByLabelText(categoryQuestion.label),
-      ).toBeInTheDocument()
-      expect(
-        screen.getByRole('heading', { name: educationCategory.name }),
+        screen.getByRole('heading', {
+          name: dict.landing.categories.education,
+        }),
       ).toBeInTheDocument()
       expect(
         screen.getByRole('button', { name: dict.match.back }),
@@ -185,7 +190,7 @@ describe.each(TRANSLATED_CODES)(
       expect(dict.match.next).not.toBe(DICTIONARIES.en.match.next)
       expect(findForbiddenWordsInLanguage(bodyText(), code)).toEqual([])
 
-      // Review: translated headings and buttons, English labels and options.
+      // Review: translated headings, labels and option text.
       await user.click(
         screen.getByRole('button', { name: dict.match.next }),
       )
@@ -201,10 +206,12 @@ describe.each(TRANSLATED_CODES)(
         screen.getByRole('heading', { name: dict.match.commonQuestions }),
       ).toBeInTheDocument()
       expect(
-        screen.getByRole('heading', { name: educationCategory.name }),
+        screen.getByRole('heading', {
+          name: dict.landing.categories.education,
+        }),
       ).toBeInTheDocument()
-      expect(screen.getByText(ageQuestion.label)).toBeInTheDocument()
-      expect(screen.getByText(categoryQuestion.label)).toBeInTheDocument()
+      expect(screen.getByText(age.label)).toBeInTheDocument()
+      expect(screen.getByText(category.label)).toBeInTheDocument()
       expect(screen.getByText('42')).toBeInTheDocument()
       expect(
         screen.getAllByRole('button', { name: dict.match.changePage }),
@@ -225,7 +232,7 @@ describe.each(TRANSLATED_CODES)(
       installFetch()
       renderMatch(code)
 
-      await answerInput()
+      await answerInput(code)
       expect(screen.queryByText(MATCH_COPY.title)).not.toBeInTheDocument()
       expect(
         screen.queryByText(MATCH_COPY.commonQuestions),
@@ -241,13 +248,18 @@ describe('MatchPage translated wizard storage', () => {
     const user = userEvent.setup()
     renderMatch('hi')
 
-    await user.type(await answerInput(), '42')
-    await user.selectOptions(screen.getByLabelText(stateQuestion.label), 'KA')
+    await user.type(await answerInput('hi'), '42')
+    await user.selectOptions(
+      screen.getByLabelText(localizeQuestion(stateQuestion, 'hi').label),
+      'KA',
+    )
 
     await user.click(
       screen.getByRole('button', { name: DICTIONARIES.hi.match.next }),
     )
-    await screen.findByLabelText(categoryQuestion.label)
+    await screen.findByLabelText(
+      localizeQuestion(categoryQuestion, 'hi').label,
+    )
     await user.click(
       screen.getByRole('button', { name: DICTIONARIES.hi.match.next }),
     )

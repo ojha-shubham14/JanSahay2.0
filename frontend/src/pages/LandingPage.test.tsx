@@ -96,7 +96,7 @@ describe('LandingPage', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Scheme names, rules and sources are shown in English as recorded.',
+        'Scheme names, rules and sources stay in English as recorded. Questions and options are shown in your language.',
       ),
     ).toBeInTheDocument()
   })

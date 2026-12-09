@@ -6,6 +6,8 @@
  */
 
 import type { Question } from '../api/types'
+import type { LanguageCode } from '../i18n/types'
+import { localizeQuestion } from '../i18n/questionTranslations'
 
 import { MATCH_COPY } from './matchCopy'
 import type { MatchCopy } from './matchCopy'
@@ -152,6 +154,7 @@ export function answerText(
   question: Question,
   draft: Record<string, string>,
   copy: MatchCopy = MATCH_COPY,
+  language: LanguageCode = 'en',
 ): string {
   const raw = draft[question.field_key]
   const value = typeof raw === 'string' ? raw.trim() : ''
@@ -160,7 +163,7 @@ export function answerText(
   }
 
   if (question.answer_type === 'single_choice') {
-    const option = (question.options_json ?? []).find(
+    const option = (localizeQuestion(question, language).options_json ?? []).find(
       (entry) => entry.value === value,
     )
     return option?.label ?? value
