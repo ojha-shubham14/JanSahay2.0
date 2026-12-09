@@ -92,7 +92,7 @@ export function MatchResultCard({ result, copy }: MatchResultCardProps) {
       {result.outcome === 'matches' && (
         <Link
           to={`/schemes/${result.program_id}`}
-          className="button match-card__explore"
+          className="button match-card__explore match-card__explore--centered"
         >
           {copy.exploreScheme}
         </Link>

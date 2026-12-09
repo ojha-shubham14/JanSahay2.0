@@ -969,6 +969,19 @@ describe('MatchPage wizard', () => {
     ).toBeInTheDocument()
   })
 
+  it('marks only age as required on page 1 and shows the hint', async () => {
+    installWizardFetch()
+    renderWithCategory(null)
+
+    const ageInput = await readyForm()
+    expect(ageInput).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText(stateQuestion.label)).not.toHaveAttribute(
+      'aria-required',
+    )
+    expect(screen.getAllByText('*', { exact: true })).toHaveLength(1)
+    expect(screen.getByText(MATCH_COPY.requiredHint)).toBeInTheDocument()
+  })
+
   it('shows answers on review, changes one page, then submits once', async () => {
     let posted: unknown = null
     installWizardFetch({

@@ -17,6 +17,8 @@ interface QuestionFieldProps {
   shouldFocus: boolean
   /** Display-only position in the whole flow; current 0 renders no line. */
   position: QuestionPosition
+  /** Marks this field with a visible asterisk and exposes it as required. */
+  isRequired?: boolean
   onChange: (fieldKey: string, value: string) => void
 }
 
@@ -30,6 +32,7 @@ export function QuestionField({
   error,
   shouldFocus,
   position,
+  isRequired = false,
   onChange,
 }: QuestionFieldProps) {
   const controlRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null)
@@ -77,9 +80,16 @@ export function QuestionField({
         </p>
       )}
 
-      <label className="match-field__label" htmlFor={inputId}>
-        {display.label}
-      </label>
+      <div className="match-field__label-row">
+        <label className="match-field__label" htmlFor={inputId}>
+          {display.label}
+        </label>
+        {isRequired && (
+          <span className="match-field__required" aria-hidden="true">
+            *
+          </span>
+        )}
+      </div>
 
       {display.why_we_ask !== null && display.why_we_ask !== '' && (
         <p className="match-field__help" id={whyId}>
@@ -108,6 +118,7 @@ export function QuestionField({
           }
           autoComplete="off"
           spellCheck={false}
+          aria-required={isRequired ? true : undefined}
           aria-invalid={error !== null ? true : undefined}
           aria-describedby={
             describedBy.length > 0 ? describedBy.join(' ') : undefined
@@ -120,6 +131,7 @@ export function QuestionField({
           id={inputId}
           value={value}
           ref={setControl}
+          aria-required={isRequired ? true : undefined}
           aria-invalid={error !== null ? true : undefined}
           aria-describedby={
             describedBy.length > 0 ? describedBy.join(' ') : undefined

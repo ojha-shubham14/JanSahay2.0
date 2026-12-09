@@ -210,6 +210,14 @@ describe('MatchResults disclosure', () => {
     expect(nonMatchingSection()).toHaveAttribute('hidden')
   })
 
+  it('centres the Explore Scheme link in each matched card', () => {
+    renderResults()
+
+    expect(
+      screen.getByRole('link', { name: MATCH_COPY.exploreScheme }),
+    ).toHaveClass('match-card__explore--centered')
+  })
+
   it('offers Explore Scheme only on matched cards', async () => {
     const user = userEvent.setup()
     renderResults()

@@ -372,6 +372,7 @@ export function MatchPage() {
             error={fieldErrors[question.field_key] ?? null}
             shouldFocus={focusFieldKey === question.field_key}
             position={questionPosition(split, question.field_key)}
+            isRequired={step === 1 && question.field_key === 'age'}
             onChange={handleAnswerChange}
           />
         ))}
@@ -385,6 +386,11 @@ export function MatchPage() {
         <p className="wizard__progress" role="status">
           {MATCH_COPY.progress(step, WIZARD_PAGE_COUNT)}
         </p>
+
+        {step === 1 &&
+          currentQuestions.some((question) => question.field_key === 'age') && (
+            <p className="wizard__required-hint">{copy.requiredHint}</p>
+          )}
 
         {submitProblem !== null && (
           <div className="match__error">

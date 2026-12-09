@@ -37,6 +37,7 @@ function renderField(
   question: Question,
   position = { current: 2, total: 5 },
   error: string | null = null,
+  isRequired = false,
 ) {
   return render(
     <QuestionField
@@ -45,6 +46,7 @@ function renderField(
       error={error}
       shouldFocus={false}
       position={position}
+      isRequired={isRequired}
       onChange={() => undefined}
     />,
   )
@@ -116,5 +118,29 @@ describe('QuestionField number line and hints', () => {
 
     expect(window.localStorage.length).toBe(0)
     expect(window.sessionStorage.length).toBe(0)
+  })
+})
+
+describe('QuestionField required marker', () => {
+  it('shows a hidden asterisk and exposes the input as required', () => {
+    renderField(ageQuestion, { current: 1, total: 4 }, null, true)
+
+    const marker = screen.getByText('*', { exact: true })
+    expect(marker).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByLabelText('What is your age?')).toHaveAttribute(
+      'aria-required',
+      'true',
+    )
+  })
+
+  it('leaves an optional field without a marker or required state', () => {
+    renderField(incomeQuestion, { current: 2, total: 4 }, null, false)
+
+    expect(
+      screen.queryByText('*', { exact: true }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByLabelText('What is your yearly family income?'),
+    ).not.toHaveAttribute('aria-required')
   })
 })

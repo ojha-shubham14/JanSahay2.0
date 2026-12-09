@@ -24,9 +24,18 @@ interface HeaderProps {
 export function Header({ path }: HeaderProps) {
   const { dict } = useLanguageOrDefault()
   const [openPanel, setOpenPanel] = useState<HeaderPanel | null>(null)
+  const [lastPath, setLastPath] = useState(path)
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const settingsButtonRef = useRef<HTMLButtonElement>(null)
+
+  // A route change closes the panel without moving focus: the page below is
+  // what the user just asked for. Adjusting during render (the React pattern
+  // for a prop change) avoids a second commit and a cascading effect.
+  if (lastPath !== path) {
+    setLastPath(path)
+    setOpenPanel(null)
+  }
 
   function toggle(panel: HeaderPanel) {
     setOpenPanel((current) => (current === panel ? null : panel))
@@ -40,12 +49,6 @@ export function Header({ path }: HeaderProps) {
       trigger.current?.focus()
     }
   }
-
-  // Route changes close the panel without moving focus: the page below is
-  // what the user just asked for.
-  useEffect(() => {
-    setOpenPanel(null)
-  }, [path])
 
   // Dismissal without a library. Only the open panel is watched; both
   // listeners are removed on close/unmount.
