@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { RefObject } from 'react'
 
 import type {
@@ -11,12 +12,6 @@ import type { LanguageCode } from '../i18n/types'
 import type { MatchCopy } from '../pages/matchCopy'
 
 import { MatchResultCard } from './MatchResultCard'
-
-const GROUP_ORDER: MatchOutcome[] = [
-  'matches',
-  'unknown',
-  'does_not_match',
-]
 
 interface MatchResultsProps {
   response: MatchResponse
@@ -67,6 +62,9 @@ export function MatchResults({
   copy,
   language,
 }: MatchResultsProps) {
+  const [openFor, setOpenFor] = useState<typeof response | null>(null)
+  const nonMatchingOpen = openFor === response
+
   const ruleCodes = new Set(
     response.results.flatMap((result) =>
       result.rule_results.map((rule) => rule.question_code),
@@ -75,6 +73,35 @@ export function MatchResults({
   const unaffectedCodes = answeredCodes.filter(
     (code) => !ruleCodes.has(code),
   )
+
+  const matches = outcomesFor(response.results, 'matches')
+  const unknown = outcomesFor(response.results, 'unknown')
+  const nonMatching = outcomesFor(response.results, 'does_not_match')
+
+  function renderGroup(outcome: MatchOutcome, group: MatchResult[]) {
+    if (group.length === 0) {
+      return null
+    }
+    const headingId = `match-group-${outcome}`
+    return (
+      <section
+        key={outcome}
+        className="match-group"
+        aria-labelledby={headingId}
+      >
+        <h3 id={headingId} className="match-group__title">
+          {copy.outcomeGroups[outcome]}
+        </h3>
+        <ul className="match-group__list">
+          {group.map((result) => (
+            <li key={result.program_id} className="match-group__item">
+              <MatchResultCard result={result} copy={copy} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   return (
     <div className="match-results">
@@ -122,31 +149,47 @@ export function MatchResults({
         <p className="match-results__note">{copy.noResults}</p>
       )}
 
-      {GROUP_ORDER.map((outcome) => {
-        const group = outcomesFor(response.results, outcome)
-        if (group.length === 0) {
-          return null
-        }
-        const headingId = `match-group-${outcome}`
-        return (
-          <section
-            key={outcome}
-            className="match-group"
-            aria-labelledby={headingId}
+      {matches.length === 0 && (
+        <p className="match-results__note">{copy.noMatches}</p>
+      )}
+
+      {renderGroup('matches', matches)}
+      {renderGroup('unknown', unknown)}
+
+      {nonMatching.length > 0 && (
+        <button
+          type="button"
+          className="button button--secondary match-results__toggle"
+          aria-expanded={nonMatchingOpen}
+          aria-controls="match-nonmatching-list"
+          onClick={() => setOpenFor(nonMatchingOpen ? null : response)}
+        >
+          {nonMatchingOpen ? copy.hideNonMatching : copy.showNonMatching}{' '}
+          ({nonMatching.length})
+        </button>
+      )}
+
+      {nonMatching.length > 0 && (
+        <section
+          className="match-group match-results__nonmatching"
+          aria-labelledby="match-group-does_not_match"
+          hidden={!nonMatchingOpen}
+        >
+          <h3 id="match-group-does_not_match" className="match-group__title">
+            {copy.outcomeGroups.does_not_match}
+          </h3>
+          <ul
+            id="match-nonmatching-list"
+            className="match-group__list match-results__reveal"
           >
-            <h3 id={headingId} className="match-group__title">
-              {copy.outcomeGroups[outcome]}
-            </h3>
-            <ul className="match-group__list">
-              {group.map((result) => (
-                <li key={result.program_id} className="match-group__item">
-                  <MatchResultCard result={result} copy={copy} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      })}
+            {nonMatching.map((result) => (
+              <li key={result.program_id} className="match-group__item">
+                <MatchResultCard result={result} copy={copy} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {unansweredCodes.length === 0 && (
         <button

@@ -211,6 +211,23 @@
   margin: 0;
 }
 
+.match-results__toggle {
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* .match-group sets display:flex, which would beat the UA [hidden] rule. */
+.match-results__nonmatching[hidden] {
+  display: none;
+}
+
+.match-results__reveal {
+  animation: popup-in var(--motion-popup-duration) var(--motion-popup-ease) both;
+}
+
 .match-group {
   display: flex;
   flex-direction: column;
@@ -269,6 +286,17 @@
 
 .match-card__link:hover {
   text-decoration: underline;
+}
+
+.match-card__explore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: 6px;
+  text-align: center;
+  text-decoration: none;
 }
 
 .match-card__outcome {

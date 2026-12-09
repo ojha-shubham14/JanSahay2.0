@@ -1,8 +1,11 @@
+import { createRef } from 'react'
+
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { MatchResponse, MatchResult, Question } from '../api/types'
+import { MatchResults } from '../components/MatchResults'
 import { DICTIONARIES } from '../i18n/dictionary'
 import { LanguageProvider } from '../i18n/LanguageProvider'
 import { localizeQuestion } from '../i18n/questionTranslations'
@@ -257,6 +260,12 @@ describe.each(TRANSLATED_CODES)(
       ).toBeInTheDocument()
       expect(dict.match.resultsHeading).not.toBe(english.match.resultsHeading)
 
+      await user.click(
+        screen.getByRole('button', {
+          name: `${dict.match.showNonMatching} (1)`,
+        }),
+      )
+
       const groupHeadings = screen
         .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent)
@@ -367,6 +376,77 @@ describe.each(TRANSLATED_CODES)(
       expect(window.localStorage.length).toBe(0)
       expect(Object.keys(window.sessionStorage)).toEqual(['jansahay.lang'])
       expect(window.sessionStorage.getItem('jansahay.lang')).toBe(code)
+    })
+  },
+)
+
+function renderResultsDirect(code: LanguageCode, response: MatchResponse) {
+  return render(
+    <MatchResults
+      response={response}
+      questions={allQuestions}
+      answeredCodes={[]}
+      unansweredCodes={[]}
+      headingRef={createRef<HTMLHeadingElement>()}
+      onChangeAnswers={() => undefined}
+      copy={DICTIONARIES[code].match}
+      language={code}
+    />,
+  )
+}
+
+describe.each(TRANSLATED_CODES)(
+  'MatchResults translated disclosure (%s)',
+  (code) => {
+    const dict = DICTIONARIES[code]
+
+    it('translates the disclosure label and reveals the group', async () => {
+      const user = userEvent.setup()
+      window.sessionStorage.clear()
+      renderResultsDirect(code, matchResponse)
+
+      const show = screen.getByRole('button', {
+        name: `${dict.match.showNonMatching} (1)`,
+      })
+      expect(show).toHaveAttribute('aria-expanded', 'false')
+
+      await user.click(show)
+
+      expect(
+        screen.getByRole('button', {
+          name: `${dict.match.hideNonMatching} (1)`,
+        }),
+      ).toHaveAttribute('aria-expanded', 'true')
+      expect(
+        screen.getByRole('heading', {
+          name: dict.match.outcomeGroups.does_not_match,
+        }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(NO_MATCH_NAME).closest('section'),
+      ).not.toHaveAttribute('hidden')
+    })
+
+    it('shows a clean translated empty message without storage writes', () => {
+      window.sessionStorage.clear()
+      renderResultsDirect(code, {
+        disclaimer: 'Draft comparison only.',
+        results: [
+          {
+            ...results[1],
+            program_name: UNKNOWN_NAME,
+            outcome: 'unknown',
+            outcome_label: UNKNOWN_OUTCOME,
+          },
+        ],
+      })
+
+      expect(screen.getByText(dict.match.noMatches)).toBeInTheDocument()
+      expect(
+        findForbiddenWordsInLanguage(document.body.textContent ?? '', code),
+      ).toEqual([])
+      expect(window.localStorage.length).toBe(0)
+      expect(window.sessionStorage.length).toBe(0)
     })
   },
 )
