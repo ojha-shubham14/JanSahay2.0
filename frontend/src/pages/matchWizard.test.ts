@@ -6,12 +6,14 @@ import { MATCH_COPY } from './matchCopy'
 import {
   allWizardQuestions,
   answerText,
+  formatQuestionOfTotal,
   isMoneyField,
   isSupportedQuestion,
   isWizardStep,
   pageOfFirstUnanswered,
   pageOfQuestion,
   pageQuestions,
+  questionPosition,
   splitQuestions,
   stepAfter,
   stepBefore,
@@ -220,5 +222,78 @@ describe('answerText', () => {
 
   it('shows a plain number when the field is not money', () => {
     expect(answerText(age, { age: '42' })).toBe('42')
+  })
+})
+
+describe('questionPosition', () => {
+  it('numbers questions in the same order the flow submits them', () => {
+    const split = splitQuestions(questions, 1)
+
+    expect(questionPosition(split, 'annual_family_income')).toEqual({
+      current: 1,
+      total: 4,
+    })
+    expect(questionPosition(split, 'age')).toEqual({ current: 2, total: 4 })
+    expect(questionPosition(split, 'state')).toEqual({ current: 3, total: 4 })
+    expect(questionPosition(split, 'social_category')).toEqual({
+      current: 4,
+      total: 4,
+    })
+  })
+
+  it('keeps numbers and total stable when the page changes', () => {
+    const split = splitQuestions(questions, 1)
+
+    const pageOne = pageQuestions(split, 1).map((question) =>
+      questionPosition(split, question.field_key),
+    )
+    const pageTwo = pageQuestions(split, 2).map((question) =>
+      questionPosition(split, question.field_key),
+    )
+
+    expect(pageOne.map((position) => position.current)).toEqual([1, 2, 3])
+    expect(pageTwo.map((position) => position.current)).toEqual([4])
+    expect([...pageOne, ...pageTwo].map((position) => position.total)).toEqual([
+      4, 4, 4, 4,
+    ])
+  })
+
+  it('grows the total when no category filters page 2', () => {
+    const split = splitQuestions(questions, null)
+
+    expect(questionPosition(split, 'business_sector')).toEqual({
+      current: 5,
+      total: 5,
+    })
+  })
+
+  it('returns current 0 for a question the flow does not render', () => {
+    const split = splitQuestions(questions, 1)
+
+    expect(questionPosition(split, 'business_sector')).toEqual({
+      current: 0,
+      total: 4,
+    })
+    expect(questionPosition(split, 'note')).toEqual({ current: 0, total: 4 })
+  })
+})
+
+describe('formatQuestionOfTotal', () => {
+  it('fills the translated template without changing its wording', () => {
+    expect(
+      formatQuestionOfTotal('Question {current} of {total}', {
+        current: 2,
+        total: 5,
+      }),
+    ).toBe('Question 2 of 5')
+  })
+
+  it('fills a translated template that places the total first', () => {
+    expect(
+      formatQuestionOfTotal('कुल {total} में से प्रश्न {current}', {
+        current: 2,
+        total: 5,
+      }),
+    ).toBe('कुल 5 में से प्रश्न 2')
   })
 })

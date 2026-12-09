@@ -3,6 +3,11 @@ import { useEffect, useRef } from 'react'
 import type { Question } from '../api/types'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 import { localizeQuestion } from '../i18n/questionTranslations'
+import {
+  formatQuestionOfTotal,
+  isMoneyField,
+  type QuestionPosition,
+} from '../pages/matchWizard'
 
 interface QuestionFieldProps {
   question: Question
@@ -10,6 +15,8 @@ interface QuestionFieldProps {
   error: string | null
   /** True when "Change answers" asked this field to take focus. */
   shouldFocus: boolean
+  /** Display-only position in the whole flow; current 0 renders no line. */
+  position: QuestionPosition
   onChange: (fieldKey: string, value: string) => void
 }
 
@@ -22,6 +29,7 @@ export function QuestionField({
   value,
   error,
   shouldFocus,
+  position,
   onChange,
 }: QuestionFieldProps) {
   const controlRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null)
@@ -63,6 +71,12 @@ export function QuestionField({
 
   return (
     <div className="match-field card-3d">
+      {position.current > 0 && (
+        <p className="match-field__position">
+          {formatQuestionOfTotal(copy.questionOfTotal, position)}
+        </p>
+      )}
+
       <label className="match-field__label" htmlFor={inputId}>
         {display.label}
       </label>
@@ -87,6 +101,13 @@ export function QuestionField({
           inputMode="decimal"
           value={value}
           ref={setControl}
+          placeholder={
+            isMoneyField(question.field_key)
+              ? copy.placeholderMoney
+              : copy.placeholderNumber
+          }
+          autoComplete="off"
+          spellCheck={false}
           aria-invalid={error !== null ? true : undefined}
           aria-describedby={
             describedBy.length > 0 ? describedBy.join(' ') : undefined

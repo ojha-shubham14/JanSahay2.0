@@ -92,6 +92,15 @@
   font-size: 0.9375rem;
 }
 
+.match-field__position {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .match-field__help {
   margin: 0;
   color: var(--color-muted);
@@ -114,6 +123,11 @@
 
 .match-field__input:hover {
   border-color: var(--color-field-border-hover);
+}
+
+.match-field__input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 .match-field__input:focus-visible {

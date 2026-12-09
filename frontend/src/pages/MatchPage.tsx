@@ -26,6 +26,7 @@ import {
   pageOfFirstUnanswered,
   pageOfQuestion,
   pageQuestions,
+  questionPosition,
   splitQuestions,
   stepAfter,
   stepBefore,
@@ -370,6 +371,7 @@ export function MatchPage() {
             value={draft[question.field_key] ?? ''}
             error={fieldErrors[question.field_key] ?? null}
             shouldFocus={focusFieldKey === question.field_key}
+            position={questionPosition(split, question.field_key)}
             onChange={handleAnswerChange}
           />
         ))}
