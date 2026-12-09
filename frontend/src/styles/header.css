@@ -1,0 +1,225 @@
+/* ---------------------------------------------------------------
+   Phase 7 header: Menu (left), wordmark, Settings (right).
+
+   Tokens only. Every colour comes from index.css / theme.css, so the
+   dark palette applies without extra rules here. Panels are absolutely
+   positioned, which keeps them out of the flex row: DOM order is
+   Menu button, menu panel, wordmark, Settings button, settings panel,
+   while the visible row stays Menu | wordmark | Settings.
+   --------------------------------------------------------------- */
+
+.app-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.app-header__wordmark {
+  margin-right: auto;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Triggers */
+
+.header-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-ui),
+    border-color var(--transition-ui), color var(--transition-ui);
+}
+
+.header-button:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-neutral-soft);
+}
+
+.header-button[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-pastel);
+  color: var(--color-accent-pastel-ink);
+}
+
+.header-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Disclosure panels (the shared .popup provides surface and motion) */
+
+.header__panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  z-index: 20;
+  min-width: 14rem;
+  max-width: calc(100vw - 32px);
+  padding: var(--space-3);
+}
+
+.header__panel--menu {
+  left: 0;
+}
+
+.header__panel--settings {
+  right: 0;
+}
+
+.header__panel-title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Menu list */
+
+.header__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header__menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-inner);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--transition-ui), color var(--transition-ui);
+}
+
+.header__menu-item:hover {
+  background: var(--color-neutral-soft);
+}
+
+.header__menu-item[aria-current='page'] {
+  background: var(--color-accent-pastel);
+  color: var(--color-accent-pastel-ink);
+}
+
+/* Close button, shared by both panels */
+
+.header__close {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.header__close:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Settings */
+
+.header__settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.header__label {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.header__select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-inner);
+  background: var(--color-field-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.header__select:hover {
+  border-color: var(--color-field-border-hover);
+}
+
+/* Small screens: shrink text and gaps, never the 44px targets. */
+
+@media (max-width: 480px) {
+  .app-header {
+    gap: var(--space-2);
+  }
+
+  .app-header__wordmark {
+    font-size: 1rem;
+  }
+
+  .header-button {
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+  }
+
+  /* theme.css sets margin-left: auto for the old header row. Inside the
+     settings panel that spacer is wrong, so cancel it here. */
+  .theme-switcher {
+    margin-left: 0;
+  }
+
+  .header__panel {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 380px) {
+  .header-button__text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-button,
+  .header__menu-item,
+  .header__close {
+    transition: none;
+  }
+}

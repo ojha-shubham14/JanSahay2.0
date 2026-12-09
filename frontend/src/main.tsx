@@ -5,6 +5,7 @@ import './styles/schemes.css'
 import './styles/match.css'
 import './styles/flow.css'
 import './styles/theme.css'
+import './styles/header.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
