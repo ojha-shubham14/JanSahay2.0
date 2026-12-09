@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import App from '../App'
 import { LanguageProvider } from '../i18n/LanguageProvider'
 import { LANGUAGE_NAMES } from '../i18n/dictionary'
 import { LANGUAGE_CODES } from '../i18n/types'
@@ -28,6 +29,7 @@ function renderWithLanguage(path = '/') {
 }
 
 beforeEach(() => {
+  window.history.replaceState({}, '', '/')
   window.localStorage.clear()
   window.sessionStorage.clear()
 })
@@ -38,7 +40,24 @@ afterEach(() => {
   window.history.replaceState({}, '', '/')
   document.documentElement.removeAttribute('data-theme')
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
+
+function stubMatchMedia(matches: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    })),
+  )
+}
 
 async function openMenu(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Menu' }))
@@ -450,5 +469,37 @@ describe('Header route changes', () => {
       expect.any(Function),
     )
     expect(removeSpy).toHaveBeenCalledWith('keydown', expect.any(Function))
+  })
+})
+
+describe('Header visibility', () => {
+  it('does not render the header on the language gate', async () => {
+    stubMatchMedia(true)
+    render(<App />)
+
+    await screen.findByRole('heading', { name: 'Choose your language' })
+
+    expect(
+      screen.queryByRole('button', { name: 'Menu' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Settings' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Theme' })).not.toBeInTheDocument()
+  })
+
+  it('does not render the header during the intro when a language is stored', () => {
+    window.sessionStorage.setItem('jansahay.lang', 'en')
+    stubMatchMedia(false)
+    render(<App />)
+
+    expect(document.querySelector('.intro')).not.toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Menu' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Settings' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Theme' })).not.toBeInTheDocument()
   })
 })

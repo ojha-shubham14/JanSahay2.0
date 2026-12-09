@@ -22,7 +22,8 @@ afterEach(() => {
 })
 
 describe('theme switcher placement', () => {
-  it('keeps the switcher in the header and out of the language gate', async () => {
+  it('keeps the switcher out of the language gate and inside Settings', async () => {
+    const user = userEvent.setup()
     render(<App />)
 
     const intro = document.querySelector('.intro')
@@ -31,8 +32,20 @@ describe('theme switcher placement', () => {
 
     await screen.findByRole('heading', { name: 'Choose your language' })
 
-    expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Theme' })).not.toBeInTheDocument()
     expect(document.querySelector('.gate .theme-switcher')).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Settings' }),
+    ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    await screen.findByRole('heading', {
+      name: 'What do you want to search for?',
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+
+    expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument()
   })
 
   it('writes only the theme key when the user clicks, never on mount', async () => {
@@ -42,11 +55,28 @@ describe('theme switcher placement', () => {
     expect(window.localStorage.length).toBe(0)
     expect(window.sessionStorage.length).toBe(0)
 
+    const intro = document.querySelector('.intro')
+    expect(intro).not.toBeNull()
+    fireEvent.animationEnd(intro as Element)
+
+    await screen.findByRole('heading', { name: 'Choose your language' })
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    await screen.findByRole('heading', {
+      name: 'What do you want to search for?',
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+
+    const sessionLength = window.sessionStorage.length
+    const sessionLanguage = window.sessionStorage.getItem('jansahay.lang')
+    expect(window.localStorage.length).toBe(0)
+
     await user.click(screen.getByRole('button', { name: 'Dark' }))
 
+    expect(window.sessionStorage.length).toBe(sessionLength)
+    expect(window.sessionStorage.getItem('jansahay.lang')).toBe(sessionLanguage)
     expect(window.localStorage.length).toBe(1)
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
-    expect(window.sessionStorage.length).toBe(0)
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 })
