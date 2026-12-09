@@ -4,6 +4,8 @@ import App from './App.tsx'
 
 describe('App', () => {
   beforeEach(() => {
+    window.sessionStorage.setItem('jansahay.lang', 'en')
+    window.history.replaceState({}, '', '/missing')
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
@@ -16,6 +18,8 @@ describe('App', () => {
   })
 
   afterEach(() => {
+    window.sessionStorage.clear()
+    window.history.replaceState({}, '', '/')
     vi.restoreAllMocks()
   })
 

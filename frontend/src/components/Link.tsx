@@ -7,6 +7,8 @@ interface LinkProps {
   children: ReactNode
   className?: string
   target?: string
+  /** Mark the link that points at the page currently shown. */
+  ariaCurrent?: 'page'
 }
 
 /**
@@ -14,7 +16,7 @@ interface LinkProps {
  * gesture (modifier keys, middle click, target="_blank") is left to the
  * browser so open-in-new-tab and copy-link keep working.
  */
-export function Link({ to, children, className, target }: LinkProps) {
+export function Link({ to, children, className, target, ariaCurrent }: LinkProps) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented) {
       return
@@ -33,7 +35,13 @@ export function Link({ to, children, className, target }: LinkProps) {
   }
 
   return (
-    <a href={to} className={className} target={target} onClick={handleClick}>
+    <a
+      href={to}
+      className={className}
+      target={target}
+      aria-current={ariaCurrent}
+      onClick={handleClick}
+    >
       {children}
     </a>
   )

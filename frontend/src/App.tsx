@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
 import { IntroAnimation } from './components/IntroAnimation'
+import { Header } from './components/Header'
 import { LanguageGate } from './components/LanguageGate'
 import { Link } from './components/Link'
-import { ThemeSwitcher } from './components/ThemeSwitcher'
 import { useRoute } from './hooks/useRoute'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { useLanguage } from './i18n/languageContext'
@@ -73,12 +73,11 @@ function AppShell() {
     )
   }
 
+  const showHeader = hasLanguage && introDone
+
   return (
     <main className="page">
-      <header className="page__header">
-        <h1 className="page__title">JanSahay</h1>
-        <ThemeSwitcher />
-      </header>
+      {showHeader && <Header path={path} />}
 
       {content}
     </main>
