@@ -90,6 +90,9 @@ export interface MatchCopy {
   formIntro: string
   formNote: string
   notAnsweredOption: string
+  questionOfTotal: string
+  placeholderMoney: string
+  placeholderNumber: string
   submit: string
   submitting: string
   next: string
@@ -145,6 +148,9 @@ export const matchStrings: MatchCopy = {
   formIntro: 'Answer any questions you can. Every question is optional.',
   formNote: 'Your answers are not saved.',
   notAnsweredOption: 'Not answered',
+  questionOfTotal: 'Question {current} of {total}',
+  placeholderMoney: 'For example, 250000',
+  placeholderNumber: 'Numbers only',
   submit: 'See recorded draft rules',
   submitting: 'Checking…',
   next: 'Next',

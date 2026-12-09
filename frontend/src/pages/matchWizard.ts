@@ -82,6 +82,45 @@ export function allWizardQuestions(split: WizardQuestionSplit): Question[] {
   return [...split.common, ...split.category]
 }
 
+/** Display-only 1-based position of a question within the whole flow. */
+export interface QuestionPosition {
+  current: number
+  total: number
+}
+
+/**
+ * Position of a field in the exact ordered list the wizard submits.
+ * `total` is every supported question in the active flow (page 1 + page 2),
+ * so numbers stay stable when the page changes or a category filters page 2.
+ * A key the flow does not render returns current 0; callers render only when
+ * current > 0.
+ */
+export function questionPosition(
+  split: WizardQuestionSplit,
+  fieldKey: string,
+): QuestionPosition {
+  const questions = allWizardQuestions(split)
+  const index = questions.findIndex(
+    (question) => question.field_key === fieldKey,
+  )
+  return {
+    current: index === -1 ? 0 : index + 1,
+    total: questions.length,
+  }
+}
+
+/** Fill a translated "Question {current} of {total}" template. */
+export function formatQuestionOfTotal(
+  template: string,
+  position: QuestionPosition,
+): string {
+  return template
+    .split('{current}')
+    .join(String(position.current))
+    .split('{total}')
+    .join(String(position.total))
+}
+
 /** The page that holds a field key, or null when the wizard does not show it. */
 export function pageOfQuestion(
   split: WizardQuestionSplit,

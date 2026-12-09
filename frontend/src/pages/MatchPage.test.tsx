@@ -1113,4 +1113,32 @@ describe('MatchPage wizard', () => {
       ),
     ).toBe(true)
   })
+
+  it('numbers questions across the whole flow and keeps them on each page', async () => {
+    installWizardFetch()
+    const user = userEvent.setup()
+    renderWithCategory(educationCategory)
+
+    expect(await screen.findByText('Question 1 of 3')).toBeInTheDocument()
+    expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
+    expect(screen.getByText(MATCH_COPY.progress(1, 3))).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
+
+    expect(screen.getByText('Question 3 of 3')).toBeInTheDocument()
+    expect(screen.getByText(MATCH_COPY.progress(2, 3))).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: MATCH_COPY.back }))
+
+    expect(screen.getByText('Question 1 of 3')).toBeInTheDocument()
+    expect(screen.getByText(MATCH_COPY.progress(1, 3))).toBeInTheDocument()
+    expect(window.localStorage.length).toBe(0)
+  })
+
+  it('shows the number-only hint on a number field', async () => {
+    installWizardFetch()
+    renderWithCategory(educationCategory)
+
+    expect(await readyForm()).toHaveAttribute('placeholder', 'Numbers only')
+  })
 })

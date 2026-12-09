@@ -7,6 +7,7 @@ import {
   findForbiddenWordsInLanguage,
   matchStrings,
 } from '../pages/matchCopy'
+import { formatQuestionOfTotal } from '../pages/matchWizard'
 import { DICTIONARIES } from './dictionary'
 import { LANGUAGE_CODES } from './types'
 
@@ -128,6 +129,35 @@ describe('translated match copy', () => {
           findForbiddenWordsInLanguage(`A sentence with ${word} in it.`, code),
           `${code}: ${word}`,
         ).toContain(word)
+      }
+    }
+  })
+
+  it('provides a clean question counter and input hints in every language', () => {
+    const englishCounter = DICTIONARIES.en.match.questionOfTotal
+
+    for (const code of LANGUAGE_CODES) {
+      const { questionOfTotal, placeholderMoney, placeholderNumber } =
+        DICTIONARIES[code].match
+
+      expect(questionOfTotal, code).toContain('{current}')
+      expect(questionOfTotal, code).toContain('{total}')
+      expect(placeholderMoney.trim(), code).not.toBe('')
+      expect(placeholderNumber.trim(), code).not.toBe('')
+
+      const texts = [
+        formatQuestionOfTotal(questionOfTotal, { current: 1, total: 5 }),
+        placeholderMoney,
+        placeholderNumber,
+      ]
+
+      for (const text of texts) {
+        expect(findForbiddenWordsInLanguage(text, code), `${code}: ${text}`)
+          .toEqual([])
+      }
+
+      if (code !== 'en') {
+        expect(questionOfTotal, code).not.toBe(englishCounter)
       }
     }
   })
