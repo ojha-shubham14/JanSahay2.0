@@ -110,6 +110,10 @@ export interface MatchCopy {
   unansweredHeading: string
   unaffectedHeading: string
   noResults: string
+  noMatches: string
+  exploreScheme: string
+  showNonMatching: string
+  hideNonMatching: string
   rulesHeading: string
   outcomeGroups: {
     matches: string
@@ -169,6 +173,10 @@ export const matchStrings: MatchCopy = {
   unansweredHeading: 'Answer these to get a clearer result',
   unaffectedHeading: 'These answers did not affect any result:',
   noResults: 'No programs are recorded yet.',
+  noMatches: 'No schemes match the recorded draft rules yet.',
+  exploreScheme: 'Explore Scheme',
+  showNonMatching: "See schemes that don't match",
+  hideNonMatching: "Hide schemes that don't match",
   rulesHeading: 'Recorded draft rules checked',
   outcomeGroups: {
     matches: 'Matches with recorded draft rules',

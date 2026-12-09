@@ -155,6 +155,7 @@ html[data-theme='dark'] {
   .match-field,
   .match-field__input,
   .match-card,
+  .match-results__reveal,
   .wizard-review__group,
   .theme-switcher__option {
     transition: none;

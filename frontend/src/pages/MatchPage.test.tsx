@@ -563,6 +563,13 @@ describe('MatchPage results', () => {
       }),
     ).toHaveFocus()
 
+    const user = userEvent.setup()
+    await user.click(
+      screen.getByRole('button', {
+        name: `${MATCH_COPY.showNonMatching} (1)`,
+      }),
+    )
+
     const groupHeadings = await screen.findAllByRole('heading', {
       level: 3,
     })
@@ -783,6 +790,86 @@ describe('MatchPage results', () => {
     expect(
       screen.queryByText(/These answers did not affect any result:/),
     ).not.toBeInTheDocument()
+  })
+
+  it('links Explore Scheme from matched programs only', async () => {
+    installFetch({
+      match: () =>
+        Promise.resolve(
+          jsonResponse({
+            disclaimer: 'Draft comparison only.',
+            results: [
+              makeResult({
+                program_id: 1,
+                program_name: 'Match Program',
+                outcome: 'matches',
+              }),
+              makeResult({
+                program_id: 2,
+                program_name: 'Unknown Program',
+                outcome: 'unknown',
+              }),
+              makeResult({
+                program_id: 3,
+                program_name: 'No Match Program',
+                outcome: 'does_not_match',
+              }),
+            ],
+          }),
+        ),
+    })
+    render(<MatchPage />)
+
+    await submit()
+
+    const matchesCard = (
+      await screen.findByRole('heading', {
+        level: 4,
+        name: 'Match Program',
+      })
+    ).closest('article')
+    expect(matchesCard).not.toBeNull()
+    expect(
+      within(matchesCard as HTMLElement).getByRole('link', {
+        name: MATCH_COPY.exploreScheme,
+      }),
+    ).toHaveAttribute('href', '/schemes/1')
+
+    const unknownCard = screen
+      .getByRole('heading', { level: 4, name: 'Unknown Program' })
+      .closest('article')
+    expect(unknownCard).not.toBeNull()
+    expect(
+      within(unknownCard as HTMLElement).queryByRole('link', {
+        name: MATCH_COPY.exploreScheme,
+      }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the empty-matches message and keeps Change answers', async () => {
+    installFetch({
+      match: () =>
+        Promise.resolve(
+          jsonResponse({
+            disclaimer: 'Draft comparison only.',
+            results: [
+              makeResult({
+                program_id: 2,
+                program_name: 'Unknown Program',
+                outcome: 'unknown',
+              }),
+            ],
+          }),
+        ),
+    })
+    render(<MatchPage />)
+
+    await submit()
+
+    expect(await screen.findByText(MATCH_COPY.noMatches)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: MATCH_COPY.changeAnswers }),
+    ).toBeInTheDocument()
   })
 })
 

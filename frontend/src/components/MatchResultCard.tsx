@@ -88,6 +88,15 @@ export function MatchResultCard({ result, copy }: MatchResultCardProps) {
           </ul>
         </section>
       )}
+
+      {result.outcome === 'matches' && (
+        <Link
+          to={`/schemes/${result.program_id}`}
+          className="button match-card__explore"
+        >
+          {copy.exploreScheme}
+        </Link>
+      )}
     </article>
   )
 }
