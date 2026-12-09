@@ -62,7 +62,7 @@ export function QuestionField({
   }
 
   return (
-    <div className="match-field">
+    <div className="match-field card-3d">
       <label className="match-field__label" htmlFor={inputId}>
         {display.label}
       </label>

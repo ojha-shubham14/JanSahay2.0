@@ -89,21 +89,6 @@
   width: 100%;
   max-width: 40rem;
   box-sizing: border-box;
-  padding: var(--space-5);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow var(--transition-ui),
-    border-color var(--transition-ui), transform var(--transition-ui);
-}
-
-@media (hover: hover) {
-  .gate:hover {
-    border-color: var(--color-line-strong);
-    box-shadow: var(--shadow-card-hover);
-    transform: var(--lift-hover);
-  }
 }
 
 .gate__title {
@@ -130,7 +115,7 @@
   min-height: 46px;
   padding: 10px 20px;
   border: 1px solid var(--color-field-border);
-  border-radius: 6px;
+  border-radius: var(--radius-inner);
   background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
@@ -190,21 +175,6 @@
   gap: var(--space-3);
   height: 100%;
   box-sizing: border-box;
-  padding: var(--space-5);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow var(--transition-ui),
-    border-color var(--transition-ui), transform var(--transition-ui);
-}
-
-@media (hover: hover) {
-  .choice-card:not(.choice-card--disabled):hover {
-    border-color: var(--color-line-strong);
-    box-shadow: var(--shadow-card-hover);
-    transform: var(--lift-hover);
-  }
 }
 
 .choice-card--disabled {
@@ -235,7 +205,7 @@
   margin: 0;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
   color: var(--color-muted);
   font-size: 0.75rem;
@@ -266,7 +236,7 @@
   box-sizing: border-box;
   padding: var(--space-3);
   border: 1px solid var(--color-field-border);
-  border-radius: 8px;
+  border-radius: var(--radius-inner);
   background: var(--color-field-bg);
   color: var(--color-ink);
   font: inherit;

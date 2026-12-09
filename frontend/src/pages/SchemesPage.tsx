@@ -45,7 +45,7 @@ export function SchemesPage() {
 
   return (
     <div className="schemes">
-      <div className="schemes__intro">
+      <div className="schemes__intro card-3d">
         <p className="schemes__intro-text">{MATCH_COPY.listingIntro}</p>
         <Link to="/match" className="button schemes__intro-link">
           {MATCH_COPY.title}

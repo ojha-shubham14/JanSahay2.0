@@ -71,7 +71,7 @@ function BenefitVariants({ variants }: { variants: BenefitVariant[] }) {
               ? []
               : Object.entries(variant.conditions_json)
           return (
-            <li key={variant.id} className="variant">
+            <li key={variant.id} className="variant card-3d">
               <h3 className="variant__label">{variant.label}</h3>
               {variant.amount_text !== null && (
                 <p className="variant__amount">{variant.amount_text}</p>

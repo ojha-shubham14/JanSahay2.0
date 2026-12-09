@@ -1,21 +1,29 @@
 @import "tailwindcss";
 
 @theme static {
-  --color-page: #ffffff;
+  --color-page: #f7fcf9;
   --color-surface: #ffffff;
-  --color-line: #e5e7eb;
-  --color-line-strong: #d1d5db;
+  --color-surface-tint: #d3f8e1;
+  --color-line: #d9e9e0;
+  --color-line-strong: #b7d8c4;
   --color-ink: #111827;
   --color-muted: #4b5563;
 
-  /* Professional indigo accent. Green is never used as an accent. */
-  --color-accent: #4f46e5;
-  --color-accent-strong: #4338ca;
-  --color-accent-active: #3730a3;
-  --color-accent-text: #4338ca;
-  --color-accent-pastel: #e0e7ff;
-  --color-accent-pastel-ink: #312e81;
-  --color-on-accent: #ffffff;
+  /*
+   * Soft pastel green is the brand and accent colour only. It is never used to
+   * mark an outcome: matches stay ink, unknown stays amber, non-matches stay
+   * muted. Green means "brand/action", not "good result".
+   */
+  --color-accent: #15803d;
+  --color-accent-strong: #166534;
+  --color-accent-active: #14532d;
+  --color-accent-text: #15803d;
+  --color-accent-soft: #c9f7dc;
+  --color-accent-soft-hover: #b3f1cb;
+  --color-accent-soft-active: #9fe9bd;
+  --color-accent-pastel: #d3f8e1;
+  --color-accent-pastel-ink: #14532d;
+  --color-on-accent: #14532d;
 
   --color-danger: #b42318;
   --color-danger-soft: #fdf1f0;
@@ -24,7 +32,7 @@
   --color-draft-text: #7a4d00;
   --color-draft-line: #e8c46a;
   --color-neutral-soft: #f3f4f6;
-  --color-focus: #4f46e5;
+  --color-focus: #15803d;
 
   /* A field border has to be visible on the surface: 3.6:1 on white. */
   --color-field-border: #7d8799;
@@ -33,12 +41,28 @@
   --color-field-bg-disabled: #f3f4f6;
 
   --radius-card: 12px;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 10px rgb(15 23 42 / 8%);
-  --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 8%),
-    0 10px 22px rgb(15 23 42 / 14%);
+  --radius-inner: 6px;
+  --radius-pill: 999px;
+
+  /* Outer card padding is twice the inner radius; tight edges get half. */
+  --card-pad: 24px;
+  --card-pad-tight: 12px;
+
+  --shadow-3d-sm: 0 1px 3px rgb(0 0 0 / 10%);
+  --shadow-3d-md: 0 2px 6px rgb(0 0 0 / 15%);
+  --shadow-3d-lg: 0 13px 14px -6px rgb(0 0 0 / 35%);
+  --shadow-3d: var(--shadow-3d-sm), var(--shadow-3d-md), var(--shadow-3d-lg);
+  --shadow-3d-hover: 0 1px 3px rgb(0 0 0 / 12%),
+    0 4px 10px rgb(0 0 0 / 18%), 0 18px 20px -8px rgb(0 0 0 / 38%);
+
+  --shadow-card: var(--shadow-3d);
+  --shadow-card-hover: var(--shadow-3d-hover);
   --shadow-focus-gap: 0 0 0 2px var(--color-surface);
   --transition-ui: 160ms ease;
   --lift-hover: translateY(-2px);
+
+  --motion-popup-duration: 300ms;
+  --motion-popup-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font-sans: Mulish, system-ui, sans-serif;
 
@@ -107,6 +131,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .card-3d,
+    .card-3d--interactive,
+    .popup,
     .scheme-card,
     .choice-card,
     .gate,
@@ -123,6 +150,60 @@
     .back-link,
     .source-list a {
       transition: none;
+      animation: none;
     }
+  }
+}
+
+/*
+ * Shared 3D card surface. One class owns the border, radius, background,
+ * padding and layered shadow so every card looks the same.
+ *
+ * Only genuinely interactive cards add --interactive: those may lift on hover.
+ * Static panels, disabled cards and popups keep the resting shadow.
+ */
+.card-3d {
+  box-sizing: border-box;
+  padding: var(--card-pad);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-3d);
+}
+
+.card-3d--interactive {
+  transition: box-shadow var(--transition-ui),
+    border-color var(--transition-ui), transform var(--transition-ui);
+}
+
+@media (hover: hover) {
+  .card-3d--interactive:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-3d-hover);
+    transform: var(--lift-hover);
+  }
+}
+
+/*
+ * Shared popup surface for menus, settings panels and other disclosures.
+ * Phase 7 uses it; the rule lives here so the motion is defined once.
+ */
+.popup {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-3d);
+  animation: popup-in var(--motion-popup-duration) var(--motion-popup-ease)
+    both;
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
