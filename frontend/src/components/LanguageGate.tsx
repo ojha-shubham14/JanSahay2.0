@@ -11,7 +11,10 @@ export function LanguageGate() {
 
   return (
     <div className="gate-wrap">
-      <section className="gate" aria-labelledby="gate-heading">
+      <section
+        className="gate card-3d"
+        aria-labelledby="gate-heading"
+      >
         <h2 className="gate__title" id="gate-heading">
           {dict.gate.title}
         </h2>

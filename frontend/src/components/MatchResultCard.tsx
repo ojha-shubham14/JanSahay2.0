@@ -31,7 +31,7 @@ function rulesForDisplay(result: MatchResult) {
 
 export function MatchResultCard({ result, copy }: MatchResultCardProps) {
   return (
-    <article className="match-card">
+    <article className="match-card card-3d card-3d--interactive">
       <header className="match-card__header">
         <h4 className="match-card__name">
           <Link

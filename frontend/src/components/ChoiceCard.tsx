@@ -16,7 +16,11 @@ export function ChoiceCard({
   disabled = false,
   children,
 }: ChoiceCardProps) {
-  const className = `choice-card${disabled ? ' choice-card--disabled' : ''}`
+  const className = [
+    'choice-card',
+    'card-3d',
+    disabled ? 'choice-card--disabled' : 'card-3d--interactive',
+  ].join(' ')
 
   return (
     <section

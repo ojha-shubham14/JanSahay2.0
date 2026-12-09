@@ -15,7 +15,7 @@ interface SchemeCardProps {
 
 export function SchemeCard({ program }: SchemeCardProps) {
   return (
-    <article className="scheme-card">
+    <article className="scheme-card card-3d card-3d--interactive">
       <h3 className="scheme-card__name">
         <Link to={`/schemes/${program.id}`} className="scheme-card__link">
           {program.name}

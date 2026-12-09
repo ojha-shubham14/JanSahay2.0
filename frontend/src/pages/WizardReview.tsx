@@ -33,7 +33,7 @@ function ReviewGroup({
   onChange: () => void
 }) {
   return (
-    <section className="wizard-review__group">
+    <section className="wizard-review__group card-3d">
       <div className="wizard-review__header">
         <h3 className="wizard-review__title">{title}</h3>
         <button type="button" className="button button--secondary" onClick={onChange}>
