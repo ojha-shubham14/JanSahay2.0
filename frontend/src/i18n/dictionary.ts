@@ -45,6 +45,16 @@ export interface Dictionary {
     dark: string
     system: string
   }
+  menu: {
+    menu: string
+    mainMenu: string
+    home: string
+    allSchemes: string
+    findSchemes: string
+    settings: string
+    language: string
+    close: string
+  }
   landing: LandingCopy
   match: MatchCopy
 }
@@ -72,6 +82,16 @@ const en: Dictionary = {
     light: 'Light',
     dark: 'Dark',
     system: 'System',
+  },
+  menu: {
+    menu: 'Menu',
+    mainMenu: 'Main menu',
+    home: 'Home',
+    allSchemes: 'All schemes',
+    findSchemes: 'Find schemes for me',
+    settings: 'Settings',
+    language: 'Language',
+    close: 'Close',
   },
   landing: {
     heading: 'What do you want to search for?',
@@ -112,6 +132,16 @@ const hi: Dictionary = {
     light: 'हल्का',
     dark: 'गहरा',
     system: 'सिस्टम',
+  },
+  menu: {
+    menu: 'मेन्यू',
+    mainMenu: 'मुख्य मेन्यू',
+    home: 'होम',
+    allSchemes: 'सभी योजनाएँ',
+    findSchemes: 'मेरे लिए योजनाएँ खोजें',
+    settings: 'सेटिंग्स',
+    language: 'भाषा',
+    close: 'बंद करें',
   },
   landing: {
     heading: 'आप क्या खोजना चाहते हैं?',
@@ -213,6 +243,16 @@ const kn: Dictionary = {
     light: 'ತಿಳಿ',
     dark: 'ಗಾಢ',
     system: 'ಸಿಸ್ಟಂ',
+  },
+  menu: {
+    menu: 'ಮೆನು',
+    mainMenu: 'ಮುಖ್ಯ ಮೆನು',
+    home: 'ಮುಖಪುಟ',
+    allSchemes: 'ಎಲ್ಲಾ ಯೋಜನೆಗಳು',
+    findSchemes: 'ನನಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ',
+    settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+    language: 'ಭಾಷೆ',
+    close: 'ಮುಚ್ಚಿ',
   },
   landing: {
     heading: 'ನೀವು ಏನನ್ನು ಹುಡುಕಲು ಬಯಸುತ್ತೀರಿ?',
@@ -318,6 +358,16 @@ const ta: Dictionary = {
     dark: 'இருள்',
     system: 'கணினி இயல்பு',
   },
+  menu: {
+    menu: 'மெனு',
+    mainMenu: 'முதன்மை மெனு',
+    home: 'முகப்பு',
+    allSchemes: 'அனைத்து திட்டங்கள்',
+    findSchemes: 'எனக்கான திட்டங்களைத் தேடுங்கள்',
+    settings: 'அமைப்புகள்',
+    language: 'மொழி',
+    close: 'மூடு',
+  },
   landing: {
     heading: 'நீங்கள் எதைத் தேட விரும்புகிறீர்கள்?',
     schemesTitle: 'அரசு திட்டங்கள்',
@@ -420,6 +470,16 @@ const te: Dictionary = {
     light: 'లేత',
     dark: 'గాఢ',
     system: 'సిస్టమ్',
+  },
+  menu: {
+    menu: 'మెనూ',
+    mainMenu: 'ప్రధాన మెనూ',
+    home: 'హోమ్',
+    allSchemes: 'అన్ని పథకాలు',
+    findSchemes: 'నా కోసం పథకాలను వెతకండి',
+    settings: 'సెట్టింగ్‌లు',
+    language: 'భాష',
+    close: 'మూసివేయి',
   },
   landing: {
     heading: 'మీరు ఏమి వెతకాలనుకుంటున్నారు?',
