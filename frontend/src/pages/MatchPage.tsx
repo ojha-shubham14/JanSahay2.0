@@ -277,7 +277,7 @@ export function MatchPage() {
             return
           }
           if (!isAbortError(error)) {
-            note = MATCH_COPY.filterUnavailable
+            note = copy.filterUnavailable
           } else {
             return
           }
@@ -485,6 +485,7 @@ export function MatchPage() {
       {questionsState.status === 'ready' &&
         (view === 'results' && results !== null ? (
           <>
+            <p className="match__note">{dict.landing.englishNote}</p>
             {filterNote !== null && (
               <p className="match__note" role="status">
                 {filterNote}
@@ -497,6 +498,7 @@ export function MatchPage() {
               unansweredCodes={unansweredCodes}
               headingRef={resultsHeadingRef}
               onChangeAnswers={handleChangeAnswers}
+              copy={copy}
             />
           </>
         ) : (

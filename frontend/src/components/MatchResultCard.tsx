@@ -1,18 +1,17 @@
 import type { MatchResult } from '../api/types'
-import { MATCH_COPY } from '../pages/matchCopy'
+import type { MatchCopy } from '../pages/matchCopy'
 
 import { Link } from './Link'
 import { StatusBadge } from './StatusBadge'
 
 interface MatchResultCardProps {
   result: MatchResult
+  copy: MatchCopy
 }
 
-function statusLabel(status: string): string {
+function statusLabel(status: string, copy: MatchCopy): string {
   return (
-    MATCH_COPY.ruleStatus[
-      status as keyof typeof MATCH_COPY.ruleStatus
-    ] ?? status
+    copy.ruleStatus[status as keyof MatchCopy['ruleStatus']] ?? status
   )
 }
 
@@ -30,7 +29,7 @@ function rulesForDisplay(result: MatchResult) {
   return [...applicable, ...notRelevant]
 }
 
-export function MatchResultCard({ result }: MatchResultCardProps) {
+export function MatchResultCard({ result, copy }: MatchResultCardProps) {
   return (
     <article className="match-card">
       <header className="match-card__header">
@@ -51,7 +50,7 @@ export function MatchResultCard({ result }: MatchResultCardProps) {
       {result.rule_results.length > 0 && (
         <section className="match-card__rules">
           <h5 className="match-card__rules-title">
-            {MATCH_COPY.rulesHeading}
+            {copy.rulesHeading}
           </h5>
           <ul className="match-rule-list">
             {rulesForDisplay(result).map((rule) => {
@@ -67,18 +66,18 @@ export function MatchResultCard({ result }: MatchResultCardProps) {
                     {rule.description}
                   </p>
                   <p className="match-rule__status">
-                    {statusLabel(rule.status)}
+                    {statusLabel(rule.status, copy)}
                   </p>
                   {(rule.is_mandatory || rule.is_exclusion) && (
                     <p className="match-rule__tags">
                       {rule.is_mandatory && (
                         <span className="tag">
-                          {MATCH_COPY.tags.mandatory}
+                          {copy.tags.mandatory}
                         </span>
                       )}
                       {rule.is_exclusion && (
                         <span className="tag tag--exclusion">
-                          {MATCH_COPY.tags.exclusion}
+                          {copy.tags.exclusion}
                         </span>
                       )}
                     </p>

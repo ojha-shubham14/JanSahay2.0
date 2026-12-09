@@ -6,7 +6,7 @@ import type {
   MatchResult,
   Question,
 } from '../api/types'
-import { MATCH_COPY } from '../pages/matchCopy'
+import type { MatchCopy } from '../pages/matchCopy'
 
 import { MatchResultCard } from './MatchResultCard'
 
@@ -25,6 +25,7 @@ interface MatchResultsProps {
   unansweredCodes: string[]
   headingRef: RefObject<HTMLHeadingElement | null>
   onChangeAnswers: () => void
+  copy: MatchCopy
 }
 
 function labelForCode(code: string, questions: Question[]): string {
@@ -49,6 +50,7 @@ export function MatchResults({
   unansweredCodes,
   headingRef,
   onChangeAnswers,
+  copy,
 }: MatchResultsProps) {
   const ruleCodes = new Set(
     response.results.flatMap((result) =>
@@ -66,7 +68,7 @@ export function MatchResults({
         ref={headingRef}
         tabIndex={-1}
       >
-        {MATCH_COPY.resultsHeading}
+        {copy.resultsHeading}
       </h2>
 
       <p className="match-results__disclaimer" role="note">
@@ -79,7 +81,7 @@ export function MatchResults({
           aria-labelledby="match-unanswered-heading"
         >
           <h3 id="match-unanswered-heading">
-            {MATCH_COPY.unansweredHeading}
+            {copy.unansweredHeading}
           </h3>
           <p>
             {labelsForCodes(unansweredCodes, questions).join(', ')}
@@ -89,20 +91,20 @@ export function MatchResults({
             className="button"
             onClick={onChangeAnswers}
           >
-            {MATCH_COPY.changeAnswers}
+            {copy.changeAnswers}
           </button>
         </section>
       )}
 
       {unaffectedCodes.length > 0 && (
         <p className="match-results__note">
-          {MATCH_COPY.unaffectedHeading}{' '}
+          {copy.unaffectedHeading}{' '}
           {labelsForCodes(unaffectedCodes, questions).join(', ')}
         </p>
       )}
 
       {response.results.length === 0 && (
-        <p className="match-results__note">{MATCH_COPY.noResults}</p>
+        <p className="match-results__note">{copy.noResults}</p>
       )}
 
       {GROUP_ORDER.map((outcome) => {
@@ -118,12 +120,12 @@ export function MatchResults({
             aria-labelledby={headingId}
           >
             <h3 id={headingId} className="match-group__title">
-              {MATCH_COPY.outcomeGroups[outcome]}
+              {copy.outcomeGroups[outcome]}
             </h3>
             <ul className="match-group__list">
               {group.map((result) => (
                 <li key={result.program_id} className="match-group__item">
-                  <MatchResultCard result={result} />
+                  <MatchResultCard result={result} copy={copy} />
                 </li>
               ))}
             </ul>
@@ -137,7 +139,7 @@ export function MatchResults({
           className="button button--secondary"
           onClick={onChangeAnswers}
         >
-          {MATCH_COPY.changeAnswers}
+          {copy.changeAnswers}
         </button>
       )}
     </div>
