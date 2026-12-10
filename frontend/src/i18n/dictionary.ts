@@ -56,6 +56,12 @@ export interface Dictionary {
     close: string
   }
   landing: LandingCopy
+  schemeDetail: {
+    officialSource: string
+    officialSourceLabel: string
+    pdfPanelHeading: string
+    savePdf: string
+  }
   match: MatchCopy
 }
 
@@ -114,6 +120,13 @@ const en: Dictionary = {
     categoryError: 'That category could not be loaded. Please try again.',
     loading: 'Loading categories…',
   },
+  schemeDetail: {
+    officialSource: 'Official source',
+    officialSourceLabel:
+      'Official source for {scheme} (opens in new tab)',
+    pdfPanelHeading: 'Save this scheme as a PDF',
+    savePdf: 'Save as PDF',
+  },
   match: matchStrings,
 }
 
@@ -164,6 +177,13 @@ const hi: Dictionary = {
     categoryError: 'श्रेणी लोड नहीं हो सकी। फिर से कोशिश करें।',
     loading: 'श्रेणियाँ लोड हो रही हैं…',
   },
+  schemeDetail: {
+    officialSource: 'आधिकारिक स्रोत',
+    officialSourceLabel:
+      '{scheme} के लिए आधिकारिक स्रोत (नई टैब में खुलता है)',
+    pdfPanelHeading: 'इस योजना को PDF के रूप में सहेजें',
+    savePdf: 'PDF के रूप में सहेजें',
+  },
   match: {
     title: 'मेरे लिए योजनाएँ खोजें',
     listingIntro:
@@ -176,10 +196,12 @@ const hi: Dictionary = {
     formNote: 'Your answers are not saved.',
     notAnsweredOption: 'उत्तर नहीं दिया गया',
     questionOfTotal: 'कुल {total} में से प्रश्न {current}',
+    requiredHint: '* आवश्यक',
     placeholderMoney: 'उदाहरण के लिए, 250000',
     placeholderNumber: 'केवल संख्याएँ',
     submit: 'See recorded draft rules',
     submitting: 'जाँच हो रही है…',
+    searchingMessage: 'आपके लिए योजनाएँ खोजी जा रही हैं…',
     next: 'आगे',
     back: 'पीछे',
     changePage: 'बदलें',
@@ -192,6 +214,7 @@ const hi: Dictionary = {
     filterUnavailable:
       'श्रेणी फ़िल्टर लागू नहीं हो सका, इसलिए सभी दर्ज ड्राफ़्ट कार्यक्रम दिखाए जा रहे हैं।',
     resultsHeading: 'परिणाम',
+    resultsReady: 'परिणाम तैयार हैं।',
     changeAnswers: 'उत्तर बदलें',
     unansweredHeading: 'स्पष्ट परिणाम के लिए इनका उत्तर दें',
     unaffectedHeading: 'इन उत्तरों का किसी परिणाम पर असर नहीं पड़ा:',
@@ -201,6 +224,9 @@ const hi: Dictionary = {
     showNonMatching: 'मेल न खाने वाली योजनाएँ देखें',
     hideNonMatching: 'मेल न खाने वाली योजनाएँ छिपाएँ',
     rulesHeading: 'जाँचे गए दर्ज ड्राफ़्ट नियम',
+    readMore: 'और पढ़ें',
+    showLess: 'कम दिखाएँ',
+    cardNote: 'अन्य आधिकारिक शर्तें यहाँ नहीं देखी जाती हैं।',
     outcomeGroups: {
       matches: 'दर्ज ड्राफ़्ट नियमों से मेल खाते कार्यक्रम',
       unknown: 'पर्याप्त जानकारी नहीं',
@@ -219,6 +245,7 @@ const hi: Dictionary = {
       exclusion: 'बहिष्करण',
     },
     errors: {
+      ageRequired: 'कृपया अपनी आयु दर्ज करें।',
       numberFormat: 'संख्या में केवल अंक लिखें।',
       numberTooLarge: 'छोटी संख्या लिखें।',
       optionRequired: 'सूची में दिए विकल्पों में से एक चुनें।',
@@ -276,6 +303,13 @@ const kn: Dictionary = {
     categoryError: 'ವರ್ಗವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     loading: 'ವರ್ಗಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…',
   },
+  schemeDetail: {
+    officialSource: 'ಅಧಿಕೃತ ಮೂಲ',
+    officialSourceLabel:
+      '{scheme} ನ ಅಧಿಕೃತ ಮೂಲ (ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)',
+    pdfPanelHeading: 'ಈ ಯೋಜನೆಯನ್ನು PDF ಆಗಿ ಉಳಿಸಿ',
+    savePdf: 'PDF ಆಗಿ ಉಳಿಸಿ',
+  },
   match: {
     title: 'ನನಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ',
     listingIntro:
@@ -288,10 +322,12 @@ const kn: Dictionary = {
     formNote: 'Your answers are not saved.',
     notAnsweredOption: 'ಉತ್ತರ ನೀಡಿಲ್ಲ',
     questionOfTotal: 'ಒಟ್ಟು {total} ರಲ್ಲಿ ಪ್ರಶ್ನೆ {current}',
+    requiredHint: '* ಅಗತ್ಯವಿದೆ',
     placeholderMoney: 'ಉದಾಹರಣೆಗೆ, 250000',
     placeholderNumber: 'ಸಂಖ್ಯೆಗಳು ಮಾತ್ರ',
     submit: 'See recorded draft rules',
     submitting: 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…',
+    searchingMessage: 'ನಿಮಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…',
     next: 'ಮುಂದೆ',
     back: 'ಹಿಂದೆ',
     changePage: 'ಬದಲಿಸಿ',
@@ -305,6 +341,7 @@ const kn: Dictionary = {
     filterUnavailable:
       'ವರ್ಗ ಫಿಲ್ಟರ್ ಅನ್ನು ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಎಲ್ಲಾ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
     resultsHeading: 'ಫಲಿತಾಂಶಗಳು',
+    resultsReady: 'ಫಲಿತಾಂಶಗಳು ಸಿದ್ಧವಾಗಿವೆ.',
     changeAnswers: 'ಉತ್ತರಗಳನ್ನು ಬದಲಿಸಿ',
     unansweredHeading: 'ಸ್ಪಷ್ಟ ಫಲಿತಾಂಶಕ್ಕಾಗಿ ಇವುಗಳಿಗೆ ಉತ್ತರಿಸಿ',
     unaffectedHeading:
@@ -315,6 +352,9 @@ const kn: Dictionary = {
     showNonMatching: 'ಹೊಂದದ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ',
     hideNonMatching: 'ಹೊಂದದ ಯೋಜನೆಗಳನ್ನು ಮರೆಮಾಡಿ',
     rulesHeading: 'ಪರಿಶೀಲಿಸಿದ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳು',
+    readMore: 'ಇನ್ನಷ್ಟು ಓದಿ',
+    showLess: 'ಕಡಿಮೆ ತೋರಿಸಿ',
+    cardNote: 'ಇತರ ಅಧಿಕೃತ ಷರತ್ತುಗಳನ್ನು ಇಲ್ಲಿ ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.',
     outcomeGroups: {
       matches: 'ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವ ಕಾರ್ಯಕ್ರಮಗಳು',
       unknown: 'ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಇಲ್ಲ',
@@ -333,6 +373,7 @@ const kn: Dictionary = {
       exclusion: 'ಹೊರಗಿಡುವಿಕೆ',
     },
     errors: {
+      ageRequired: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ವಯಸ್ಸನ್ನು ನಮೂದಿಸಿ.',
       numberFormat: 'ಸಂಖ್ಯೆಯಲ್ಲಿ ಅಂಕಿಗಳನ್ನು ಮಾತ್ರ ಬರೆಯಿರಿ.',
       numberTooLarge: 'ಚಿಕ್ಕ ಸಂಖ್ಯೆಯನ್ನು ಬರೆಯಿರಿ.',
       optionRequired: 'ಪಟ್ಟಿಯಲ್ಲಿರುವ ಆಯ್ಕೆಗಳಲ್ಲಿ ಒಂದನ್ನು ಆರಿಸಿ.',
@@ -390,6 +431,13 @@ const ta: Dictionary = {
     categoryError: 'வகையை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.',
     loading: 'வகைகள் ஏற்றப்படுகின்றன…',
   },
+  schemeDetail: {
+    officialSource: 'அதிகாரப்பூர்வ ஆதாரம்',
+    officialSourceLabel:
+      '{scheme} க்கான அதிகாரப்பூர்வ ஆதாரம் (புதிய தாவலில் திறக்கும்)',
+    pdfPanelHeading: 'இந்தத் திட்டத்தை PDF ஆகச் சேமிக்கவும்',
+    savePdf: 'PDF ஆகச் சேமிக்கவும்',
+  },
   match: {
     title: 'எனக்கான திட்டங்களைத் தேடுங்கள்',
     listingIntro:
@@ -402,10 +450,12 @@ const ta: Dictionary = {
     formNote: 'Your answers are not saved.',
     notAnsweredOption: 'பதில் அளிக்கவில்லை',
     questionOfTotal: 'மொத்தம் {total} இல் கேள்வி {current}',
+    requiredHint: '* தேவை',
     placeholderMoney: 'எடுத்துக்காட்டாக, 250000',
     placeholderNumber: 'எண்கள் மட்டும்',
     submit: 'See recorded draft rules',
     submitting: 'சரிபார்க்கப்படுகிறது…',
+    searchingMessage: 'உங்களுக்காக திட்டங்களைத் தேடுகிறோம்…',
     next: 'அடுத்து',
     back: 'பின்',
     changePage: 'மாற்று',
@@ -419,6 +469,7 @@ const ta: Dictionary = {
     filterUnavailable:
       'வகை வடிகட்டியைப் பயன்படுத்த முடியவில்லை, எனவே பதிவு செய்யப்பட்ட அனைத்து வரைவுத் திட்டங்களும் காட்டப்படுகின்றன.',
     resultsHeading: 'முடிவுகள்',
+    resultsReady: 'முடிவுகள் தயாராக உள்ளன.',
     changeAnswers: 'பதில்களை மாற்று',
     unansweredHeading: 'தெளிவான முடிவுக்கு இவற்றுக்குப் பதிலளிக்கவும்',
     unaffectedHeading: 'இந்தப் பதில்கள் எந்த முடிவையும் பாதிக்கவில்லை:',
@@ -428,6 +479,9 @@ const ta: Dictionary = {
     showNonMatching: 'பொருந்தாத திட்டங்களைப் பார்க்கவும்',
     hideNonMatching: 'பொருந்தாத திட்டங்களை மறைக்கவும்',
     rulesHeading: 'மதிப்பாய்வு செய்யப்பட்ட பதிவு வரைவு விதிகள்',
+    readMore: 'மேலும் படிக்க',
+    showLess: 'குறைவாகக் காட்டு',
+    cardNote: 'மற்ற அதிகாரப்பூர்வ நிபந்தனைகள் இங்கு பார்க்கப்படுவதில்லை.',
     outcomeGroups: {
       matches: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் பொருந்தும் திட்டங்கள்',
       unknown: 'போதுமான தகவல் இல்லை',
@@ -446,6 +500,7 @@ const ta: Dictionary = {
       exclusion: 'விலக்கு',
     },
     errors: {
+      ageRequired: 'உங்கள் வயதை உள்ளிடவும்.',
       numberFormat: 'எண்ணில் இலக்கங்களை மட்டும் உள்ளிடவும்.',
       numberTooLarge: 'சிறிய எண்ணை உள்ளிடவும்.',
       optionRequired: 'பட்டியலில் உள்ள விருப்பங்களில் ஒன்றைத் தேர்ந்தெடுக்கவும்.',
@@ -503,6 +558,13 @@ const te: Dictionary = {
     categoryError: 'వర్గం లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
     loading: 'వర్గాలు లోడ్ అవుతున్నాయి…',
   },
+  schemeDetail: {
+    officialSource: 'అధికారిక మూలం',
+    officialSourceLabel:
+      '{scheme} కోసం అధికారిక మూలం (కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)',
+    pdfPanelHeading: 'ఈ పథకాన్ని PDFగా సేవ్ చేయండి',
+    savePdf: 'PDFగా సేవ్ చేయండి',
+  },
   match: {
     title: 'నా కోసం పథకాలను వెతకండి',
     listingIntro:
@@ -515,10 +577,12 @@ const te: Dictionary = {
     formNote: 'Your answers are not saved.',
     notAnsweredOption: 'సమాధానం ఇవ్వలేదు',
     questionOfTotal: 'మొత్తం {total}లో ప్రశ్న {current}',
+    requiredHint: '* అవసరం',
     placeholderMoney: 'ఉదాహరణకు, 250000',
     placeholderNumber: 'సంఖ్యలు మాత్రమే',
     submit: 'See recorded draft rules',
     submitting: 'తనిఖీ చేస్తోంది…',
+    searchingMessage: 'మీ కోసం పథకాలను వెతుకుతున్నాము…',
     next: 'తదుపరి',
     back: 'వెనుక',
     changePage: 'మార్చండి',
@@ -532,6 +596,7 @@ const te: Dictionary = {
     filterUnavailable:
       'వర్గ ఫిల్టర్ వర్తించలేకపోయింది, కాబట్టి నమోదు చేసిన అన్ని డ్రాఫ్ట్ కార్యక్రమాలు చూపబడుతున్నాయి.',
     resultsHeading: 'ఫలితాలు',
+    resultsReady: 'ఫలితాలు సిద్ధంగా ఉన్నాయి.',
     changeAnswers: 'సమాధానాలు మార్చండి',
     unansweredHeading: 'స్పష్టమైన ఫలితం కోసం వీటికి సమాధానం ఇవ్వండి',
     unaffectedHeading: 'ఈ సమాధానాలు ఏ ఫలితాన్నీ ప్రభావితం చేయలేదు:',
@@ -541,6 +606,9 @@ const te: Dictionary = {
     showNonMatching: 'సరిపోలని పథకాలను చూడండి',
     hideNonMatching: 'సరిపోలని పథకాలను దాచండి',
     rulesHeading: 'తనిఖీ చేసిన నమోదు డ్రాఫ్ట్ నియమాలు',
+    readMore: 'మరింత చదవండి',
+    showLess: 'తక్కువ చూపించండి',
+    cardNote: 'ఇతర అధికారిక షరతులు ఇక్కడ తనిఖీ చేయబడవు.',
     outcomeGroups: {
       matches: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో సరిపోలే కార్యక్రమాలు',
       unknown: 'సరిపడా సమాచారం లేదు',
@@ -559,6 +627,7 @@ const te: Dictionary = {
       exclusion: 'మినహాయింపు',
     },
     errors: {
+      ageRequired: 'దయచేసి మీ వయస్సును నమోదు చేయండి.',
       numberFormat: 'సంఖ్యలో అంకెలు మాత్రమే నమోదు చేయండి.',
       numberTooLarge: 'చిన్న సంఖ్యను నమోదు చేయండి.',
       optionRequired: 'జాబితాలోని ఎంపికలలో ఒకటి ఎంచుకోండి.',

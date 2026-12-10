@@ -87,9 +87,27 @@
   gap: var(--space-2);
 }
 
+.match-field__label-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
 .match-field__label {
   font-weight: 600;
   font-size: 0.9375rem;
+}
+
+.match-field__required {
+  color: var(--color-ink);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.wizard__required-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
 }
 
 .match-field__position {
@@ -157,6 +175,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  overflow-x: clip;
 }
 
 .match-results__heading {
@@ -214,7 +233,7 @@
 .match-results__toggle {
   align-self: flex-start;
   max-width: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -261,6 +280,7 @@
   flex-direction: column;
   gap: var(--space-3);
   width: 100%;
+  height: 100%;
   min-width: 0;
 }
 
@@ -294,9 +314,36 @@
   justify-content: center;
   align-self: flex-start;
   max-width: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   text-align: center;
   text-decoration: none;
+}
+
+/*
+ * The footer holds Read more directly above Explore Scheme and is pinned
+ * to the bottom of the card, so every card in a row lines up its actions.
+ */
+.match-card__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.match-card__read-more {
+  align-self: center;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  text-align: center;
+}
+
+.match-card__explore--centered {
+  align-self: center;
+  margin-inline: auto;
+  min-height: 44px;
 }
 
 .match-card__outcome {
@@ -532,6 +579,280 @@
 @media (prefers-reduced-motion: reduce) {
   .wizard-step {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Searching overlay
+   --------------------------------------------------------------- */
+
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  text-align: center;
+  background-color: color-mix(in srgb, var(--color-page) 90%, transparent);
+  animation: search-overlay-in 180ms ease-out;
+}
+
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .search-overlay {
+    background-color: color-mix(in srgb, var(--color-page) 72%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+.search-overlay__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+}
+
+.search-overlay__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: search-ring 2.4s ease-out infinite;
+}
+
+.search-overlay__ring--two {
+  animation-delay: 1.2s;
+}
+
+.search-overlay__icon {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--color-accent-text);
+  border-radius: 50%;
+  animation: search-icon 1.6s ease-in-out infinite;
+}
+
+.search-overlay__icon::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 3px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--color-accent-text);
+  transform: rotate(-45deg);
+  transform-origin: top center;
+}
+
+.search-overlay__message {
+  margin: 0;
+  max-width: 22rem;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@keyframes search-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes search-ring {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes search-icon {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-overlay {
+    animation: search-overlay-in 160ms ease-out;
+  }
+
+  .search-overlay__ring,
+  .search-overlay__icon {
+    animation: none;
+  }
+
+  .search-overlay__ring {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Matching results ring intro
+   --------------------------------------------------------------- */
+
+/* Announced once when the intro completes; not shown on screen. */
+.match-results__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Stage and ring collapse to plain wrappers outside the intro. */
+.match-group__stage,
+.match-group__ring {
+  display: contents;
+}
+
+.match-group__stage--active {
+  --match-ring-radius: 260px;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 380px;
+  margin-inline: auto;
+  perspective: 1200px;
+  overflow: clip;
+}
+
+/* Step 2: fade the paused ring out before the normal list returns. */
+.match-group__stage--settling {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.match-group__ring--active {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  /* One full turn; change the count to keep it spinning. */
+  animation: match-ring-spin 5s ease-in-out 1 both;
+}
+
+/* Step 1: hold the ring at its current angle. */
+.match-group__ring--paused {
+  animation-play-state: paused;
+}
+
+.match-group__ring--active .match-group__list {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.match-group__ring--active .match-group__item {
+  display: block;
+  min-width: 0;
+}
+
+/* Every ring card orbits the shared ring centre. Height stays flexible so a
+   long rule list can never clip the card's buttons; the min-height keeps the
+   ring shape consistent while the intro spins. */
+.match-card--ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 220px;
+  min-height: 320px;
+  margin-top: -160px;
+  margin-left: -110px;
+  overflow: visible;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n)))
+    translateZ(var(--ring-radius));
+  will-change: transform;
+}
+
+/* Cards past the six-card ring wait below the stage, then fade in. */
+.match-card--extra {
+  visibility: hidden;
+}
+
+.match-card--extra-in {
+  animation: match-fade-in 320ms ease both;
+}
+
+/* Step 3: the restored list fades back in. */
+.match-group__list--restoring {
+  animation: match-fade-in 300ms ease both;
+}
+
+.match-card--fade,
+.match-results__note--fade {
+  animation: match-fade-in 200ms ease both;
+}
+
+@keyframes match-ring-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes match-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .match-group__stage--active {
+    --match-ring-radius: 200px;
+    height: 320px;
+  }
+
+  .match-card--ring {
+    width: 180px;
+    min-height: 280px;
+    margin-top: -140px;
+    margin-left: -90px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card--ring {
+    animation: none;
+    transform: none;
+    will-change: auto;
   }
 }
 

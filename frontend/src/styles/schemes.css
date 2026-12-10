@@ -4,24 +4,7 @@
   padding: var(--space-6) 0;
 }
 
-.page__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-6);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.page__title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
+/* The page header now lives in components/Header.tsx + styles/header.css. */
 
 .schemes {
   display: flex;
@@ -160,7 +143,7 @@
   min-height: 46px;
   padding: 10px 20px;
   border: 1px solid var(--color-accent);
-  border-radius: var(--radius-inner);
+  border-radius: var(--radius-pill);
   background: var(--color-accent-soft);
   color: var(--color-on-accent);
   font: inherit;
@@ -237,6 +220,63 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.scheme-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/*
+ * Detail layout: content on the left, a compact PDF panel pinned to the
+ * right on wide screens. The panel is sticky so it stays reachable while
+ * the facts scroll; the app header is in normal flow above it, so the
+ * panel never covers a header menu. On narrow screens it becomes a normal
+ * block that follows the content.
+ */
+.scheme-detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.scheme-detail__content {
+  min-width: 0;
+}
+
+.scheme-pdf-panel {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.scheme-pdf-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.scheme-pdf-panel__button {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .scheme-detail__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .scheme-pdf-panel {
+    position: static;
+  }
 }
 
 .scheme-detail__title {
@@ -371,6 +411,19 @@
   color: var(--color-danger);
 }
 
+.scheme-detail__official-source {
+  margin: 0;
+}
+
+.scheme-detail__official-source a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+  text-decoration: none;
+}
+
 .source-list a {
   color: var(--color-accent-text);
   transition: color var(--transition-ui);
@@ -394,4 +447,68 @@
 
 .not-found h1 {
   margin: 0;
+}
+
+/*
+ * Print only the loaded scheme. The app header, the back link and the PDF
+ * panel are screen-only; source links gain their URL as plain text.
+ * A printed page is always white with dark ink, whatever the screen theme.
+ */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  .app-header,
+  .back-link,
+  .scheme-actions,
+  .scheme-pdf-panel {
+    display: none !important;
+  }
+
+  .scheme-detail__layout {
+    display: block;
+  }
+
+  .page {
+    width: 100%;
+    padding: 0;
+  }
+
+  .scheme-detail,
+  .scheme-detail * {
+    color: #111827 !important;
+  }
+
+  .scheme-detail a {
+    color: #111827 !important;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    word-break: break-word;
+  }
+
+  .scheme-detail a[href]::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .scheme-detail__section {
+    border-top-color: #d1d5db !important;
+  }
+
+  .source-list,
+  .source-list li,
+  .detail-list__row dd {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .status-badge {
+    background: #fff !important;
+    border-color: #111827 !important;
+    color: #111827 !important;
+  }
 }

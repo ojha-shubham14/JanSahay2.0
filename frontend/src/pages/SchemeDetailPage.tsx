@@ -9,6 +9,9 @@ import type {
 } from '../api/types'
 import { Link } from '../components/Link'
 import { StatusBadge } from '../components/StatusBadge'
+import { useLanguageOrDefault } from '../i18n/languageContext'
+
+import { pickOfficialSource } from './officialSource'
 
 interface SchemeDetailPageProps {
   /** null means the id in the URL was not a usable integer. */
@@ -94,13 +97,38 @@ function BenefitVariants({ variants }: { variants: BenefitVariant[] }) {
   )
 }
 
-function Sources({ sources }: { sources: ProgramSource[] }) {
+function Sources({
+  sources,
+  programName,
+}: {
+  sources: ProgramSource[]
+  programName: string
+}) {
+  const { dict } = useLanguageOrDefault()
   if (sources.length === 0) {
     return null
   }
+  const officialSource = pickOfficialSource(sources)
+  const officialName = dict.schemeDetail.officialSourceLabel.replace(
+    '{scheme}',
+    programName,
+  )
   return (
     <section className="scheme-detail__section">
       <h2>Sources</h2>
+      {officialSource !== undefined && (
+        <p className="scheme-detail__official-source">
+          <a
+            className="button scheme-detail__official-source-link"
+            href={officialSource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={officialName}
+          >
+            {dict.schemeDetail.officialSource}
+          </a>
+        </p>
+      )}
       <ul className="source-list">
         {sources.map((source) => (
           <li key={source.id}>
@@ -204,9 +232,36 @@ function ProgramFacts({ program }: { program: ProgramDetail }) {
       )}
 
       <BenefitVariants variants={program.benefit_variants} />
-      <Sources sources={program.sources} />
+      <Sources
+        sources={program.sources}
+        programName={program.name}
+      />
       <Rules rules={program.eligibility_rules} />
     </>
+  )
+}
+
+function SchemePdfPanel() {
+  const { dict } = useLanguageOrDefault()
+
+  return (
+    <aside
+      className="scheme-pdf-panel"
+      aria-labelledby="scheme-pdf-heading"
+    >
+      <h2 id="scheme-pdf-heading" className="scheme-pdf-panel__title">
+        {dict.schemeDetail.pdfPanelHeading}
+      </h2>
+      <button
+        type="button"
+        className="button scheme-pdf-panel__button"
+        onClick={() => {
+          window.print()
+        }}
+      >
+        {dict.schemeDetail.savePdf}
+      </button>
+    </aside>
   )
 }
 
@@ -297,9 +352,12 @@ export function SchemeDetailPage({ programId }: SchemeDetailPageProps) {
       )}
 
       {state.status === 'ready' && (
-        <article>
-          <ProgramFacts program={state.program} />
-        </article>
+        <div className="scheme-detail__layout">
+          <article className="scheme-detail__content">
+            <ProgramFacts program={state.program} />
+          </article>
+          <SchemePdfPanel />
+        </div>
       )}
     </div>
   )

@@ -13,6 +13,7 @@ import type { MatchResponse, MatchResult, Question } from '../api/types'
 import { Link } from '../components/Link'
 import { MatchResults } from '../components/MatchResults'
 import { QuestionField } from '../components/QuestionField'
+import { SearchingOverlay } from '../components/SearchingOverlay'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 import { SearchFlowContext } from '../state/searchFlowContext'
 
@@ -48,6 +49,25 @@ interface SubmitProblem {
 interface MappedValidation {
   fieldErrors: Record<string, string>
   formMessage: string | null
+}
+
+const SEARCH_MIN_MS = 2500
+const SEARCH_MIN_REDUCED_MS = 600
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+/* Clock reads live outside the component so render stays pure. */
+function searchStartTime(): number {
+  return Date.now()
+}
+
+function remainingSearchTime(startedAt: number, minimum: number): number {
+  return minimum - (Date.now() - startedAt)
 }
 
 /**
@@ -124,17 +144,21 @@ export function MatchPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitProblem, setSubmitProblem] = useState<SubmitProblem | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [searching, setSearching] = useState(false)
   const [view, setView] = useState<'wizard' | 'results'>('wizard')
   const [step, setStep] = useState<WizardStep>(1)
   const [filterNote, setFilterNote] = useState<string | null>(null)
   const [results, setResults] = useState<MatchResponse | null>(null)
   const [answeredCodes, setAnsweredCodes] = useState<string[]>([])
   const [focusFieldKey, setFocusFieldKey] = useState<string | null>(null)
+  const [focusRequest, setFocusRequest] = useState(0)
 
   const inFlightRef = useRef(false)
   const requestIdRef = useRef(0)
   const submitControllerRef = useRef<AbortController | null>(null)
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
+  const searchTimerRef = useRef<number | null>(null)
+  const searchResolveRef = useRef<(() => void) | null>(null)
 
   const split = splitQuestions(
     questionsState.status === 'ready' ? questionsState.questions : [],
@@ -177,6 +201,12 @@ export function MatchPage() {
 
   useEffect(() => {
     return () => {
+      if (searchTimerRef.current !== null) {
+        window.clearTimeout(searchTimerRef.current)
+        searchTimerRef.current = null
+      }
+      searchResolveRef.current?.()
+      searchResolveRef.current = null
       requestIdRef.current += 1
       submitControllerRef.current?.abort()
     }
@@ -212,6 +242,17 @@ export function MatchPage() {
   }
 
   function goNext() {
+    const ageOnPage = currentQuestions.some(
+      (question) => question.field_key === 'age',
+    )
+    if (step === 1 && ageOnPage && (draft.age ?? '').trim() === '') {
+      setFieldErrors({ age: copy.errors.ageRequired })
+      setSubmitProblem(null)
+      setFocusFieldKey('age')
+      setFocusRequest((request) => request + 1)
+      return
+    }
+
     if (!validateQuestions(currentQuestions)) {
       return
     }
@@ -224,11 +265,26 @@ export function MatchPage() {
     setStep(stepBefore(step))
   }
 
+  function waitForRemaining(remaining: number): Promise<void> {
+    return new Promise((resolve) => {
+      searchResolveRef.current = resolve
+      searchTimerRef.current = window.setTimeout(() => {
+        searchTimerRef.current = null
+        searchResolveRef.current = null
+        resolve()
+      }, remaining)
+    })
+  }
+
   async function submitAnswers() {
     if (inFlightRef.current || questionsState.status !== 'ready') {
       return
     }
 
+    const startedAt = searchStartTime()
+    const minimum = prefersReducedMotion()
+      ? SEARCH_MIN_REDUCED_MS
+      : SEARCH_MIN_MS
     const { answers, errors } = buildAnswers(wizardQuestions, draft, copy)
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
@@ -246,6 +302,7 @@ export function MatchPage() {
 
     inFlightRef.current = true
     setSubmitting(true)
+    setSearching(true)
     setFieldErrors({})
     setSubmitProblem(null)
 
@@ -285,19 +342,30 @@ export function MatchPage() {
           if (!isAbortError(error)) {
             note = copy.filterUnavailable
           } else {
+            setSearching(false)
             return
           }
         }
       }
 
+      const remaining = remainingSearchTime(startedAt, minimum)
+      if (remaining > 0) {
+        await waitForRemaining(remaining)
+      }
+      if (requestId !== requestIdRef.current) {
+        return
+      }
+
       setAnsweredCodes(Object.keys(answers))
       setFilterNote(note)
+      setSearching(false)
       setResults(finalResponse)
       setView('results')
     } catch (error) {
       if (requestId !== requestIdRef.current || controller.signal.aborted) {
         return
       }
+      setSearching(false)
       if (error instanceof ApiRequestError && error.status === 422) {
         const mapped = mapValidationErrors(error.fields, wizardQuestions, copy)
         setFieldErrors(mapped.fieldErrors)
@@ -372,6 +440,8 @@ export function MatchPage() {
             error={fieldErrors[question.field_key] ?? null}
             shouldFocus={focusFieldKey === question.field_key}
             position={questionPosition(split, question.field_key)}
+            isRequired={step === 1 && question.field_key === 'age'}
+            focusRequest={focusRequest}
             onChange={handleAnswerChange}
           />
         ))}
@@ -385,6 +455,11 @@ export function MatchPage() {
         <p className="wizard__progress" role="status">
           {MATCH_COPY.progress(step, WIZARD_PAGE_COUNT)}
         </p>
+
+        {step === 1 &&
+          currentQuestions.some((question) => question.field_key === 'age') && (
+            <p className="wizard__required-hint">{copy.requiredHint}</p>
+          )}
 
         {submitProblem !== null && (
           <div className="match__error">
@@ -458,60 +533,68 @@ export function MatchPage() {
 
   return (
     <div className="match">
-      <Link to="/" className="back-link">
-        {copy.backToSchemes}
-      </Link>
+      <div
+        className="match__content"
+        inert={searching ? true : undefined}
+        aria-hidden={searching ? true : undefined}
+      >
+        <Link to="/" className="back-link">
+          {copy.backToSchemes}
+        </Link>
 
-      <h1 className="match__title">{copy.title}</h1>
+        <h1 className="match__title">{copy.title}</h1>
 
-      {view === 'wizard' && (
-        <p className="match__note">{dict.landing.englishNote}</p>
-      )}
+        {view === 'wizard' && (
+          <p className="match__note">{dict.landing.englishNote}</p>
+        )}
 
-      {questionsState.status === 'loading' && (
-        <p className="match__note" role="status">
-          {copy.loadingQuestions}
-        </p>
-      )}
-
-      {questionsState.status === 'error' && (
-        <div className="match__error">
-          <p role="alert">
-            {copy.questionsErrorHeading} {questionsState.message}
+        {questionsState.status === 'loading' && (
+          <p className="match__note" role="status">
+            {copy.loadingQuestions}
           </p>
-          <button
-            type="button"
-            className="button"
-            onClick={handleRetryQuestions}
-          >
-            {copy.retry}
-          </button>
-        </div>
-      )}
+        )}
 
-      {questionsState.status === 'ready' &&
-        (view === 'results' && results !== null ? (
-          <>
-            <p className="match__note">{dict.landing.englishNote}</p>
-            {filterNote !== null && (
-              <p className="match__note" role="status">
-                {filterNote}
-              </p>
-            )}
-            <MatchResults
-              response={results}
-              questions={questionsState.questions}
-              answeredCodes={answeredCodes}
-              unansweredCodes={unansweredCodes}
-              headingRef={resultsHeadingRef}
-              onChangeAnswers={handleChangeAnswers}
-              copy={copy}
-              language={language}
-            />
-          </>
-        ) : (
-          renderWizard()
-        ))}
+        {questionsState.status === 'error' && (
+          <div className="match__error">
+            <p role="alert">
+              {copy.questionsErrorHeading} {questionsState.message}
+            </p>
+            <button
+              type="button"
+              className="button"
+              onClick={handleRetryQuestions}
+            >
+              {copy.retry}
+            </button>
+          </div>
+        )}
+
+        {questionsState.status === 'ready' &&
+          (view === 'results' && results !== null ? (
+            <>
+              <p className="match__note">{dict.landing.englishNote}</p>
+              {filterNote !== null && (
+                <p className="match__note" role="status">
+                  {filterNote}
+                </p>
+              )}
+              <MatchResults
+                response={results}
+                questions={questionsState.questions}
+                answeredCodes={answeredCodes}
+                unansweredCodes={unansweredCodes}
+                headingRef={resultsHeadingRef}
+                onChangeAnswers={handleChangeAnswers}
+                copy={copy}
+                language={language}
+              />
+            </>
+          ) : (
+            renderWizard()
+          ))}
+      </div>
+
+      {searching && <SearchingOverlay message={copy.searchingMessage} />}
     </div>
   )
 }

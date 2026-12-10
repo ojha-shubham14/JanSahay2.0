@@ -195,6 +195,15 @@ async function submit(): Promise<void> {
     ).not.toBeNull(),
   )
 
+  // Page 1 now requires an age. Tests that do not type their own value get a
+  // valid default so this shared walk still reaches review and submit.
+  if (currentProgress() === MATCH_COPY.progress(1, 3)) {
+    const ageInput = screen.queryByLabelText(ageQuestion.label)
+    if (ageInput instanceof HTMLInputElement && ageInput.value.trim() === '') {
+      await user.type(ageInput, '42')
+    }
+  }
+
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const before = currentProgress()
     const next = screen.queryByRole('button', { name: MATCH_COPY.next })
@@ -359,6 +368,7 @@ describe('MatchPage form', () => {
     const user = userEvent.setup()
     render(<MatchPage />)
 
+    await user.type(await readyForm(), '42')
     await user.click(
       await screen.findByRole('button', { name: MATCH_COPY.next }),
     )
@@ -376,9 +386,10 @@ describe('MatchPage form', () => {
     fireEvent.submit(form as HTMLFormElement)
 
     expect(matchCalls(fetchMock)).toBe(1)
-    expect(
-      screen.getByRole('button', { name: MATCH_COPY.submitting }),
-    ).toBeDisabled()
+    const busyButton = form?.querySelector('button[type="submit"]')
+    expect(busyButton).not.toBeNull()
+    expect(busyButton).toBeDisabled()
+    expect(busyButton).toHaveTextContent(MATCH_COPY.submitting)
 
     await act(async () => {
       resolveMatch(jsonResponse(emptyResponse()))
@@ -584,6 +595,11 @@ describe('MatchPage results', () => {
       .closest('article')
     expect(card).not.toBeNull()
     const cardWithin = within(card as HTMLElement)
+
+    // Rules after the first are collapsed behind Read more.
+    await user.click(
+      cardWithin.getByRole('button', { name: MATCH_COPY.readMore }),
+    )
 
     expect(cardWithin.getByText('Match with recorded draft rules'))
       .toBeInTheDocument()
@@ -879,7 +895,7 @@ describe('MatchPage authored text', () => {
     const user = userEvent.setup()
     render(<MatchPage />)
 
-    await readyForm()
+    await user.type(await readyForm(), '42')
     expect(findForbiddenWords(document.body.textContent ?? '')).toEqual([])
 
     await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
@@ -955,6 +971,7 @@ describe('MatchPage wizard', () => {
       screen.queryByLabelText(categoryQuestion.label),
     ).not.toBeInTheDocument()
 
+    await user.type(screen.getByLabelText(ageQuestion.label), '42')
     await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
 
     expect(screen.getByText(MATCH_COPY.progress(2, 3))).toBeInTheDocument()
@@ -967,6 +984,19 @@ describe('MatchPage wizard', () => {
     expect(
       screen.getByRole('heading', { name: MATCH_COPY.reviewHeading }),
     ).toBeInTheDocument()
+  })
+
+  it('marks only age as required on page 1 and shows the hint', async () => {
+    installWizardFetch()
+    renderWithCategory(null)
+
+    const ageInput = await readyForm()
+    expect(ageInput).toHaveAttribute('aria-required', 'true')
+    expect(screen.getByLabelText(stateQuestion.label)).not.toHaveAttribute(
+      'aria-required',
+    )
+    expect(screen.getAllByText('*', { exact: true })).toHaveLength(1)
+    expect(screen.getByText(MATCH_COPY.requiredHint)).toBeInTheDocument()
   })
 
   it('shows answers on review, changes one page, then submits once', async () => {
@@ -1017,6 +1047,7 @@ describe('MatchPage wizard', () => {
     const user = userEvent.setup()
     render(<MatchPage />)
 
+    await user.type(await readyForm(), '42')
     await user.click(
       await screen.findByRole('button', { name: MATCH_COPY.next }),
     )
@@ -1210,6 +1241,7 @@ describe('MatchPage wizard', () => {
     expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
     expect(screen.getByText(MATCH_COPY.progress(1, 3))).toBeInTheDocument()
 
+    await user.type(screen.getByLabelText(ageQuestion.label), '42')
     await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
 
     expect(screen.getByText('Question 3 of 3')).toBeInTheDocument()

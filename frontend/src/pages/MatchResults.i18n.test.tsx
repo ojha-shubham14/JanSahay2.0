@@ -322,6 +322,11 @@ describe.each(TRANSLATED_CODES)(
       expect(card).not.toBeNull()
       const cardWithin = within(card as HTMLElement)
 
+      // Rules after the first are collapsed behind Read more.
+      await user.click(
+        cardWithin.getByRole('button', { name: dict.match.readMore }),
+      )
+
       const statuses = [
         'satisfied',
         'not_satisfied',

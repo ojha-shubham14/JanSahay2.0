@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ProgramDetail } from '../api/types'
+import { DICTIONARIES } from '../i18n/dictionary'
+import { LanguageContext } from '../i18n/languageContext'
+import { LANGUAGE_CODES } from '../i18n/types'
+import type { LanguageCode } from '../i18n/types'
 import { SchemeDetailPage } from './SchemeDetailPage'
 
 function makeDetail(overrides: Partial<ProgramDetail> = {}): ProgramDetail {
@@ -49,6 +53,22 @@ function stubFetch(handler: () => Promise<Response>) {
   const fetchMock = vi.fn(() => handler())
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
+}
+
+function renderInLanguage(code: LanguageCode, detail: ProgramDetail) {
+  stubFetch(() => Promise.resolve(jsonResponse(detail)))
+  return render(
+    <LanguageContext.Provider
+      value={{
+        language: code,
+        hasLanguage: true,
+        setLanguage: () => undefined,
+        dict: DICTIONARIES[code],
+      }}
+    >
+      <SchemeDetailPage programId={5} />
+    </LanguageContext.Provider>,
+  )
 }
 
 beforeEach(() => {
@@ -324,4 +344,269 @@ describe('SchemeDetailPage', () => {
     ).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
   })
+})
+
+describe('SchemeDetailPage official source', () => {
+  function officialSource(overrides: {
+    id: number
+    source_level: string
+    url: string
+    title?: string
+  }) {
+    return {
+      title: overrides.title ?? `Source ${overrides.id}`,
+      section: null,
+      date_accessed: '2026-01-02',
+      ...overrides,
+    }
+  }
+
+  function officialLinkName(
+    code: LanguageCode,
+    schemeName: string,
+  ): string {
+    return DICTIONARIES[code].schemeDetail.officialSourceLabel.replace(
+      '{scheme}',
+      schemeName,
+    )
+  }
+
+  function detailWithSource(source: ReturnType<typeof officialSource>) {
+    return makeDetail({ sources: [source] })
+  }
+
+  it('shows one link to an O1 https source with safe link attributes', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        jsonResponse(
+          detailWithSource(
+            officialSource({
+              id: 1,
+              source_level: 'O1',
+              url: 'https://example.gov.in/scheme',
+            }),
+          ),
+        ),
+      ),
+    )
+    render(<SchemeDetailPage programId={5} />)
+
+    const link = await screen.findByRole('link', {
+      name: officialLinkName('en', 'Test Scholarship'),
+    })
+    expect(link).toHaveTextContent('Official source')
+    expect(link).toHaveAttribute('href', 'https://example.gov.in/scheme')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('names the link after the scheme and mentions the new tab', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        jsonResponse(
+          makeDetail({
+            name: 'Kisan Support',
+            sources: [
+              officialSource({
+                id: 1,
+                source_level: 'O1',
+                url: 'https://example.gov.in/scheme',
+              }),
+            ],
+          }),
+        ),
+      ),
+    )
+    render(<SchemeDetailPage programId={5} />)
+
+    const link = await screen.findByRole('link', {
+      name: 'Official source for Kisan Support (opens in new tab)',
+    })
+    expect(link).toHaveTextContent('Official source')
+  })
+
+  it('skips an O1 source whose url is not https', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        jsonResponse(
+          detailWithSource(
+            officialSource({
+              id: 1,
+              source_level: 'O1',
+              url: 'http://example.gov.in/scheme',
+            }),
+          ),
+        ),
+      ),
+    )
+    const rendered = render(<SchemeDetailPage programId={5} />)
+
+    await screen.findByRole('heading', { level: 1, name: 'Test Scholarship' })
+    expect(
+      rendered.container.querySelector('.scheme-detail__official-source'),
+    ).toBeNull()
+  })
+
+  it('skips a non-O1 source even when its url is https', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        jsonResponse(
+          detailWithSource(
+            officialSource({
+              id: 1,
+              source_level: 'N',
+              url: 'https://example.gov.in/scheme',
+            }),
+          ),
+        ),
+      ),
+    )
+    const rendered = render(<SchemeDetailPage programId={5} />)
+
+    await screen.findByRole('heading', { level: 1, name: 'Test Scholarship' })
+    expect(
+      rendered.container.querySelector('.scheme-detail__official-source'),
+    ).toBeNull()
+  })
+
+  it('links the first qualifying source in API order', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        jsonResponse(
+          makeDetail({
+            sources: [
+              officialSource({
+                id: 1,
+                source_level: 'O1',
+                url: 'http://older.example.gov.in',
+              }),
+              officialSource({
+                id: 2,
+                source_level: 'N',
+                url: 'https://news.example.org/story',
+              }),
+              officialSource({
+                id: 3,
+                source_level: 'O1',
+                url: 'https://first.example.gov.in',
+              }),
+              officialSource({
+                id: 4,
+                source_level: 'O1',
+                url: 'https://second.example.gov.in',
+              }),
+            ],
+          }),
+        ),
+      ),
+    )
+    render(<SchemeDetailPage programId={5} />)
+
+    const link = await screen.findByRole('link', {
+      name: officialLinkName('en', 'Test Scholarship'),
+    })
+    expect(link).toHaveAttribute('href', 'https://first.example.gov.in')
+  })
+
+  it('renders no link and no empty wrapper when nothing qualifies', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        jsonResponse(
+          makeDetail({
+            sources: [
+              officialSource({
+                id: 1,
+                source_level: 'O1',
+                url: 'http://example.gov.in/scheme',
+              }),
+              officialSource({
+                id: 2,
+                source_level: 'O1',
+                url: '',
+              }),
+              officialSource({
+                id: 3,
+                source_level: 'N',
+                url: 'https://news.example.org/story',
+              }),
+            ],
+          }),
+        ),
+      ),
+    )
+    const rendered = render(<SchemeDetailPage programId={5} />)
+
+    await screen.findByRole('heading', { level: 1, name: 'Test Scholarship' })
+    expect(
+      screen.queryByRole('link', {
+        name: officialLinkName('en', 'Test Scholarship'),
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      rendered.container.querySelector('.scheme-detail__official-source'),
+    ).toBeNull()
+  })
+
+  it('renders the sources list identically with and without the link', async () => {
+    const sharedSources = [
+      officialSource({
+        id: 1,
+        source_level: 'O1',
+        url: 'https://example.gov.in/scheme',
+      }),
+      officialSource({
+        id: 2,
+        source_level: 'N',
+        url: 'https://news.example.org/story',
+      }),
+    ]
+    const sourceListHtml = async (sourceLevel: string) => {
+      stubFetch(() =>
+        Promise.resolve(
+          jsonResponse(
+            makeDetail({
+              sources: sharedSources.map((source, index) =>
+                index === 0 ? { ...source, source_level: sourceLevel } : source,
+              ),
+            }),
+          ),
+        ),
+      )
+      const rendered = render(<SchemeDetailPage programId={5} />)
+      await screen.findByRole('heading', { level: 1, name: 'Test Scholarship' })
+      const list = rendered.container.querySelector('.source-list')
+      const html = list?.outerHTML ?? ''
+      rendered.unmount()
+      return html
+    }
+
+    const withLink = await sourceListHtml('O1')
+    const withoutLink = await sourceListHtml('O2')
+    expect(withoutLink).not.toBe('')
+    expect(withLink).toBe(withoutLink)
+  })
+
+  it.each(LANGUAGE_CODES)(
+    'renders the official source label in %s',
+    async (code) => {
+      renderInLanguage(
+        code,
+        detailWithSource(
+          officialSource({
+            id: 1,
+            source_level: 'O1',
+            url: 'https://example.gov.in/scheme',
+          }),
+        ),
+      )
+
+      const link = await screen.findByRole('link', {
+        name: officialLinkName(code, 'Test Scholarship'),
+      })
+      expect(link).toHaveTextContent(
+        DICTIONARIES[code].schemeDetail.officialSource,
+      )
+      expect(link).toHaveAttribute('href', 'https://example.gov.in/scheme')
+    },
+  )
 })

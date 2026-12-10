@@ -19,6 +19,18 @@ import type { LanguageCode } from '../i18n/types'
  */
 export const DRAFT_BADGE_TEXT = 'Draft · not verified'
 
+/**
+ * The English caveat the API appends to every result reason. The card already
+ * shows this statement once as a translated, always-visible note, so the copy
+ * inside the reason is removed before display to avoid repeating it.
+ */
+export const API_REASON_CAVEAT =
+  'Other official conditions are not checked here.'
+
+export function withoutApiReasonCaveat(reason: string): string {
+  return reason.split(API_REASON_CAVEAT).join('').trim()
+}
+
 export const FORBIDDEN_WORDS = [
   'eligible',
   'approved',
@@ -91,10 +103,12 @@ export interface MatchCopy {
   formNote: string
   notAnsweredOption: string
   questionOfTotal: string
+  requiredHint: string
   placeholderMoney: string
   placeholderNumber: string
   submit: string
   submitting: string
+  searchingMessage: string
   next: string
   back: string
   changePage: string
@@ -106,6 +120,7 @@ export interface MatchCopy {
   noQuestionsHere: string
   filterUnavailable: string
   resultsHeading: string
+  resultsReady: string
   changeAnswers: string
   unansweredHeading: string
   unaffectedHeading: string
@@ -115,6 +130,9 @@ export interface MatchCopy {
   showNonMatching: string
   hideNonMatching: string
   rulesHeading: string
+  readMore: string
+  showLess: string
+  cardNote: string
   outcomeGroups: {
     matches: string
     unknown: string
@@ -133,6 +151,7 @@ export interface MatchCopy {
     exclusion: string
   }
   errors: {
+    ageRequired: string
     numberFormat: string
     numberTooLarge: string
     optionRequired: string
@@ -153,10 +172,12 @@ export const matchStrings: MatchCopy = {
   formNote: 'Your answers are not saved.',
   notAnsweredOption: 'Not answered',
   questionOfTotal: 'Question {current} of {total}',
+  requiredHint: '* required',
   placeholderMoney: 'For example, 250000',
   placeholderNumber: 'Numbers only',
   submit: 'See recorded draft rules',
   submitting: 'Checking…',
+  searchingMessage: 'Finding schemes for you…',
   next: 'Next',
   back: 'Back',
   changePage: 'Change',
@@ -169,6 +190,7 @@ export const matchStrings: MatchCopy = {
   filterUnavailable:
     'The category filter could not be applied, so all recorded draft programs are shown.',
   resultsHeading: 'Results',
+  resultsReady: 'Results are ready.',
   changeAnswers: 'Change answers',
   unansweredHeading: 'Answer these to get a clearer result',
   unaffectedHeading: 'These answers did not affect any result:',
@@ -178,6 +200,9 @@ export const matchStrings: MatchCopy = {
   showNonMatching: "See schemes that don't match",
   hideNonMatching: "Hide schemes that don't match",
   rulesHeading: 'Recorded draft rules checked',
+  readMore: 'Read more',
+  showLess: 'Show less',
+  cardNote: 'Other official conditions are not checked here.',
   outcomeGroups: {
     matches: 'Matches with recorded draft rules',
     unknown: 'Not enough information',
@@ -196,6 +221,7 @@ export const matchStrings: MatchCopy = {
     exclusion: 'Exclusion',
   },
   errors: {
+    ageRequired: 'Please enter your age.',
     numberFormat: 'Enter a number using digits only.',
     numberTooLarge: 'Enter a smaller number.',
     optionRequired: 'Choose one of the listed options.',

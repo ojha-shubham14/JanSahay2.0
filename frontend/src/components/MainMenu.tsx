@@ -3,31 +3,9 @@ import type { ReactNode } from 'react'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 
 import { Link } from './Link'
+import { activeMenuKey } from './headerRoutes'
+import type { MenuKey } from './headerRoutes'
 import { CloseIcon, HomeIcon, SchemesIcon, SearchIcon } from './icons'
-
-export type MenuKey = 'home' | 'allSchemes' | 'findSchemes'
-
-/**
- * Which menu item points at the page currently shown. The custom router hands
- * the raw pathname in, so this stays a pure string check: no router import and
- * no second source of truth.
- */
-export function activeMenuKey(path: string): MenuKey | null {
-  if (path === '/' || path === '') {
-    return 'home'
-  }
-  if (
-    path === '/schemes' ||
-    path === '/schemes/' ||
-    /^\/schemes\/[^/]+\/?$/.test(path)
-  ) {
-    return 'allSchemes'
-  }
-  if (path === '/match' || path === '/match/') {
-    return 'findSchemes'
-  }
-  return null
-}
 
 interface MainMenuProps {
   id: string
