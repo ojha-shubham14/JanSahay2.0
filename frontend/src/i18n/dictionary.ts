@@ -194,6 +194,7 @@ const hi: Dictionary = {
     filterUnavailable:
       'श्रेणी फ़िल्टर लागू नहीं हो सका, इसलिए सभी दर्ज ड्राफ़्ट कार्यक्रम दिखाए जा रहे हैं।',
     resultsHeading: 'परिणाम',
+    resultsReady: 'परिणाम तैयार हैं।',
     changeAnswers: 'उत्तर बदलें',
     unansweredHeading: 'स्पष्ट परिणाम के लिए इनका उत्तर दें',
     unaffectedHeading: 'इन उत्तरों का किसी परिणाम पर असर नहीं पड़ा:',
@@ -310,6 +311,7 @@ const kn: Dictionary = {
     filterUnavailable:
       'ವರ್ಗ ಫಿಲ್ಟರ್ ಅನ್ನು ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಎಲ್ಲಾ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
     resultsHeading: 'ಫಲಿತಾಂಶಗಳು',
+    resultsReady: 'ಫಲಿತಾಂಶಗಳು ಸಿದ್ಧವಾಗಿವೆ.',
     changeAnswers: 'ಉತ್ತರಗಳನ್ನು ಬದಲಿಸಿ',
     unansweredHeading: 'ಸ್ಪಷ್ಟ ಫಲಿತಾಂಶಕ್ಕಾಗಿ ಇವುಗಳಿಗೆ ಉತ್ತರಿಸಿ',
     unaffectedHeading:
@@ -427,6 +429,7 @@ const ta: Dictionary = {
     filterUnavailable:
       'வகை வடிகட்டியைப் பயன்படுத்த முடியவில்லை, எனவே பதிவு செய்யப்பட்ட அனைத்து வரைவுத் திட்டங்களும் காட்டப்படுகின்றன.',
     resultsHeading: 'முடிவுகள்',
+    resultsReady: 'முடிவுகள் தயாராக உள்ளன.',
     changeAnswers: 'பதில்களை மாற்று',
     unansweredHeading: 'தெளிவான முடிவுக்கு இவற்றுக்குப் பதிலளிக்கவும்',
     unaffectedHeading: 'இந்தப் பதில்கள் எந்த முடிவையும் பாதிக்கவில்லை:',
@@ -543,6 +546,7 @@ const te: Dictionary = {
     filterUnavailable:
       'వర్గ ఫిల్టర్ వర్తించలేకపోయింది, కాబట్టి నమోదు చేసిన అన్ని డ్రాఫ్ట్ కార్యక్రమాలు చూపబడుతున్నాయి.',
     resultsHeading: 'ఫలితాలు',
+    resultsReady: 'ఫలితాలు సిద్ధంగా ఉన్నాయి.',
     changeAnswers: 'సమాధానాలు మార్చండి',
     unansweredHeading: 'స్పష్టమైన ఫలితం కోసం వీటికి సమాధానం ఇవ్వండి',
     unaffectedHeading: 'ఈ సమాధానాలు ఏ ఫలితాన్నీ ప్రభావితం చేయలేదు:',

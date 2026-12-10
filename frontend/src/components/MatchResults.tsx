@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 
 import type {
@@ -12,6 +12,26 @@ import type { LanguageCode } from '../i18n/types'
 import type { MatchCopy } from '../pages/matchCopy'
 
 import { MatchResultCard } from './MatchResultCard'
+
+/** How many matched cards may sit on the intro ring at once. */
+const RING_MAX = 6
+/** How long the ring turns before it starts easing into the list. */
+const RING_MS = 5000
+/** How long the ease-out lasts. */
+const SETTLE_MS = 600
+/** Fallback if the settle animation event never arrives. */
+const SETTLE_FALLBACK_MS = SETTLE_MS + 300
+/** How far the page may scroll before the ring settles early. */
+const SCROLL_SETTLE_PX = 40
+
+type RingPhase = 'ring' | 'settle' | 'done'
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
 
 interface MatchResultsProps {
   response: MatchResponse
@@ -78,6 +98,82 @@ export function MatchResults({
   const unknown = outcomesFor(response.results, 'unknown')
   const nonMatching = outcomesFor(response.results, 'does_not_match')
 
+  const reducedMotion = prefersReducedMotion()
+  const [phase, setPhase] = useState<RingPhase>(() =>
+    matches.length === 0 || reducedMotion ? 'done' : 'ring',
+  )
+
+  const listRef = useRef<HTMLUListElement | null>(null)
+  const lastCardRef = useRef<HTMLLIElement | null>(null)
+  const finishedRef = useRef(false)
+
+  const finish = useCallback(() => {
+    if (finishedRef.current) {
+      return
+    }
+    finishedRef.current = true
+    setPhase('done')
+  }, [])
+
+  /* One settle function serves every path: scroll, pointer, key, focus, timer. */
+  const settle = useCallback(() => {
+    setPhase((current) => (current === 'ring' ? 'settle' : current))
+  }, [])
+
+  useEffect(() => {
+    if (phase !== 'ring') {
+      return
+    }
+    const list = listRef.current
+    const startScroll = window.scrollY
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - startScroll) > SCROLL_SETTLE_PX) {
+        settle()
+      }
+    }
+    const onPointerDown = () => settle()
+    const onKeyDown = () => settle()
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) {
+        return
+      }
+      const card = target.closest('.match-card')
+      if (card !== null && list?.contains(card)) {
+        settle()
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('focusin', onFocusIn)
+    const timer = window.setTimeout(settle, RING_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll, false)
+      window.removeEventListener('pointerdown', onPointerDown, false)
+      window.removeEventListener('keydown', onKeyDown, false)
+      window.removeEventListener('focusin', onFocusIn, false)
+    }
+  }, [phase, settle])
+
+  useEffect(() => {
+    if (phase !== 'settle') {
+      return
+    }
+    const lastCard = lastCardRef.current
+    const onAnimationEnd = () => finish()
+    lastCard?.addEventListener('animationend', onAnimationEnd)
+    const timer = window.setTimeout(finish, SETTLE_FALLBACK_MS)
+
+    return () => {
+      window.clearTimeout(timer)
+      lastCard?.removeEventListener('animationend', onAnimationEnd)
+    }
+  }, [phase, finish])
+
   function renderGroup(outcome: MatchOutcome, group: MatchResult[]) {
     if (group.length === 0) {
       return null
@@ -103,8 +199,62 @@ export function MatchResults({
     )
   }
 
+  function renderMatches() {
+    if (matches.length === 0) {
+      return null
+    }
+    const ringTotal = Math.min(matches.length, RING_MAX)
+    const lastRingIndex = ringTotal - 1
+    return (
+      <section
+        className="match-group"
+        aria-labelledby="match-group-matches"
+      >
+        <h3 id="match-group-matches" className="match-group__title">
+          {copy.outcomeGroups.matches}
+        </h3>
+        <ul
+          className={`match-group__list${
+            phase === 'done' ? '' : ' match-group__list--ring'
+          }`}
+          ref={listRef}
+        >
+          {matches.map((result, index) => (
+            <li
+              key={result.program_id}
+              className="match-group__item"
+              ref={index === lastRingIndex ? lastCardRef : undefined}
+            >
+              <MatchResultCard
+                result={result}
+                copy={copy}
+                ring={{
+                  index,
+                  total: ringTotal,
+                  phase,
+                  extra: index >= RING_MAX,
+                  reducedMotion,
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  const rootClassName = [
+    'match-results',
+    reducedMotion ? 'match-results--reduced' : '',
+    phase === 'ring' ? 'match-results--ring' : '',
+    phase === 'settle' ? 'match-results--settling' : '',
+    phase === 'done' ? 'match-results--done' : '',
+  ]
+    .filter((name) => name !== '')
+    .join(' ')
+
   return (
-    <div className="match-results">
+    <div className={rootClassName}>
       <h2
         className="match-results__heading"
         ref={headingRef}
@@ -112,6 +262,10 @@ export function MatchResults({
       >
         {copy.resultsHeading}
       </h2>
+
+      <p className="match-results__live" role="status" aria-live="polite">
+        {phase === 'done' ? copy.resultsReady : ''}
+      </p>
 
       <p className="match-results__disclaimer" role="note">
         {response.disclaimer}
@@ -150,10 +304,12 @@ export function MatchResults({
       )}
 
       {matches.length === 0 && (
-        <p className="match-results__note">{copy.noMatches}</p>
+        <p className="match-results__note match-results__note--fade">
+          {copy.noMatches}
+        </p>
       )}
 
-      {renderGroup('matches', matches)}
+      {renderMatches()}
       {renderGroup('unknown', unknown)}
 
       {nonMatching.length > 0 && (

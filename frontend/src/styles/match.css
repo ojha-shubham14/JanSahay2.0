@@ -175,6 +175,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  perspective: 1200px;
+  overflow-x: clip;
 }
 
 .match-results__heading {
@@ -682,6 +684,106 @@
 
   .search-overlay__ring {
     opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Matching results ring intro
+   --------------------------------------------------------------- */
+
+/* Announced once when the intro completes; not shown on screen. */
+.match-results__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.match-group__list--ring {
+  overflow-x: clip;
+  transform-style: preserve-3d;
+}
+
+.match-card--ring,
+.match-card--settling {
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.match-card--ring {
+  animation: match-ring-turn 5s linear both;
+}
+
+.match-card--settling {
+  animation: match-ring-settle 600ms ease-out both;
+}
+
+/* Cards past the six-card ring stay in the layout but wait their turn. */
+.match-card--extra {
+  opacity: 0;
+}
+
+.match-card--extra-in {
+  animation: match-fade-in 320ms ease both;
+}
+
+.match-card--fade,
+.match-results__note--fade {
+  animation: match-fade-in 200ms ease both;
+}
+
+@keyframes match-ring-turn {
+  0% {
+    opacity: 0;
+    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(340px);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: rotateY(calc(var(--i) * 360deg / var(--n) + 360deg))
+      translateZ(340px);
+  }
+}
+
+@keyframes match-ring-settle {
+  from {
+    opacity: 1;
+    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(340px);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotateY(0deg) translateZ(0);
+  }
+}
+
+@keyframes match-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card--ring,
+  .match-card--settling {
+    animation: none;
+    transform: none;
+    will-change: auto;
   }
 }
 

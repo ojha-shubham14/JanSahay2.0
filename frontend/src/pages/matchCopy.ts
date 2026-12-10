@@ -108,6 +108,7 @@ export interface MatchCopy {
   noQuestionsHere: string
   filterUnavailable: string
   resultsHeading: string
+  resultsReady: string
   changeAnswers: string
   unansweredHeading: string
   unaffectedHeading: string
@@ -174,6 +175,7 @@ export const matchStrings: MatchCopy = {
   filterUnavailable:
     'The category filter could not be applied, so all recorded draft programs are shown.',
   resultsHeading: 'Results',
+  resultsReady: 'Results are ready.',
   changeAnswers: 'Change answers',
   unansweredHeading: 'Answer these to get a clearer result',
   unaffectedHeading: 'These answers did not affect any result:',
