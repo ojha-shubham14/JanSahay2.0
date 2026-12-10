@@ -559,3 +559,129 @@
   }
 }
 
+/* ---------------------------------------------------------------
+   Searching overlay
+   --------------------------------------------------------------- */
+
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  text-align: center;
+  background-color: color-mix(in srgb, var(--color-page) 90%, transparent);
+  animation: search-overlay-in 180ms ease-out;
+}
+
+@supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .search-overlay {
+    background-color: color-mix(in srgb, var(--color-page) 72%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+.search-overlay__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+}
+
+.search-overlay__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: search-ring 2.4s ease-out infinite;
+}
+
+.search-overlay__ring--two {
+  animation-delay: 1.2s;
+}
+
+.search-overlay__icon {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--color-accent-text);
+  border-radius: 50%;
+  animation: search-icon 1.6s ease-in-out infinite;
+}
+
+.search-overlay__icon::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 3px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--color-accent-text);
+  transform: rotate(-45deg);
+  transform-origin: top center;
+}
+
+.search-overlay__message {
+  margin: 0;
+  max-width: 22rem;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@keyframes search-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes search-ring {
+  0% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes search-icon {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-overlay {
+    animation: search-overlay-in 160ms ease-out;
+  }
+
+  .search-overlay__ring,
+  .search-overlay__icon {
+    animation: none;
+  }
+
+  .search-overlay__ring {
+    opacity: 0;
+  }
+}
+

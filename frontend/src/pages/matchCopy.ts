@@ -96,6 +96,7 @@ export interface MatchCopy {
   placeholderNumber: string
   submit: string
   submitting: string
+  searchingMessage: string
   next: string
   back: string
   changePage: string
@@ -159,6 +160,7 @@ export const matchStrings: MatchCopy = {
   placeholderNumber: 'Numbers only',
   submit: 'See recorded draft rules',
   submitting: 'Checking…',
+  searchingMessage: 'Finding schemes for you…',
   next: 'Next',
   back: 'Back',
   changePage: 'Change',

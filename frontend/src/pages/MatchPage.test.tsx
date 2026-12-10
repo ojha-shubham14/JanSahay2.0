@@ -376,9 +376,10 @@ describe('MatchPage form', () => {
     fireEvent.submit(form as HTMLFormElement)
 
     expect(matchCalls(fetchMock)).toBe(1)
-    expect(
-      screen.getByRole('button', { name: MATCH_COPY.submitting }),
-    ).toBeDisabled()
+    const busyButton = form?.querySelector('button[type="submit"]')
+    expect(busyButton).not.toBeNull()
+    expect(busyButton).toBeDisabled()
+    expect(busyButton).toHaveTextContent(MATCH_COPY.submitting)
 
     await act(async () => {
       resolveMatch(jsonResponse(emptyResponse()))
