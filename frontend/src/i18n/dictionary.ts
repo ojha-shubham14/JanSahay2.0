@@ -59,6 +59,15 @@ export interface Dictionary {
   schemeDetail: {
     officialSource: string
     officialSourceLabel: string
+    downloadText: string
+    savePdf: string
+    textFile: {
+      summary: string
+      benefit: string
+      authority: string
+      rules: string
+      sources: string
+    }
   }
   match: MatchCopy
 }
@@ -122,6 +131,15 @@ const en: Dictionary = {
     officialSource: 'Official source',
     officialSourceLabel:
       'Official source for {scheme} (opens in new tab)',
+    downloadText: 'Download as text',
+    savePdf: 'Save as PDF',
+    textFile: {
+      summary: 'Summary',
+      benefit: 'Benefit',
+      authority: 'Implementing authority',
+      rules: 'Recorded rules',
+      sources: 'Sources',
+    },
   },
   match: matchStrings,
 }
@@ -177,6 +195,15 @@ const hi: Dictionary = {
     officialSource: 'आधिकारिक स्रोत',
     officialSourceLabel:
       '{scheme} के लिए आधिकारिक स्रोत (नई टैब में खुलता है)',
+    downloadText: 'पाठ के रूप में डाउनलोड करें',
+    savePdf: 'PDF के रूप में सहेजें',
+    textFile: {
+      summary: 'सारांश',
+      benefit: 'लाभ',
+      authority: 'क्रियान्वयन संस्था',
+      rules: 'दर्ज नियम',
+      sources: 'स्रोत',
+    },
   },
   match: {
     title: 'मेरे लिए योजनाएँ खोजें',
@@ -298,6 +325,15 @@ const kn: Dictionary = {
     officialSource: 'ಅಧಿಕೃತ ಮೂಲ',
     officialSourceLabel:
       '{scheme} ನ ಅಧಿಕೃತ ಮೂಲ (ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)',
+    downloadText: 'ಪಠ್ಯವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+    savePdf: 'PDF ಆಗಿ ಉಳಿಸಿ',
+    textFile: {
+      summary: 'ಸಾರಾಂಶ',
+      benefit: 'ಪ್ರಯೋಜನ',
+      authority: 'ಅನುಷ್ಠಾನ ಸಂಸ್ಥೆ',
+      rules: 'ದಾಖಲಾದ ನಿಯಮಗಳು',
+      sources: 'ಮೂಲಗಳು',
+    },
   },
   match: {
     title: 'ನನಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ',
@@ -421,6 +457,15 @@ const ta: Dictionary = {
     officialSource: 'அதிகாரப்பூர்வ ஆதாரம்',
     officialSourceLabel:
       '{scheme} க்கான அதிகாரப்பூர்வ ஆதாரம் (புதிய தாவலில் திறக்கும்)',
+    downloadText: 'உரையாக பதிவிறக்கவும்',
+    savePdf: 'PDF ஆகச் சேமிக்கவும்',
+    textFile: {
+      summary: 'சுருக்கம்',
+      benefit: 'பயன்',
+      authority: 'செயல்படுத்தும் அமைப்பு',
+      rules: 'பதிவு செய்யப்பட்ட விதிகள்',
+      sources: 'ஆதாரங்கள்',
+    },
   },
   match: {
     title: 'எனக்கான திட்டங்களைத் தேடுங்கள்',
@@ -543,6 +588,15 @@ const te: Dictionary = {
     officialSource: 'అధికారిక మూలం',
     officialSourceLabel:
       '{scheme} కోసం అధికారిక మూలం (కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)',
+    downloadText: 'వచనంగా డౌన్‌లోడ్ చేయండి',
+    savePdf: 'PDFగా సేవ్ చేయండి',
+    textFile: {
+      summary: 'సారాంశం',
+      benefit: 'ప్రయోజనం',
+      authority: 'అమలు సంస్థ',
+      rules: 'నమోదు చేసిన నియమాలు',
+      sources: 'మూలాలు',
+    },
   },
   match: {
     title: 'నా కోసం పథకాలను వెతకండి',

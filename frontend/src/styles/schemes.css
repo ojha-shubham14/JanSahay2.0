@@ -222,6 +222,12 @@
   gap: var(--space-2);
 }
 
+.scheme-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .scheme-detail__title {
   margin: 0;
   font-size: 2.25rem;
@@ -390,4 +396,63 @@
 
 .not-found h1 {
   margin: 0;
+}
+
+/*
+ * Print only the loaded scheme. The app header, the back link and the two
+ * export buttons are screen-only; source links gain their URL as plain text.
+ * A printed page is always white with dark ink, whatever the screen theme.
+ */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  .app-header,
+  .back-link,
+  .scheme-actions {
+    display: none !important;
+  }
+
+  .page {
+    width: 100%;
+    padding: 0;
+  }
+
+  .scheme-detail,
+  .scheme-detail * {
+    color: #111827 !important;
+  }
+
+  .scheme-detail a {
+    color: #111827 !important;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    word-break: break-word;
+  }
+
+  .scheme-detail a[href]::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .scheme-detail__section {
+    border-top-color: #d1d5db !important;
+  }
+
+  .source-list,
+  .source-list li,
+  .detail-list__row dd {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .status-badge {
+    background: #fff !important;
+    border-color: #111827 !important;
+    color: #111827 !important;
+  }
 }

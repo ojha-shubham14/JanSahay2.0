@@ -12,6 +12,7 @@ import { StatusBadge } from '../components/StatusBadge'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 
 import { pickOfficialSource } from './officialSource'
+import { buildSchemeText, schemeTextFileName } from './schemeText'
 
 interface SchemeDetailPageProps {
   /** null means the id in the URL was not a usable integer. */
@@ -241,6 +242,41 @@ function ProgramFacts({ program }: { program: ProgramDetail }) {
   )
 }
 
+function SchemeActions({ program }: { program: ProgramDetail }) {
+  const { dict } = useLanguageOrDefault()
+
+  function handleDownloadText() {
+    const text = buildSchemeText(program, dict.schemeDetail.textFile)
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    try {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = schemeTextFileName(program.id)
+      link.click()
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+
+  return (
+    <div className="scheme-actions">
+      <button type="button" className="button" onClick={handleDownloadText}>
+        {dict.schemeDetail.downloadText}
+      </button>
+      <button
+        type="button"
+        className="button"
+        onClick={() => {
+          window.print()
+        }}
+      >
+        {dict.schemeDetail.savePdf}
+      </button>
+    </div>
+  )
+}
+
 export function SchemeDetailPage({ programId }: SchemeDetailPageProps) {
   const [state, setState] = useState<DetailState>(() =>
     programId === null ? { status: 'not_found' } : { status: 'loading' },
@@ -328,9 +364,12 @@ export function SchemeDetailPage({ programId }: SchemeDetailPageProps) {
       )}
 
       {state.status === 'ready' && (
-        <article>
-          <ProgramFacts program={state.program} />
-        </article>
+        <>
+          <SchemeActions program={state.program} />
+          <article>
+            <ProgramFacts program={state.program} />
+          </article>
+        </>
       )}
     </div>
   )
