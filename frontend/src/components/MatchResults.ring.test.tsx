@@ -9,6 +9,7 @@ import { MATCH_COPY } from '../pages/matchCopy'
 import { MatchResults } from './MatchResults'
 
 const RING_MS = 5000
+const FADE_MS = 200
 const SETTLE_FALLBACK_MS = 900
 
 function makeResult(
@@ -96,6 +97,22 @@ function root(container: HTMLElement): HTMLElement {
   return element
 }
 
+function stage(container: HTMLElement): HTMLElement {
+  const element = container.querySelector<HTMLElement>('.match-group__stage')
+  if (element === null) {
+    throw new Error('stage not found')
+  }
+  return element
+}
+
+function ring(container: HTMLElement): HTMLElement {
+  const element = container.querySelector<HTMLElement>('.match-group__ring')
+  if (element === null) {
+    throw new Error('ring not found')
+  }
+  return element
+}
+
 function matchesSection(): HTMLElement {
   return screen.getByRole('region', {
     name: MATCH_COPY.outcomeGroups.matches,
@@ -104,6 +121,16 @@ function matchesSection(): HTMLElement {
 
 function matchCards(): HTMLElement[] {
   return within(matchesSection()).getAllByRole('article')
+}
+
+function matchesList(container: HTMLElement): HTMLElement {
+  const element = ring(container).querySelector<HTMLElement>(
+    '.match-group__list',
+  )
+  if (element === null) {
+    throw new Error('matches list not found')
+  }
+  return element
 }
 
 function settleByTimer(): void {
@@ -139,12 +166,17 @@ afterEach(() => {
 })
 
 describe('MatchResults ring intro', () => {
-  it('puts matched cards on the ring with --i and --n custom properties', () => {
+  it('places matched cards on a ring with --i, --n and --ring-radius', () => {
     const { container } = renderResults(responseWithMatches(3))
 
     const cards = matchCards()
     expect(cards).toHaveLength(3)
     expect(root(container)).toHaveClass('match-results--ring')
+    expect(stage(container)).toHaveClass('match-group__stage--active')
+    expect(ring(container)).toHaveClass('match-group__ring--active')
+    expect(ring(container).style.getPropertyValue('--ring-radius')).not.toBe(
+      '',
+    )
 
     cards.forEach((card, index) => {
       expect(card).toHaveClass('match-card--ring')
@@ -167,7 +199,7 @@ describe('MatchResults ring intro', () => {
 
     expect(root(container)).toHaveClass('match-results--settling')
     matchCards().forEach((card) => {
-      expect(card).toHaveClass('match-card--settling')
+      expect(card).toHaveClass('match-card--ring')
     })
   })
 
@@ -204,19 +236,44 @@ describe('MatchResults ring intro', () => {
     expect(root(container)).toHaveClass('match-results--settling')
   })
 
-  it('settles after 5000ms and finishes when the settle animation ends', () => {
+  it('pauses the ring at its current angle when settling', () => {
+    const { container } = renderResults(responseWithMatches(3))
+
+    settleByTimer()
+
+    expect(root(container)).toHaveClass('match-results--settling')
+    expect(ring(container)).toHaveClass('match-group__ring--paused')
+  })
+
+  it('removes the stage and ring classes after the stage fades out', () => {
+    const { container } = renderResults(responseWithMatches(3))
+
+    settleByTimer()
+    act(() => {
+      vi.advanceTimersByTime(FADE_MS)
+    })
+
+    expect(stage(container)).not.toHaveClass('match-group__stage--active')
+    expect(ring(container)).not.toHaveClass('match-group__ring--active')
+    expect(ring(container)).not.toHaveClass('match-group__ring--paused')
+    expect(matchesList(container)).toHaveClass(
+      'match-group__list--restoring',
+    )
+  })
+
+  it('settles after 5000ms and finishes when the list fade ends', () => {
     const { container } = renderResults(responseWithMatches(3))
 
     settleByTimer()
     expect(root(container)).toHaveClass('match-results--settling')
 
     act(() => {
-      vi.advanceTimersByTime(600)
+      fireEvent.transitionEnd(stage(container))
     })
     expect(root(container)).toHaveClass('match-results--settling')
 
     act(() => {
-      fireEvent.animationEnd(matchCards()[2])
+      fireEvent.animationEnd(matchesList(container))
     })
     expect(root(container)).toHaveClass('match-results--done')
     matchCards().forEach((card) => {
@@ -258,13 +315,15 @@ describe('MatchResults ring intro', () => {
     expect(clearSpy).toHaveBeenCalled()
   })
 
-  it('finishes when the last card reports animationend before the fallback', () => {
+  it('finishes when the list reports animationend before the fallback', () => {
     const { container } = renderResults(responseWithMatches(2))
 
     settleByTimer()
-    const lastCard = matchCards()[1]
     act(() => {
-      fireEvent.animationEnd(lastCard)
+      fireEvent.transitionEnd(stage(container))
+    })
+    act(() => {
+      fireEvent.animationEnd(matchesList(container))
     })
 
     expect(root(container)).toHaveClass('match-results--done')
@@ -288,6 +347,15 @@ describe('MatchResults ring intro', () => {
     expect(root(container)).not.toHaveClass('match-results--ring')
   })
 
+  it('shows the no-match message only once the list is restored', () => {
+    const { container } = renderResults(responseWithoutMatches())
+
+    expect(container.querySelector('.match-group__stage')).toBeNull()
+    expect(container.querySelector('.match-group__ring')).toBeNull()
+    expect(root(container)).toHaveClass('match-results--done')
+    expect(screen.getByText(MATCH_COPY.noMatches)).toBeInTheDocument()
+  })
+
   it('caps the ring at six cards and fades the rest in after settling', () => {
     const { container } = renderResults(responseWithMatches(8))
 
@@ -308,6 +376,10 @@ describe('MatchResults ring intro', () => {
     })
     extra.forEach((card) => {
       expect(card.style.getPropertyValue('--i')).toBe('')
+      expect(card.style.getPropertyValue('--n')).toBe('')
+    })
+    extra.forEach((card) => {
+      expect(stage(container).contains(card)).toBe(false)
     })
 
     settleByTimer()
@@ -326,6 +398,7 @@ describe('MatchResults ring intro', () => {
     expect(root(container)).toHaveClass('match-results--reduced')
     expect(root(container)).toHaveClass('match-results--done')
     expect(root(container)).not.toHaveClass('match-results--ring')
+    expect(stage(container)).not.toHaveClass('match-group__stage--active')
 
     matchCards().forEach((card) => {
       expect(card).not.toHaveClass('match-card--ring')

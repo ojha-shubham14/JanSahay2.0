@@ -6,7 +6,7 @@ import type { MatchCopy } from '../pages/matchCopy'
 import { Link } from './Link'
 import { StatusBadge } from './StatusBadge'
 
-export type RingCardPhase = 'ring' | 'settle' | 'done'
+export type RingCardPhase = 'ring' | 'settle' | 'restoring' | 'done'
 
 export interface MatchResultRing {
   /** Position on the ring (0-based). */
@@ -57,11 +57,8 @@ function ringClassName(ring: MatchResultRing | undefined): string {
       ? ' match-card--extra-in'
       : ' match-card--extra'
   }
-  if (ring.phase === 'ring') {
+  if (ring.phase === 'ring' || ring.phase === 'settle') {
     return ' match-card--ring'
-  }
-  if (ring.phase === 'settle') {
-    return ' match-card--settling'
   }
   return ''
 }
