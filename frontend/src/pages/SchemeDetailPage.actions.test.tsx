@@ -97,97 +97,45 @@ function renderDetail(
   )
 }
 
-let createdBlobs: Blob[] = []
-let createObjectURL: ReturnType<typeof vi.fn>
-let revokeObjectURL: ReturnType<typeof vi.fn>
-
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-  createdBlobs = []
-  createObjectURL = vi.fn((blob: Blob) => {
-    createdBlobs.push(blob)
-    return 'blob:jansahay-test'
-  })
-  revokeObjectURL = vi.fn()
-  Object.defineProperty(URL, 'createObjectURL', {
-    configurable: true,
-    writable: true,
-    value: createObjectURL,
-  })
-  Object.defineProperty(URL, 'revokeObjectURL', {
-    configurable: true,
-    writable: true,
-    value: revokeObjectURL,
-  })
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 })
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  Reflect.deleteProperty(URL, 'createObjectURL')
-  Reflect.deleteProperty(URL, 'revokeObjectURL')
 })
 
-describe('SchemeDetailPage export actions', () => {
-  it('shows no export buttons before the scheme has loaded', () => {
+describe('SchemeDetailPage PDF panel', () => {
+  it('shows no PDF panel or download button before the scheme has loaded', () => {
     stubFetch(() => new Promise<Response>(() => {}))
     render(<SchemeDetailPage programId={5} />)
 
     expect(
-      screen.queryByRole('button', { name: 'Download as text' }),
+      screen.queryByRole('heading', { name: 'Save this scheme as a PDF' }),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Save as PDF' }),
     ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Download as text' }),
+    ).not.toBeInTheDocument()
   })
 
-  it('shows both export buttons once the scheme has loaded', async () => {
+  it('shows the PDF panel once the scheme has loaded', async () => {
     renderDetail('en')
 
     expect(
-      await screen.findByRole('button', { name: 'Download as text' }),
+      await screen.findByRole('heading', {
+        name: 'Save this scheme as a PDF',
+      }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Save as PDF' }),
     ).toBeInTheDocument()
-  })
-
-  it('downloads a UTF-8 text file named after the scheme id', async () => {
-    const user = userEvent.setup()
-    renderDetail('en')
-
-    await user.click(
-      await screen.findByRole('button', { name: 'Download as text' }),
-    )
-
-    expect(createObjectURL).toHaveBeenCalledTimes(1)
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:jansahay-test')
-    const blob = createdBlobs[0]
-    expect(blob.type).toBe('text/plain;charset=utf-8')
-    const text = await blob.text()
-    expect(text).toContain('Test Scholarship')
-    expect(text).toContain('Draft · not verified')
-    expect(text).toContain('A scholarship for students.')
-    expect(text).toContain('₹50,000 per year')
-    expect(text).toContain('Department of Education')
-    expect(text).toContain('Family income must be ₹2.5 lakh or less.')
-    expect(text).toContain('Official page')
-    expect(text).toContain('https://example.gov.in/scheme')
-    expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledTimes(1)
-  })
-
-  it('revokes the object URL after the download starts', async () => {
-    const user = userEvent.setup()
-    renderDetail('en')
-
-    await user.click(
-      await screen.findByRole('button', { name: 'Download as text' }),
-    )
-
-    const createOrder = createObjectURL.mock.invocationCallOrder[0]
-    const revokeOrder = revokeObjectURL.mock.invocationCallOrder[0]
-    expect(revokeOrder).toBeGreaterThan(createOrder)
+    expect(
+      screen.queryByRole('button', { name: 'Download as text' }),
+    ).not.toBeInTheDocument()
   })
 
   it('asks the browser to print for Save as PDF', async () => {
@@ -198,17 +146,16 @@ describe('SchemeDetailPage export actions', () => {
     await user.click(await screen.findByRole('button', { name: 'Save as PDF' }))
 
     expect(print).toHaveBeenCalledTimes(1)
-    expect(createObjectURL).not.toHaveBeenCalled()
   })
 
   it.each(LANGUAGE_CODES)(
-    'shows both buttons in the %s language',
+    'shows the panel heading and button in the %s language',
     async (code) => {
       renderDetail(code)
 
       expect(
-        await screen.findByRole('button', {
-          name: DICTIONARIES[code].schemeDetail.downloadText,
+        await screen.findByRole('heading', {
+          name: DICTIONARIES[code].schemeDetail.pdfPanelHeading,
         }),
       ).toBeInTheDocument()
       expect(
@@ -219,14 +166,10 @@ describe('SchemeDetailPage export actions', () => {
     },
   )
 
-  it('never includes an anchor download attribute outside the click', async () => {
-    const user = userEvent.setup()
-    const { container } = renderDetail('en')
+  it('keeps the scheme name, draft notice and draft note visible', async () => {
+    renderDetail('en')
 
-    await user.click(
-      await screen.findByRole('button', { name: 'Download as text' }),
-    )
-
-    expect(container.querySelector('a[download]')).toBeNull()
+    await screen.findByRole('heading', { level: 1, name: 'Test Scholarship' })
+    expect(screen.getByText('Draft · not verified')).toBeInTheDocument()
   })
 })

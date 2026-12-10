@@ -59,15 +59,8 @@ export interface Dictionary {
   schemeDetail: {
     officialSource: string
     officialSourceLabel: string
-    downloadText: string
+    pdfPanelHeading: string
     savePdf: string
-    textFile: {
-      summary: string
-      benefit: string
-      authority: string
-      rules: string
-      sources: string
-    }
   }
   match: MatchCopy
 }
@@ -131,15 +124,8 @@ const en: Dictionary = {
     officialSource: 'Official source',
     officialSourceLabel:
       'Official source for {scheme} (opens in new tab)',
-    downloadText: 'Download as text',
+    pdfPanelHeading: 'Save this scheme as a PDF',
     savePdf: 'Save as PDF',
-    textFile: {
-      summary: 'Summary',
-      benefit: 'Benefit',
-      authority: 'Implementing authority',
-      rules: 'Recorded rules',
-      sources: 'Sources',
-    },
   },
   match: matchStrings,
 }
@@ -195,15 +181,8 @@ const hi: Dictionary = {
     officialSource: 'आधिकारिक स्रोत',
     officialSourceLabel:
       '{scheme} के लिए आधिकारिक स्रोत (नई टैब में खुलता है)',
-    downloadText: 'पाठ के रूप में डाउनलोड करें',
+    pdfPanelHeading: 'इस योजना को PDF के रूप में सहेजें',
     savePdf: 'PDF के रूप में सहेजें',
-    textFile: {
-      summary: 'सारांश',
-      benefit: 'लाभ',
-      authority: 'क्रियान्वयन संस्था',
-      rules: 'दर्ज नियम',
-      sources: 'स्रोत',
-    },
   },
   match: {
     title: 'मेरे लिए योजनाएँ खोजें',
@@ -245,6 +224,9 @@ const hi: Dictionary = {
     showNonMatching: 'मेल न खाने वाली योजनाएँ देखें',
     hideNonMatching: 'मेल न खाने वाली योजनाएँ छिपाएँ',
     rulesHeading: 'जाँचे गए दर्ज ड्राफ़्ट नियम',
+    readMore: 'और पढ़ें',
+    showLess: 'कम दिखाएँ',
+    cardNote: 'अन्य आधिकारिक शर्तें यहाँ नहीं देखी जाती हैं।',
     outcomeGroups: {
       matches: 'दर्ज ड्राफ़्ट नियमों से मेल खाते कार्यक्रम',
       unknown: 'पर्याप्त जानकारी नहीं',
@@ -325,15 +307,8 @@ const kn: Dictionary = {
     officialSource: 'ಅಧಿಕೃತ ಮೂಲ',
     officialSourceLabel:
       '{scheme} ನ ಅಧಿಕೃತ ಮೂಲ (ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)',
-    downloadText: 'ಪಠ್ಯವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+    pdfPanelHeading: 'ಈ ಯೋಜನೆಯನ್ನು PDF ಆಗಿ ಉಳಿಸಿ',
     savePdf: 'PDF ಆಗಿ ಉಳಿಸಿ',
-    textFile: {
-      summary: 'ಸಾರಾಂಶ',
-      benefit: 'ಪ್ರಯೋಜನ',
-      authority: 'ಅನುಷ್ಠಾನ ಸಂಸ್ಥೆ',
-      rules: 'ದಾಖಲಾದ ನಿಯಮಗಳು',
-      sources: 'ಮೂಲಗಳು',
-    },
   },
   match: {
     title: 'ನನಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ',
@@ -377,6 +352,9 @@ const kn: Dictionary = {
     showNonMatching: 'ಹೊಂದದ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ',
     hideNonMatching: 'ಹೊಂದದ ಯೋಜನೆಗಳನ್ನು ಮರೆಮಾಡಿ',
     rulesHeading: 'ಪರಿಶೀಲಿಸಿದ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳು',
+    readMore: 'ಇನ್ನಷ್ಟು ಓದಿ',
+    showLess: 'ಕಡಿಮೆ ತೋರಿಸಿ',
+    cardNote: 'ಇತರ ಅಧಿಕೃತ ಷರತ್ತುಗಳನ್ನು ಇಲ್ಲಿ ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.',
     outcomeGroups: {
       matches: 'ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವ ಕಾರ್ಯಕ್ರಮಗಳು',
       unknown: 'ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಇಲ್ಲ',
@@ -457,15 +435,8 @@ const ta: Dictionary = {
     officialSource: 'அதிகாரப்பூர்வ ஆதாரம்',
     officialSourceLabel:
       '{scheme} க்கான அதிகாரப்பூர்வ ஆதாரம் (புதிய தாவலில் திறக்கும்)',
-    downloadText: 'உரையாக பதிவிறக்கவும்',
+    pdfPanelHeading: 'இந்தத் திட்டத்தை PDF ஆகச் சேமிக்கவும்',
     savePdf: 'PDF ஆகச் சேமிக்கவும்',
-    textFile: {
-      summary: 'சுருக்கம்',
-      benefit: 'பயன்',
-      authority: 'செயல்படுத்தும் அமைப்பு',
-      rules: 'பதிவு செய்யப்பட்ட விதிகள்',
-      sources: 'ஆதாரங்கள்',
-    },
   },
   match: {
     title: 'எனக்கான திட்டங்களைத் தேடுங்கள்',
@@ -508,6 +479,9 @@ const ta: Dictionary = {
     showNonMatching: 'பொருந்தாத திட்டங்களைப் பார்க்கவும்',
     hideNonMatching: 'பொருந்தாத திட்டங்களை மறைக்கவும்',
     rulesHeading: 'மதிப்பாய்வு செய்யப்பட்ட பதிவு வரைவு விதிகள்',
+    readMore: 'மேலும் படிக்க',
+    showLess: 'குறைவாகக் காட்டு',
+    cardNote: 'மற்ற அதிகாரப்பூர்வ நிபந்தனைகள் இங்கு பார்க்கப்படுவதில்லை.',
     outcomeGroups: {
       matches: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் பொருந்தும் திட்டங்கள்',
       unknown: 'போதுமான தகவல் இல்லை',
@@ -588,15 +562,8 @@ const te: Dictionary = {
     officialSource: 'అధికారిక మూలం',
     officialSourceLabel:
       '{scheme} కోసం అధికారిక మూలం (కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)',
-    downloadText: 'వచనంగా డౌన్‌లోడ్ చేయండి',
+    pdfPanelHeading: 'ఈ పథకాన్ని PDFగా సేవ్ చేయండి',
     savePdf: 'PDFగా సేవ్ చేయండి',
-    textFile: {
-      summary: 'సారాంశం',
-      benefit: 'ప్రయోజనం',
-      authority: 'అమలు సంస్థ',
-      rules: 'నమోదు చేసిన నియమాలు',
-      sources: 'మూలాలు',
-    },
   },
   match: {
     title: 'నా కోసం పథకాలను వెతకండి',
@@ -639,6 +606,9 @@ const te: Dictionary = {
     showNonMatching: 'సరిపోలని పథకాలను చూడండి',
     hideNonMatching: 'సరిపోలని పథకాలను దాచండి',
     rulesHeading: 'తనిఖీ చేసిన నమోదు డ్రాఫ్ట్ నియమాలు',
+    readMore: 'మరింత చదవండి',
+    showLess: 'తక్కువ చూపించండి',
+    cardNote: 'ఇతర అధికారిక షరతులు ఇక్కడ తనిఖీ చేయబడవు.',
     outcomeGroups: {
       matches: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో సరిపోలే కార్యక్రమాలు',
       unknown: 'సరిపడా సమాచారం లేదు',

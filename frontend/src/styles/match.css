@@ -233,7 +233,7 @@
 .match-results__toggle {
   align-self: flex-start;
   max-width: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -280,6 +280,7 @@
   flex-direction: column;
   gap: var(--space-3);
   width: 100%;
+  height: 100%;
   min-width: 0;
 }
 
@@ -313,9 +314,30 @@
   justify-content: center;
   align-self: flex-start;
   max-width: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-pill);
   text-align: center;
   text-decoration: none;
+}
+
+/*
+ * The footer holds Read more directly above Explore Scheme and is pinned
+ * to the bottom of the card, so every card in a row lines up its actions.
+ */
+.match-card__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.match-card__read-more {
+  align-self: center;
+  min-height: 44px;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  text-align: center;
 }
 
 .match-card__explore--centered {
@@ -754,16 +776,18 @@
   min-width: 0;
 }
 
-/* Every ring card orbits the shared ring centre. */
+/* Every ring card orbits the shared ring centre. Height stays flexible so a
+   long rule list can never clip the card's buttons; the min-height keeps the
+   ring shape consistent while the intro spins. */
 .match-card--ring {
   position: absolute;
   top: 0;
   left: 0;
   width: 220px;
-  height: 320px;
+  min-height: 320px;
   margin-top: -160px;
   margin-left: -110px;
-  overflow: hidden;
+  overflow: visible;
   backface-visibility: hidden;
   transform-style: preserve-3d;
   transform: rotateY(calc(var(--i) * 360deg / var(--n)))
@@ -818,7 +842,7 @@
 
   .match-card--ring {
     width: 180px;
-    height: 280px;
+    min-height: 280px;
     margin-top: -140px;
     margin-left: -90px;
   }

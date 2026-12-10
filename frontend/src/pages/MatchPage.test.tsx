@@ -596,6 +596,11 @@ describe('MatchPage results', () => {
     expect(card).not.toBeNull()
     const cardWithin = within(card as HTMLElement)
 
+    // Rules after the first are collapsed behind Read more.
+    await user.click(
+      cardWithin.getByRole('button', { name: MATCH_COPY.readMore }),
+    )
+
     expect(cardWithin.getByText('Match with recorded draft rules'))
       .toBeInTheDocument()
     expect(cardWithin.getByText('Checked 1 recorded draft rule(s).'))

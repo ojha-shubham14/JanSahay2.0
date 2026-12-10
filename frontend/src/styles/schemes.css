@@ -143,7 +143,7 @@
   min-height: 46px;
   padding: 10px 20px;
   border: 1px solid var(--color-accent);
-  border-radius: var(--radius-inner);
+  border-radius: var(--radius-pill);
   background: var(--color-accent-soft);
   color: var(--color-on-accent);
   font: inherit;
@@ -226,6 +226,57 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+/*
+ * Detail layout: content on the left, a compact PDF panel pinned to the
+ * right on wide screens. The panel is sticky so it stays reachable while
+ * the facts scroll; the app header is in normal flow above it, so the
+ * panel never covers a header menu. On narrow screens it becomes a normal
+ * block that follows the content.
+ */
+.scheme-detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.scheme-detail__content {
+  min-width: 0;
+}
+
+.scheme-pdf-panel {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.scheme-pdf-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.scheme-pdf-panel__button {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .scheme-detail__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .scheme-pdf-panel {
+    position: static;
+  }
 }
 
 .scheme-detail__title {
@@ -399,8 +450,8 @@
 }
 
 /*
- * Print only the loaded scheme. The app header, the back link and the two
- * export buttons are screen-only; source links gain their URL as plain text.
+ * Print only the loaded scheme. The app header, the back link and the PDF
+ * panel are screen-only; source links gain their URL as plain text.
  * A printed page is always white with dark ink, whatever the screen theme.
  */
 @media print {
@@ -412,8 +463,13 @@
 
   .app-header,
   .back-link,
-  .scheme-actions {
+  .scheme-actions,
+  .scheme-pdf-panel {
     display: none !important;
+  }
+
+  .scheme-detail__layout {
+    display: block;
   }
 
   .page {

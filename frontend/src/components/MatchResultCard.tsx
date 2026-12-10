@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
 
 import type { MatchResult } from '../api/types'
 import type { MatchCopy } from '../pages/matchCopy'
+import { withoutApiReasonCaveat } from '../pages/matchCopy'
 
 import { Link } from './Link'
 import { StatusBadge } from './StatusBadge'
@@ -73,6 +75,13 @@ function ringStyle(
 }
 
 export function MatchResultCard({ result, copy, ring }: MatchResultCardProps) {
+  const [expanded, setExpanded] = useState(false)
+  const rules = rulesForDisplay(result)
+  const rulesId = `match-card-rules-${result.program_id}`
+  const hasHiddenRules = rules.length > 1
+  const visibleRules = expanded ? rules : rules.slice(0, 1)
+  const displayReason = withoutApiReasonCaveat(result.reason)
+
   return (
     <article
       className={`match-card card-3d card-3d--interactive${ringClassName(
@@ -93,15 +102,18 @@ export function MatchResultCard({ result, copy, ring }: MatchResultCardProps) {
       </header>
 
       <p className="match-card__outcome">{result.outcome_label}</p>
-      <p className="match-card__reason">{result.reason}</p>
+      {displayReason !== '' && (
+        <p className="match-card__reason">{displayReason}</p>
+      )}
+      <p className="match-card__note">{copy.cardNote}</p>
 
       {result.rule_results.length > 0 && (
         <section className="match-card__rules">
           <h5 className="match-card__rules-title">
             {copy.rulesHeading}
           </h5>
-          <ul className="match-rule-list">
-            {rulesForDisplay(result).map((rule) => {
+          <ul id={rulesId} className="match-rule-list">
+            {visibleRules.map((rule) => {
               const notRelevant = rule.status === 'not_applicable'
               return (
                 <li
@@ -137,14 +149,28 @@ export function MatchResultCard({ result, copy, ring }: MatchResultCardProps) {
         </section>
       )}
 
-      {result.outcome === 'matches' && (
-        <Link
-          to={`/schemes/${result.program_id}`}
-          className="button match-card__explore match-card__explore--centered"
-        >
-          {copy.exploreScheme}
-        </Link>
-      )}
+      <div className="match-card__footer">
+        {hasHiddenRules && (
+          <button
+            type="button"
+            className="button button--secondary match-card__read-more"
+            aria-expanded={expanded}
+            aria-controls={rulesId}
+            onClick={() => setExpanded((current) => !current)}
+          >
+            {expanded ? copy.showLess : copy.readMore}
+          </button>
+        )}
+
+        {result.outcome === 'matches' && (
+          <Link
+            to={`/schemes/${result.program_id}`}
+            className="button match-card__explore match-card__explore--centered"
+          >
+            {copy.exploreScheme}
+          </Link>
+        )}
+      </div>
     </article>
   )
 }

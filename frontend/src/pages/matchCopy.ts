@@ -19,6 +19,18 @@ import type { LanguageCode } from '../i18n/types'
  */
 export const DRAFT_BADGE_TEXT = 'Draft · not verified'
 
+/**
+ * The English caveat the API appends to every result reason. The card already
+ * shows this statement once as a translated, always-visible note, so the copy
+ * inside the reason is removed before display to avoid repeating it.
+ */
+export const API_REASON_CAVEAT =
+  'Other official conditions are not checked here.'
+
+export function withoutApiReasonCaveat(reason: string): string {
+  return reason.split(API_REASON_CAVEAT).join('').trim()
+}
+
 export const FORBIDDEN_WORDS = [
   'eligible',
   'approved',
@@ -118,6 +130,9 @@ export interface MatchCopy {
   showNonMatching: string
   hideNonMatching: string
   rulesHeading: string
+  readMore: string
+  showLess: string
+  cardNote: string
   outcomeGroups: {
     matches: string
     unknown: string
@@ -185,6 +200,9 @@ export const matchStrings: MatchCopy = {
   showNonMatching: "See schemes that don't match",
   hideNonMatching: "Hide schemes that don't match",
   rulesHeading: 'Recorded draft rules checked',
+  readMore: 'Read more',
+  showLess: 'Show less',
+  cardNote: 'Other official conditions are not checked here.',
   outcomeGroups: {
     matches: 'Matches with recorded draft rules',
     unknown: 'Not enough information',

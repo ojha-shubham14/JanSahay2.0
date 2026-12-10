@@ -12,7 +12,6 @@ import { StatusBadge } from '../components/StatusBadge'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 
 import { pickOfficialSource } from './officialSource'
-import { buildSchemeText, schemeTextFileName } from './schemeText'
 
 interface SchemeDetailPageProps {
   /** null means the id in the URL was not a usable integer. */
@@ -242,38 +241,27 @@ function ProgramFacts({ program }: { program: ProgramDetail }) {
   )
 }
 
-function SchemeActions({ program }: { program: ProgramDetail }) {
+function SchemePdfPanel() {
   const { dict } = useLanguageOrDefault()
 
-  function handleDownloadText() {
-    const text = buildSchemeText(program, dict.schemeDetail.textFile)
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    try {
-      const link = document.createElement('a')
-      link.href = url
-      link.download = schemeTextFileName(program.id)
-      link.click()
-    } finally {
-      URL.revokeObjectURL(url)
-    }
-  }
-
   return (
-    <div className="scheme-actions">
-      <button type="button" className="button" onClick={handleDownloadText}>
-        {dict.schemeDetail.downloadText}
-      </button>
+    <aside
+      className="scheme-pdf-panel"
+      aria-labelledby="scheme-pdf-heading"
+    >
+      <h2 id="scheme-pdf-heading" className="scheme-pdf-panel__title">
+        {dict.schemeDetail.pdfPanelHeading}
+      </h2>
       <button
         type="button"
-        className="button"
+        className="button scheme-pdf-panel__button"
         onClick={() => {
           window.print()
         }}
       >
         {dict.schemeDetail.savePdf}
       </button>
-    </div>
+    </aside>
   )
 }
 
@@ -364,12 +352,12 @@ export function SchemeDetailPage({ programId }: SchemeDetailPageProps) {
       )}
 
       {state.status === 'ready' && (
-        <>
-          <SchemeActions program={state.program} />
-          <article>
+        <div className="scheme-detail__layout">
+          <article className="scheme-detail__content">
             <ProgramFacts program={state.program} />
           </article>
-        </>
+          <SchemePdfPanel />
+        </div>
       )}
     </div>
   )
