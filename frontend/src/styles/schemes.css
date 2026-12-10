@@ -354,6 +354,19 @@
   color: var(--color-danger);
 }
 
+.scheme-detail__official-source {
+  margin: 0;
+}
+
+.scheme-detail__official-source a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+  text-decoration: none;
+}
+
 .source-list a {
   color: var(--color-accent-text);
   transition: color var(--transition-ui);

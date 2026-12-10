@@ -56,6 +56,10 @@ export interface Dictionary {
     close: string
   }
   landing: LandingCopy
+  schemeDetail: {
+    officialSource: string
+    officialSourceLabel: string
+  }
   match: MatchCopy
 }
 
@@ -114,6 +118,11 @@ const en: Dictionary = {
     categoryError: 'That category could not be loaded. Please try again.',
     loading: 'Loading categories…',
   },
+  schemeDetail: {
+    officialSource: 'Official source',
+    officialSourceLabel:
+      'Official source for {scheme} (opens in new tab)',
+  },
   match: matchStrings,
 }
 
@@ -163,6 +172,11 @@ const hi: Dictionary = {
       'योजनाओं के नाम, नियम और स्रोत जैसा दर्ज है वैसे अंग्रेज़ी में दिखाए जाते हैं। प्रश्न और विकल्प आपकी भाषा में दिखाए जाते हैं।',
     categoryError: 'श्रेणी लोड नहीं हो सकी। फिर से कोशिश करें।',
     loading: 'श्रेणियाँ लोड हो रही हैं…',
+  },
+  schemeDetail: {
+    officialSource: 'आधिकारिक स्रोत',
+    officialSourceLabel:
+      '{scheme} के लिए आधिकारिक स्रोत (नई टैब में खुलता है)',
   },
   match: {
     title: 'मेरे लिए योजनाएँ खोजें',
@@ -279,6 +293,11 @@ const kn: Dictionary = {
       'ಯೋಜನೆಗಳ ಹೆಸರುಗಳು, ನಿಯಮಗಳು ಮತ್ತು ಮೂಲಗಳನ್ನು ದಾಖಲಾದಂತೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ. ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.',
     categoryError: 'ವರ್ಗವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     loading: 'ವರ್ಗಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…',
+  },
+  schemeDetail: {
+    officialSource: 'ಅಧಿಕೃತ ಮೂಲ',
+    officialSourceLabel:
+      '{scheme} ನ ಅಧಿಕೃತ ಮೂಲ (ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)',
   },
   match: {
     title: 'ನನಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ',
@@ -398,6 +417,11 @@ const ta: Dictionary = {
     categoryError: 'வகையை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.',
     loading: 'வகைகள் ஏற்றப்படுகின்றன…',
   },
+  schemeDetail: {
+    officialSource: 'அதிகாரப்பூர்வ ஆதாரம்',
+    officialSourceLabel:
+      '{scheme} க்கான அதிகாரப்பூர்வ ஆதாரம் (புதிய தாவலில் திறக்கும்)',
+  },
   match: {
     title: 'எனக்கான திட்டங்களைத் தேடுங்கள்',
     listingIntro:
@@ -514,6 +538,11 @@ const te: Dictionary = {
       'పథకాల పేర్లు, నియమాలు మరియు మూలాలు నమోదు చేసినట్లు ఇంగ్లీషులో చూపబడతాయి. ప్రశ్నలు మరియు ఎంపికలు మీ భాషలో చూపబడతాయి.',
     categoryError: 'వర్గం లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
     loading: 'వర్గాలు లోడ్ అవుతున్నాయి…',
+  },
+  schemeDetail: {
+    officialSource: 'అధికారిక మూలం',
+    officialSourceLabel:
+      '{scheme} కోసం అధికారిక మూలం (కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది)',
   },
   match: {
     title: 'నా కోసం పథకాలను వెతకండి',
