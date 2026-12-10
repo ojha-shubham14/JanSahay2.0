@@ -151,6 +151,7 @@ export function MatchPage() {
   const [results, setResults] = useState<MatchResponse | null>(null)
   const [answeredCodes, setAnsweredCodes] = useState<string[]>([])
   const [focusFieldKey, setFocusFieldKey] = useState<string | null>(null)
+  const [focusRequest, setFocusRequest] = useState(0)
 
   const inFlightRef = useRef(false)
   const requestIdRef = useRef(0)
@@ -241,6 +242,17 @@ export function MatchPage() {
   }
 
   function goNext() {
+    const ageOnPage = currentQuestions.some(
+      (question) => question.field_key === 'age',
+    )
+    if (step === 1 && ageOnPage && (draft.age ?? '').trim() === '') {
+      setFieldErrors({ age: copy.errors.ageRequired })
+      setSubmitProblem(null)
+      setFocusFieldKey('age')
+      setFocusRequest((request) => request + 1)
+      return
+    }
+
     if (!validateQuestions(currentQuestions)) {
       return
     }
@@ -429,6 +441,7 @@ export function MatchPage() {
             shouldFocus={focusFieldKey === question.field_key}
             position={questionPosition(split, question.field_key)}
             isRequired={step === 1 && question.field_key === 'age'}
+            focusRequest={focusRequest}
             onChange={handleAnswerChange}
           />
         ))}

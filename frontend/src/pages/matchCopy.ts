@@ -135,6 +135,7 @@ export interface MatchCopy {
     exclusion: string
   }
   errors: {
+    ageRequired: string
     numberFormat: string
     numberTooLarge: string
     optionRequired: string
@@ -200,6 +201,7 @@ export const matchStrings: MatchCopy = {
     exclusion: 'Exclusion',
   },
   errors: {
+    ageRequired: 'Please enter your age.',
     numberFormat: 'Enter a number using digits only.',
     numberTooLarge: 'Enter a smaller number.',
     optionRequired: 'Choose one of the listed options.',

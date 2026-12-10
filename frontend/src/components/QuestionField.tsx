@@ -19,6 +19,11 @@ interface QuestionFieldProps {
   position: QuestionPosition
   /** Marks this field with a visible asterisk and exposes it as required. */
   isRequired?: boolean
+  /**
+   * Bumped by the page when a blocked submit must focus the same field again.
+   * Without it, a repeated request would not re-run the focus effect.
+   */
+  focusRequest?: number
   onChange: (fieldKey: string, value: string) => void
 }
 
@@ -33,6 +38,7 @@ export function QuestionField({
   shouldFocus,
   position,
   isRequired = false,
+  focusRequest = 0,
   onChange,
 }: QuestionFieldProps) {
   const controlRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null)
@@ -44,7 +50,7 @@ export function QuestionField({
     if (shouldFocus) {
       controlRef.current?.focus()
     }
-  }, [shouldFocus])
+  }, [shouldFocus, focusRequest])
 
   const supported =
     question.answer_type === 'number' ||

@@ -195,6 +195,15 @@ async function submit(): Promise<void> {
     ).not.toBeNull(),
   )
 
+  // Page 1 now requires an age. Tests that do not type their own value get a
+  // valid default so this shared walk still reaches review and submit.
+  if (currentProgress() === MATCH_COPY.progress(1, 3)) {
+    const ageInput = screen.queryByLabelText(ageQuestion.label)
+    if (ageInput instanceof HTMLInputElement && ageInput.value.trim() === '') {
+      await user.type(ageInput, '42')
+    }
+  }
+
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const before = currentProgress()
     const next = screen.queryByRole('button', { name: MATCH_COPY.next })
@@ -359,6 +368,7 @@ describe('MatchPage form', () => {
     const user = userEvent.setup()
     render(<MatchPage />)
 
+    await user.type(await readyForm(), '42')
     await user.click(
       await screen.findByRole('button', { name: MATCH_COPY.next }),
     )
@@ -880,7 +890,7 @@ describe('MatchPage authored text', () => {
     const user = userEvent.setup()
     render(<MatchPage />)
 
-    await readyForm()
+    await user.type(await readyForm(), '42')
     expect(findForbiddenWords(document.body.textContent ?? '')).toEqual([])
 
     await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
@@ -956,6 +966,7 @@ describe('MatchPage wizard', () => {
       screen.queryByLabelText(categoryQuestion.label),
     ).not.toBeInTheDocument()
 
+    await user.type(screen.getByLabelText(ageQuestion.label), '42')
     await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
 
     expect(screen.getByText(MATCH_COPY.progress(2, 3))).toBeInTheDocument()
@@ -1031,6 +1042,7 @@ describe('MatchPage wizard', () => {
     const user = userEvent.setup()
     render(<MatchPage />)
 
+    await user.type(await readyForm(), '42')
     await user.click(
       await screen.findByRole('button', { name: MATCH_COPY.next }),
     )
@@ -1224,6 +1236,7 @@ describe('MatchPage wizard', () => {
     expect(screen.getByText('Question 2 of 3')).toBeInTheDocument()
     expect(screen.getByText(MATCH_COPY.progress(1, 3))).toBeInTheDocument()
 
+    await user.type(screen.getByLabelText(ageQuestion.label), '42')
     await user.click(screen.getByRole('button', { name: MATCH_COPY.next }))
 
     expect(screen.getByText('Question 3 of 3')).toBeInTheDocument()
