@@ -1,4 +1,4 @@
-"""Seeding documents and application steps for the CSSS scholarship.
+"""Seeding documents, steps and sources for the scholarship programs.
 
 The seeder's ``main`` refuses to run outside ``jansahay_dev``, so these tests
 call the step functions directly with the test session, matching the pattern
@@ -20,6 +20,7 @@ PROGRAM_NAME = (
     "Central Sector Scheme of Scholarship for College and "
     "University Students"
 )
+TOP_CLASS_NAME = "Top Class Education Scheme for SC Students"
 
 EXPECTED_DOCUMENTS: list[tuple[str, str, str]] = [
     ("Bank passbook", "Bank account details for payment", "mandatory"),
@@ -74,8 +75,77 @@ EXPECTED_SOURCES: list[tuple[str, str, str | None, date]] = [
     ),
 ]
 
+EXPECTED_TOP_CLASS_DOCUMENTS: list[tuple[str, str, str]] = [
+    ("SC certificate", "Proves Scheduled Caste status", "mandatory"),
+    (
+        "Income certificate",
+        "Shows family income is within the limit",
+        "mandatory",
+    ),
+    ("Aadhaar", "Identity verification", "mandatory"),
+    (
+        "Aadhaar-seeded bank account details",
+        "Scholarship is paid by DBT to this account",
+        "mandatory",
+    ),
+    (
+        "Admission details",
+        "Proves admission to a notified institution",
+        "mandatory",
+    ),
+    (
+        "Admission rank",
+        "Used to rank applicants within the institution's slots",
+        "mandatory",
+    ),
+    (
+        "Fee details",
+        "Used to calculate the tuition fee support",
+        "mandatory",
+    ),
+    (
+        "Sibling affidavit",
+        "Benefits are limited to two siblings",
+        "mandatory",
+    ),
+]
 
-def _add_program(db_session: Session) -> int:
+EXPECTED_TOP_CLASS_STEPS: list[tuple[int, str]] = [
+    (
+        1,
+        "Complete One Time Registration (OTR) on the National "
+        "Scholarship Portal, scholarships.gov.in.",
+    ),
+    (2, "Log in to NSP and start a fresh application for this scheme."),
+    (
+        3,
+        "Fill in the form, upload the documents listed above, and submit.",
+    ),
+    (
+        4,
+        "Your institute verifies the application and forwards it on NSP.",
+    ),
+]
+
+EXPECTED_TOP_CLASS_SOURCES: list[tuple[str, str, str | None, date]] = [
+    (
+        "O1",
+        "https://scholarships.gov.in/public/schemeGuidelines/"
+        "Top_Class_Education_Scheme_2018_FAQ.pdf",
+        "Q9, Q14, Q15, Q17",
+        date(2026, 12, 11),
+    ),
+    (
+        "O1",
+        "https://dsel.education.gov.in/sites/default/files/update/"
+        "PIB2030218.pdf",
+        "OTR required for fresh applications",
+        date(2026, 12, 11),
+    ),
+]
+
+
+def _ensure_program(db_session: Session, name: str) -> int:
     category = db_session.scalar(
         select(Category).where(Category.code == "education")
     )
@@ -86,9 +156,15 @@ def _add_program(db_session: Session) -> int:
         db_session.add(category)
         db_session.flush()
 
+    existing = db_session.scalar(
+        select(Program.id).where(Program.name == name)
+    )
+    if existing is not None:
+        return existing
+
     program = Program(
         category_id=category.id,
-        name=PROGRAM_NAME,
+        name=name,
         govt_level="central",
         primary_type="scholarship",
         status="draft",
@@ -96,6 +172,13 @@ def _add_program(db_session: Session) -> int:
     db_session.add(program)
     db_session.flush()
     return program.id
+
+
+def _add_programs(db_session: Session) -> dict[str, int]:
+    return {
+        PROGRAM_NAME: _ensure_program(db_session, PROGRAM_NAME),
+        TOP_CLASS_NAME: _ensure_program(db_session, TOP_CLASS_NAME),
+    }
 
 
 def _clear_children(db_session: Session, program_id: int) -> None:
@@ -128,41 +211,9 @@ def _steps(db_session: Session, program_id: int) -> list[tuple]:
     return [(row.step_no, row.instruction) for row in rows]
 
 
-def test_seeding_inserts_exactly_five_documents_and_three_steps(
-    db_session: Session,
-) -> None:
-    program_id = _add_program(db_session)
-    _clear_children(db_session, program_id)
-
-    document_counts = seed.seed_program_documents(db_session)
-    step_counts = seed.seed_program_application_steps(db_session)
-
-    assert document_counts == (5, 0)
-    assert step_counts == (3, 0)
-    assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
-    assert _steps(db_session, program_id) == EXPECTED_STEPS
-
-
-def test_second_seed_run_changes_nothing(db_session: Session) -> None:
-    program_id = _add_program(db_session)
-    _clear_children(db_session, program_id)
-    seed.seed_program_documents(db_session)
-    seed.seed_program_application_steps(db_session)
-    first_documents = _documents(db_session, program_id)
-    first_steps = _steps(db_session, program_id)
-
-    document_counts = seed.seed_program_documents(db_session)
-    step_counts = seed.seed_program_application_steps(db_session)
-
-    assert document_counts == (0, 5)
-    assert step_counts == (0, 3)
-    assert _documents(db_session, program_id) == first_documents
-    assert _steps(db_session, program_id) == first_steps
-
-
-def test_csss_source_seeds_hold_the_two_new_sources() -> None:
-    sources = seed.PROGRAM_SOURCE_SEEDS[PROGRAM_NAME]
-    actual = [
+def _source_rows(name: str, expected: list[tuple]) -> list[tuple]:
+    sources = seed.PROGRAM_SOURCE_SEEDS[name]
+    return [
         (
             source["source_level"],
             source["url"],
@@ -170,6 +221,91 @@ def test_csss_source_seeds_hold_the_two_new_sources() -> None:
             source["date_accessed"],
         )
         for source in sources
-        if source["url"] in {entry[1] for entry in EXPECTED_SOURCES}
+        if source["url"] in {entry[1] for entry in expected}
     ]
-    assert actual == EXPECTED_SOURCES
+
+
+def test_seeding_inserts_exactly_five_documents_and_three_steps(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    document_counts = seed.seed_program_documents(db_session)
+    step_counts = seed.seed_program_application_steps(db_session)
+
+    assert document_counts == (13, 0)
+    assert step_counts == (7, 0)
+    program_id = program_ids[PROGRAM_NAME]
+    assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
+    assert _steps(db_session, program_id) == EXPECTED_STEPS
+
+
+def test_seeding_inserts_exactly_eight_documents_and_four_steps_for_top_class(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+
+    program_id = program_ids[TOP_CLASS_NAME]
+    assert _documents(db_session, program_id) == (
+        EXPECTED_TOP_CLASS_DOCUMENTS
+    )
+    assert _steps(db_session, program_id) == EXPECTED_TOP_CLASS_STEPS
+
+
+def test_csss_rows_are_unchanged_when_top_class_is_seeded(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+
+    program_id = program_ids[PROGRAM_NAME]
+    assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
+    assert _steps(db_session, program_id) == EXPECTED_STEPS
+
+
+def test_second_seed_run_changes_nothing(db_session: Session) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+    first_documents = {
+        name: _documents(db_session, program_id)
+        for name, program_id in program_ids.items()
+    }
+    first_steps = {
+        name: _steps(db_session, program_id)
+        for name, program_id in program_ids.items()
+    }
+
+    document_counts = seed.seed_program_documents(db_session)
+    step_counts = seed.seed_program_application_steps(db_session)
+
+    assert document_counts == (0, 13)
+    assert step_counts == (0, 7)
+    for name, program_id in program_ids.items():
+        assert _documents(db_session, program_id) == first_documents[name]
+        assert _steps(db_session, program_id) == first_steps[name]
+
+
+def test_csss_source_seeds_hold_the_two_new_sources() -> None:
+    assert _source_rows(PROGRAM_NAME, EXPECTED_SOURCES) == (
+        EXPECTED_SOURCES
+    )
+
+
+def test_top_class_source_seeds_hold_the_two_new_sources() -> None:
+    assert _source_rows(TOP_CLASS_NAME, EXPECTED_TOP_CLASS_SOURCES) == (
+        EXPECTED_TOP_CLASS_SOURCES
+    )

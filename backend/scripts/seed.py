@@ -739,6 +739,32 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": "Page 1, point 2.a (income and category condition)",
             "date_accessed": date(2026, 12, 7),
         },
+        {
+            "source_level": "O1",
+            "title": (
+                "National Scholarship Portal - Top Class Education "
+                "Scheme for SC Students FAQ"
+            ),
+            "url": (
+                "https://scholarships.gov.in/public/schemeGuidelines/"
+                "Top_Class_Education_Scheme_2018_FAQ.pdf"
+            ),
+            "section": "Q9, Q14, Q15, Q17",
+            "date_accessed": date(2026, 12, 11),
+        },
+        {
+            "source_level": "O1",
+            "title": (
+                "Department of School Education and Literacy - "
+                "PIB release"
+            ),
+            "url": (
+                "https://dsel.education.gov.in/sites/default/files/"
+                "update/PIB2030218.pdf"
+            ),
+            "section": "OTR required for fresh applications",
+            "date_accessed": date(2026, 12, 11),
+        },
     ],
     (
         "PM YASASVI Central Sector Scheme of Top Class Education in "
@@ -805,6 +831,50 @@ PROGRAM_DOCUMENT_SEEDS: dict[str, list[dict[str, object]]] = {
             "requirement": "conditional",
         },
     ],
+    "Top Class Education Scheme for SC Students": [
+        {
+            "name": "SC certificate",
+            "purpose": "Proves Scheduled Caste status",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Income certificate",
+            "purpose": "Shows family income is within the limit",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Aadhaar",
+            "purpose": "Identity verification",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Aadhaar-seeded bank account details",
+            "purpose": "Scholarship is paid by DBT to this account",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Admission details",
+            "purpose": "Proves admission to a notified institution",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Admission rank",
+            "purpose": (
+                "Used to rank applicants within the institution's slots"
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Fee details",
+            "purpose": "Used to calculate the tuition fee support",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Sibling affidavit",
+            "purpose": "Benefits are limited to two siblings",
+            "requirement": "mandatory",
+        },
+    ],
 }
 
 PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -831,6 +901,36 @@ PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
             "instruction": (
                 "Fill in the form, upload the documents listed above, "
                 "and submit."
+            ),
+        },
+    ],
+    "Top Class Education Scheme for SC Students": [
+        {
+            "step_no": 1,
+            "instruction": (
+                "Complete One Time Registration (OTR) on the National "
+                "Scholarship Portal, scholarships.gov.in."
+            ),
+        },
+        {
+            "step_no": 2,
+            "instruction": (
+                "Log in to NSP and start a fresh application for this "
+                "scheme."
+            ),
+        },
+        {
+            "step_no": 3,
+            "instruction": (
+                "Fill in the form, upload the documents listed above, "
+                "and submit."
+            ),
+        },
+        {
+            "step_no": 4,
+            "instruction": (
+                "Your institute verifies the application and forwards "
+                "it on NSP."
             ),
         },
     ],
