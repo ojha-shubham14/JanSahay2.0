@@ -795,6 +795,19 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": "Page 1, point 3(i) (income condition)",
             "date_accessed": date(2026, 12, 7),
         },
+        {
+            "source_level": "O1",
+            "title": (
+                "Department of School Education and Literacy - "
+                "PIB release"
+            ),
+            "url": (
+                "https://dsel.education.gov.in/sites/default/files/"
+                "update/PIB2030218.pdf"
+            ),
+            "section": "OTR required for fresh applications",
+            "date_accessed": date(2026, 12, 11),
+        },
     ],
 }
 
@@ -875,6 +888,46 @@ PROGRAM_DOCUMENT_SEEDS: dict[str, list[dict[str, object]]] = {
             "requirement": "mandatory",
         },
     ],
+    (
+        "PM YASASVI Central Sector Scheme of Top Class Education in "
+        "College for OBC, EBC and DNT Students"
+    ): [
+        {
+            "name": "Caste certificate",
+            "purpose": "Proves OBC, EBC or DNT status",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Income certificate",
+            "purpose": "Shows family income is within the limit",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Bank account details",
+            "purpose": "Scholarship is paid by DBT to this account",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Admission rank",
+            "purpose": (
+                "Used to rank applicants within the institution's slots"
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Fee details",
+            "purpose": "Used to calculate the tuition fee support",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Sibling affidavit",
+            "purpose": (
+                "Submitted to your institution; benefits are limited "
+                "to two siblings"
+            ),
+            "requirement": "mandatory",
+        },
+    ],
 }
 
 PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -931,6 +984,39 @@ PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
             "instruction": (
                 "Your institute verifies the application and forwards "
                 "it on NSP."
+            ),
+        },
+    ],
+    (
+        "PM YASASVI Central Sector Scheme of Top Class Education in "
+        "College for OBC, EBC and DNT Students"
+    ): [
+        {
+            "step_no": 1,
+            "instruction": (
+                "Complete One Time Registration (OTR) on the National "
+                "Scholarship Portal, scholarships.gov.in."
+            ),
+        },
+        {
+            "step_no": 2,
+            "instruction": (
+                "Log in to NSP and start a fresh application for this "
+                "scheme."
+            ),
+        },
+        {
+            "step_no": 3,
+            "instruction": (
+                "Fill in the form, upload the documents listed above, "
+                "and submit."
+            ),
+        },
+        {
+            "step_no": 4,
+            "instruction": (
+                "Your institute verifies the application on NSP and "
+                "forwards it to the Ministry."
             ),
         },
     ],

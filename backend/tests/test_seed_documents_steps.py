@@ -21,6 +21,10 @@ PROGRAM_NAME = (
     "University Students"
 )
 TOP_CLASS_NAME = "Top Class Education Scheme for SC Students"
+YASASVI_NAME = (
+    "PM YASASVI Central Sector Scheme of Top Class Education in "
+    "College for OBC, EBC and DNT Students"
+)
 
 EXPECTED_DOCUMENTS: list[tuple[str, str, str]] = [
     ("Bank passbook", "Bank account details for payment", "mandatory"),
@@ -145,6 +149,68 @@ EXPECTED_TOP_CLASS_SOURCES: list[tuple[str, str, str | None, date]] = [
 ]
 
 
+EXPECTED_YASASVI_DOCUMENTS: list[tuple[str, str, str]] = [
+    (
+        "Caste certificate",
+        "Proves OBC, EBC or DNT status",
+        "mandatory",
+    ),
+    (
+        "Income certificate",
+        "Shows family income is within the limit",
+        "mandatory",
+    ),
+    (
+        "Bank account details",
+        "Scholarship is paid by DBT to this account",
+        "mandatory",
+    ),
+    (
+        "Admission rank",
+        "Used to rank applicants within the institution's slots",
+        "mandatory",
+    ),
+    (
+        "Fee details",
+        "Used to calculate the tuition fee support",
+        "mandatory",
+    ),
+    (
+        "Sibling affidavit",
+        "Submitted to your institution; benefits are limited to two siblings",
+        "mandatory",
+    ),
+]
+
+EXPECTED_YASASVI_STEPS: list[tuple[int, str]] = [
+    (
+        1,
+        "Complete One Time Registration (OTR) on the National "
+        "Scholarship Portal, scholarships.gov.in.",
+    ),
+    (2, "Log in to NSP and start a fresh application for this scheme."),
+    (
+        3,
+        "Fill in the form, upload the documents listed above, and submit.",
+    ),
+    (
+        4,
+        "Your institute verifies the application on NSP and forwards it "
+        "to the Ministry.",
+    ),
+]
+
+EXPECTED_YASASVI_SOURCES: list[tuple[str, str, str | None, date]] = [
+    (
+        "O1",
+        "https://dsel.education.gov.in/sites/default/files/update/"
+        "PIB2030218.pdf",
+        "OTR required for fresh applications",
+        date(2026, 12, 11),
+    ),
+]
+
+
 def _ensure_program(db_session: Session, name: str) -> int:
     category = db_session.scalar(
         select(Category).where(Category.code == "education")
@@ -178,6 +244,7 @@ def _add_programs(db_session: Session) -> dict[str, int]:
     return {
         PROGRAM_NAME: _ensure_program(db_session, PROGRAM_NAME),
         TOP_CLASS_NAME: _ensure_program(db_session, TOP_CLASS_NAME),
+        YASASVI_NAME: _ensure_program(db_session, YASASVI_NAME),
     }
 
 
@@ -225,7 +292,7 @@ def _source_rows(name: str, expected: list[tuple]) -> list[tuple]:
     ]
 
 
-def test_seeding_inserts_exactly_five_documents_and_three_steps(
+def test_seeding_inserts_exactly_nineteen_documents_and_eleven_steps(
     db_session: Session,
 ) -> None:
     program_ids = _add_programs(db_session)
@@ -235,8 +302,8 @@ def test_seeding_inserts_exactly_five_documents_and_three_steps(
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (13, 0)
-    assert step_counts == (7, 0)
+    assert document_counts == (19, 0)
+    assert step_counts == (11, 0)
     program_id = program_ids[PROGRAM_NAME]
     assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
     assert _steps(db_session, program_id) == EXPECTED_STEPS
@@ -257,6 +324,23 @@ def test_seeding_inserts_exactly_eight_documents_and_four_steps_for_top_class(
         EXPECTED_TOP_CLASS_DOCUMENTS
     )
     assert _steps(db_session, program_id) == EXPECTED_TOP_CLASS_STEPS
+
+
+def test_seeding_inserts_exactly_six_documents_and_four_steps_for_yasasvi(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+
+    program_id = program_ids[YASASVI_NAME]
+    assert _documents(db_session, program_id) == (
+        EXPECTED_YASASVI_DOCUMENTS
+    )
+    assert _steps(db_session, program_id) == EXPECTED_YASASVI_STEPS
 
 
 def test_csss_rows_are_unchanged_when_top_class_is_seeded(
@@ -292,8 +376,8 @@ def test_second_seed_run_changes_nothing(db_session: Session) -> None:
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (0, 13)
-    assert step_counts == (0, 7)
+    assert document_counts == (0, 19)
+    assert step_counts == (0, 11)
     for name, program_id in program_ids.items():
         assert _documents(db_session, program_id) == first_documents[name]
         assert _steps(db_session, program_id) == first_steps[name]
@@ -308,4 +392,10 @@ def test_csss_source_seeds_hold_the_two_new_sources() -> None:
 def test_top_class_source_seeds_hold_the_two_new_sources() -> None:
     assert _source_rows(TOP_CLASS_NAME, EXPECTED_TOP_CLASS_SOURCES) == (
         EXPECTED_TOP_CLASS_SOURCES
+    )
+
+
+def test_yasasvi_source_seeds_hold_the_new_pib_source() -> None:
+    assert _source_rows(YASASVI_NAME, EXPECTED_YASASVI_SOURCES) == (
+        EXPECTED_YASASVI_SOURCES
     )
