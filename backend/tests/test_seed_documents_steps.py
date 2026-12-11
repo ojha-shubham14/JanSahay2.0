@@ -25,6 +25,7 @@ YASASVI_NAME = (
     "PM YASASVI Central Sector Scheme of Top Class Education in "
     "College for OBC, EBC and DNT Students"
 )
+VIDYALAXMI_NAME = "PM-Vidyalaxmi"
 
 EXPECTED_DOCUMENTS: list[tuple[str, str, str]] = [
     ("Bank passbook", "Bank account details for payment", "mandatory"),
@@ -211,6 +212,92 @@ EXPECTED_YASASVI_SOURCES: list[tuple[str, str, str | None, date]] = [
 ]
 
 
+EXPECTED_VIDYALAXMI_DOCUMENTS: list[tuple[str, str, str]] = [
+    (
+        "Aadhaar",
+        "Identity (KYC) for the interest subvention stage.",
+        "mandatory",
+    ),
+    (
+        "PAN card",
+        "KYC for the interest subvention stage.",
+        "mandatory",
+    ),
+    (
+        "Address proof",
+        "KYC for the interest subvention stage.",
+        "mandatory",
+    ),
+    (
+        "Previous qualifying mark sheets (self-attested)",
+        "Academic record for the interest subvention stage.",
+        "mandatory",
+    ),
+    (
+        "Entrance exam result",
+        "Shows admission through an entrance exam or merit.",
+        "mandatory",
+    ),
+    (
+        "Offer letter from the institution with fee structure",
+        "Shows admission and the course fees.",
+        "mandatory",
+    ),
+    (
+        "Income certificate from the designated state authority",
+        (
+            "Proof of annual family income for interest subvention. "
+            "Not needed if the institution's certificate already covers it."
+        ),
+        "conditional",
+    ),
+    (
+        "Certificate from the institution (Annexure 6 format)",
+        (
+            "Only if the institution already accepted some documents at "
+            "admission; then only the remaining documents are submitted."
+        ),
+        "conditional",
+    ),
+    (
+        "Self-declaration of no other scholarship or interest subvention "
+        "(Annexure 7 format)",
+        "Student's own declaration for the interest subvention stage.",
+        "mandatory",
+    ),
+]
+
+EXPECTED_VIDYALAXMI_STEPS: list[tuple[int, str]] = [
+    (
+        1,
+        "Sign up on the PM-Vidyalaxmi portal (pmvidyalaxmi.co.in) and "
+        "create a login.",
+    ),
+    (
+        2,
+        "Fill the education loan application form on the portal and "
+        "declare your annual family income. No income certificate is "
+        "uploaded at this stage.",
+    ),
+    (
+        3,
+        "If the Department of Higher Education informs you after your "
+        "loan is sanctioned, apply for interest subvention on the same "
+        "portal using your login and upload the documents listed above.",
+    ),
+]
+
+EXPECTED_VIDYALAXMI_SOURCES: list[tuple[str, str, str | None, date]] = [
+    (
+        "O1",
+        "https://education.gov.in/sites/upload_files/mhrd/files/"
+        "document-reports/PM_Vidyalaxmi_Scheme_Guidelines.pdf",
+        "paras 10.4, 13.1, 17.6, 25.1, 25.2, 26.2",
+        date(2026, 12, 11),
+    ),
+]
+
+
 def _ensure_program(db_session: Session, name: str) -> int:
     category = db_session.scalar(
         select(Category).where(Category.code == "education")
@@ -245,6 +332,7 @@ def _add_programs(db_session: Session) -> dict[str, int]:
         PROGRAM_NAME: _ensure_program(db_session, PROGRAM_NAME),
         TOP_CLASS_NAME: _ensure_program(db_session, TOP_CLASS_NAME),
         YASASVI_NAME: _ensure_program(db_session, YASASVI_NAME),
+        VIDYALAXMI_NAME: _ensure_program(db_session, VIDYALAXMI_NAME),
     }
 
 
@@ -292,7 +380,7 @@ def _source_rows(name: str, expected: list[tuple]) -> list[tuple]:
     ]
 
 
-def test_seeding_inserts_exactly_nineteen_documents_and_eleven_steps(
+def test_seeding_inserts_exactly_twenty_eight_documents_and_fourteen_steps(
     db_session: Session,
 ) -> None:
     program_ids = _add_programs(db_session)
@@ -302,8 +390,8 @@ def test_seeding_inserts_exactly_nineteen_documents_and_eleven_steps(
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (19, 0)
-    assert step_counts == (11, 0)
+    assert document_counts == (28, 0)
+    assert step_counts == (14, 0)
     program_id = program_ids[PROGRAM_NAME]
     assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
     assert _steps(db_session, program_id) == EXPECTED_STEPS
@@ -343,6 +431,23 @@ def test_seeding_inserts_exactly_six_documents_and_four_steps_for_yasasvi(
     assert _steps(db_session, program_id) == EXPECTED_YASASVI_STEPS
 
 
+def test_seeding_inserts_exactly_nine_documents_and_three_steps_for_vidyalaxmi(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+
+    program_id = program_ids[VIDYALAXMI_NAME]
+    assert _documents(db_session, program_id) == (
+        EXPECTED_VIDYALAXMI_DOCUMENTS
+    )
+    assert _steps(db_session, program_id) == EXPECTED_VIDYALAXMI_STEPS
+
+
 def test_csss_rows_are_unchanged_when_top_class_is_seeded(
     db_session: Session,
 ) -> None:
@@ -376,8 +481,8 @@ def test_second_seed_run_changes_nothing(db_session: Session) -> None:
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (0, 19)
-    assert step_counts == (0, 11)
+    assert document_counts == (0, 28)
+    assert step_counts == (0, 14)
     for name, program_id in program_ids.items():
         assert _documents(db_session, program_id) == first_documents[name]
         assert _steps(db_session, program_id) == first_steps[name]
@@ -398,4 +503,10 @@ def test_top_class_source_seeds_hold_the_two_new_sources() -> None:
 def test_yasasvi_source_seeds_hold_the_new_pib_source() -> None:
     assert _source_rows(YASASVI_NAME, EXPECTED_YASASVI_SOURCES) == (
         EXPECTED_YASASVI_SOURCES
+    )
+
+
+def test_vidyalaxmi_source_seeds_hold_the_guidelines_source() -> None:
+    assert _source_rows(VIDYALAXMI_NAME, EXPECTED_VIDYALAXMI_SOURCES) == (
+        EXPECTED_VIDYALAXMI_SOURCES
     )

@@ -617,6 +617,19 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": "Scheme Key Details",
             "date_accessed": date(2026, 12, 3),
         },
+        {
+            "source_level": "O1",
+            "title": (
+                "PM-Vidyalaxmi Scheme Guidelines (Department of Higher "
+                "Education)"
+            ),
+            "url": (
+                "https://education.gov.in/sites/upload_files/mhrd/files/"
+                "document-reports/PM_Vidyalaxmi_Scheme_Guidelines.pdf"
+            ),
+            "section": "paras 10.4, 13.1, 17.6, 25.1, 25.2, 26.2",
+            "date_accessed": date(2026, 12, 11),
+        },
     ],
     "Kisan Credit Card (KCC)": [
         {
@@ -928,6 +941,73 @@ PROGRAM_DOCUMENT_SEEDS: dict[str, list[dict[str, object]]] = {
             "requirement": "mandatory",
         },
     ],
+    "PM-Vidyalaxmi": [
+        {
+            "name": "Aadhaar",
+            "purpose": (
+                "Identity (KYC) for the interest subvention stage."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "PAN card",
+            "purpose": "KYC for the interest subvention stage.",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Address proof",
+            "purpose": "KYC for the interest subvention stage.",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Previous qualifying mark sheets (self-attested)",
+            "purpose": (
+                "Academic record for the interest subvention stage."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Entrance exam result",
+            "purpose": (
+                "Shows admission through an entrance exam or merit."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Offer letter from the institution with fee structure",
+            "purpose": "Shows admission and the course fees.",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Income certificate from the designated state authority",
+            "purpose": (
+                "Proof of annual family income for interest subvention. "
+                "Not needed if the institution's certificate already "
+                "covers it."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": "Certificate from the institution (Annexure 6 format)",
+            "purpose": (
+                "Only if the institution already accepted some documents "
+                "at admission; then only the remaining documents are "
+                "submitted."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": (
+                "Self-declaration of no other scholarship or interest "
+                "subvention (Annexure 7 format)"
+            ),
+            "purpose": (
+                "Student's own declaration for the interest subvention "
+                "stage."
+            ),
+            "requirement": "mandatory",
+        },
+    ],
 }
 
 PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -1017,6 +1097,32 @@ PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
             "instruction": (
                 "Your institute verifies the application on NSP and "
                 "forwards it to the Ministry."
+            ),
+        },
+    ],
+    "PM-Vidyalaxmi": [
+        {
+            "step_no": 1,
+            "instruction": (
+                "Sign up on the PM-Vidyalaxmi portal "
+                "(pmvidyalaxmi.co.in) and create a login."
+            ),
+        },
+        {
+            "step_no": 2,
+            "instruction": (
+                "Fill the education loan application form on the portal "
+                "and declare your annual family income. No income "
+                "certificate is uploaded at this stage."
+            ),
+        },
+        {
+            "step_no": 3,
+            "instruction": (
+                "If the Department of Higher Education informs you after "
+                "your loan is sanctioned, apply for interest subvention "
+                "on the same portal using your login and upload the "
+                "documents listed above."
             ),
         },
     ],
