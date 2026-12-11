@@ -573,6 +573,28 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": "FAQ Q4, Q5, Q6, Q7, Q9, Q12",
             "date_accessed": date(2026, 12, 3),
         },
+        {
+            "source_level": "O1",
+            "title": "PM SVANidhi Loan Operational Guidelines",
+            "url": (
+                "https://pmsvanidhi.mohua.gov.in/Default/ViewFile/"
+                "?id=Loan+Operations+Guidelines.pdf&path=MiscFiles"
+            ),
+            "section": "4. Documents/ Information Required",
+            "date_accessed": date(2026, 12, 11),
+        },
+        {
+            "source_level": "O1",
+            "title": "PM SVANidhi Scheme Guidelines",
+            "url": (
+                "https://www.mohua.gov.in/static/uploads/2026/01/"
+                "bde957bc3a87fb001c05ddd09484edda.pdf"
+            ),
+            "section": (
+                "4. Eligibility Criteria of Beneficiaries; Annexure A"
+            ),
+            "date_accessed": date(2026, 12, 11),
+        },
     ],
     "PM-KISAN": [
         {
@@ -1127,6 +1149,37 @@ PROGRAM_DOCUMENT_SEEDS: dict[str, list[dict[str, object]]] = {
             "requirement": "lender_specific",
         },
     ],
+    "PM SVANidhi": [
+        {
+            "name": (
+                "Certificate of Vending, Identity Card or Letter of "
+                "Recommendation"
+            ),
+            "purpose": (
+                "Any one. Issued by the urban local body or Town Vending "
+                "Committee; in census towns and peri-urban areas, a "
+                "Letter of Recommendation approved by the Block "
+                "Development Officer."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Aadhaar card",
+            "purpose": (
+                "Identity document. Vendors from Assam and Meghalaya "
+                "without Aadhaar may use a Voter Identity Card."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Voter Identity Card",
+            "purpose": (
+                "Only for vendors from Assam and Meghalaya who do not "
+                "have Aadhaar."
+            ),
+            "requirement": "conditional",
+        },
+    ],
 }
 
 PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -1259,6 +1312,18 @@ PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
             "instruction": (
                 "Submit the form with the documents listed above. Loan "
                 "terms follow the lending institution's own policies."
+            ),
+        },
+    ],
+    "PM SVANidhi": [
+        {
+            "step_no": 1,
+            "instruction": (
+                "Get a Certificate of Vending, Identity Card or Letter of "
+                "Recommendation. In statutory towns the Town Vending "
+                "Committee or urban local body issues it; in census towns "
+                "and peri-urban areas the Block Development Office issues "
+                "the Letter of Recommendation."
             ),
         },
     ],

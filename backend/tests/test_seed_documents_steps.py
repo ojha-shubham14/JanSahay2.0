@@ -27,6 +27,7 @@ YASASVI_NAME = (
 )
 VIDYALAXMI_NAME = "PM-Vidyalaxmi"
 MUDRA_NAME = "Pradhan Mantri MUDRA Yojana"
+SVANIDHI_NAME = "PM SVANidhi"
 
 EXPECTED_DOCUMENTS: list[tuple[str, str, str]] = [
     ("Bank passbook", "Bank account details for payment", "mandatory"),
@@ -410,6 +411,62 @@ EXPECTED_MUDRA_SOURCES: list[tuple[str, str, str | None, date]] = [
 ]
 
 
+EXPECTED_SVANIDHI_DOCUMENTS: list[tuple[str, str, str]] = [
+    (
+        "Certificate of Vending, Identity Card or Letter of Recommendation",
+        (
+            "Any one. Issued by the urban local body or Town Vending "
+            "Committee; in census towns and peri-urban areas, a Letter of "
+            "Recommendation approved by the Block Development Officer."
+        ),
+        "mandatory",
+    ),
+    (
+        "Aadhaar card",
+        (
+            "Identity document. Vendors from Assam and Meghalaya without "
+            "Aadhaar may use a Voter Identity Card."
+        ),
+        "mandatory",
+    ),
+    (
+        "Voter Identity Card",
+        (
+            "Only for vendors from Assam and Meghalaya who do not have "
+            "Aadhaar."
+        ),
+        "conditional",
+    ),
+]
+
+EXPECTED_SVANIDHI_STEPS: list[tuple[int, str]] = [
+    (
+        1,
+        "Get a Certificate of Vending, Identity Card or Letter of "
+        "Recommendation. In statutory towns the Town Vending Committee or "
+        "urban local body issues it; in census towns and peri-urban areas "
+        "the Block Development Office issues the Letter of Recommendation.",
+    ),
+]
+
+EXPECTED_SVANIDHI_SOURCES: list[tuple[str, str, str | None, date]] = [
+    (
+        "O1",
+        "https://pmsvanidhi.mohua.gov.in/Default/ViewFile/"
+        "?id=Loan+Operations+Guidelines.pdf&path=MiscFiles",
+        "4. Documents/ Information Required",
+        date(2026, 12, 11),
+    ),
+    (
+        "O1",
+        "https://www.mohua.gov.in/static/uploads/2026/01/"
+        "bde957bc3a87fb001c05ddd09484edda.pdf",
+        "4. Eligibility Criteria of Beneficiaries; Annexure A",
+        date(2026, 12, 11),
+    ),
+]
+
+
 def _ensure_program(db_session: Session, name: str) -> int:
     category = db_session.scalar(
         select(Category).where(Category.code == "education")
@@ -446,6 +503,7 @@ def _add_programs(db_session: Session) -> dict[str, int]:
         YASASVI_NAME: _ensure_program(db_session, YASASVI_NAME),
         VIDYALAXMI_NAME: _ensure_program(db_session, VIDYALAXMI_NAME),
         MUDRA_NAME: _ensure_program(db_session, MUDRA_NAME),
+        SVANIDHI_NAME: _ensure_program(db_session, SVANIDHI_NAME),
     }
 
 
@@ -493,7 +551,7 @@ def _source_rows(name: str, expected: list[tuple]) -> list[tuple]:
     ]
 
 
-def test_seeding_inserts_exactly_forty_one_documents_and_sixteen_steps(
+def test_seeding_inserts_exactly_forty_four_documents_and_seventeen_steps(
     db_session: Session,
 ) -> None:
     program_ids = _add_programs(db_session)
@@ -503,8 +561,8 @@ def test_seeding_inserts_exactly_forty_one_documents_and_sixteen_steps(
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (41, 0)
-    assert step_counts == (16, 0)
+    assert document_counts == (44, 0)
+    assert step_counts == (17, 0)
     program_id = program_ids[PROGRAM_NAME]
     assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
     assert _steps(db_session, program_id) == EXPECTED_STEPS
@@ -576,6 +634,21 @@ def test_seeding_inserts_exactly_thirteen_documents_and_two_steps_for_mudra(
     assert _steps(db_session, program_id) == EXPECTED_MUDRA_STEPS
 
 
+def test_seeding_inserts_exactly_three_documents_and_one_step_for_svanidhi(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+
+    program_id = program_ids[SVANIDHI_NAME]
+    assert _documents(db_session, program_id) == EXPECTED_SVANIDHI_DOCUMENTS
+    assert _steps(db_session, program_id) == EXPECTED_SVANIDHI_STEPS
+
+
 def test_csss_rows_are_unchanged_when_top_class_is_seeded(
     db_session: Session,
 ) -> None:
@@ -609,8 +682,8 @@ def test_second_seed_run_changes_nothing(db_session: Session) -> None:
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (0, 41)
-    assert step_counts == (0, 16)
+    assert document_counts == (0, 44)
+    assert step_counts == (0, 17)
     for name, program_id in program_ids.items():
         assert _documents(db_session, program_id) == first_documents[name]
         assert _steps(db_session, program_id) == first_steps[name]
@@ -643,4 +716,10 @@ def test_vidyalaxmi_source_seeds_hold_the_guidelines_source() -> None:
 def test_mudra_source_seeds_hold_the_myscheme_source() -> None:
     assert _source_rows(MUDRA_NAME, EXPECTED_MUDRA_SOURCES) == (
         EXPECTED_MUDRA_SOURCES
+    )
+
+
+def test_svanidhi_source_seeds_hold_the_two_guideline_sources() -> None:
+    assert _source_rows(SVANIDHI_NAME, EXPECTED_SVANIDHI_SOURCES) == (
+        EXPECTED_SVANIDHI_SOURCES
     )
