@@ -28,6 +28,7 @@ YASASVI_NAME = (
 VIDYALAXMI_NAME = "PM-Vidyalaxmi"
 MUDRA_NAME = "Pradhan Mantri MUDRA Yojana"
 SVANIDHI_NAME = "PM SVANidhi"
+KCC_NAME = "Kisan Credit Card (KCC)"
 
 EXPECTED_DOCUMENTS: list[tuple[str, str, str]] = [
     ("Bank passbook", "Bank account details for payment", "mandatory"),
@@ -467,6 +468,44 @@ EXPECTED_SVANIDHI_SOURCES: list[tuple[str, str, str | None, date]] = [
 ]
 
 
+EXPECTED_KCC_DOCUMENTS: list[tuple[str, str, str]] = [
+    (
+        "Land record, tenancy certificate or equivalent certificate",
+        (
+            "Taken once at the time of a fresh loan application, as per "
+            "the bank's credit policy."
+        ),
+        "mandatory",
+    ),
+    (
+        "Certificate of crop cultivation",
+        (
+            "For sharecroppers and oral lessees: issued by the local "
+            "administration or panchayati raj institution."
+        ),
+        "conditional",
+    ),
+    (
+        "Affidavit of occupational status",
+        (
+            "For sharecroppers and oral lessees who have difficulty "
+            "getting certification, for loans up to Rs. 50,000. Gives "
+            "details of land tilled and crops grown."
+        ),
+        "conditional",
+    ),
+]
+
+EXPECTED_KCC_SOURCES: list[tuple[str, str, str | None, date]] = [
+    (
+        "O1",
+        "https://www.rbi.org.in/scripts/FS_Notification.aspx?Id=13522",
+        "Paras 29-30; applies to loans sanctioned from 1 January 2027",
+        date(2026, 12, 11),
+    ),
+]
+
+
 def _ensure_program(db_session: Session, name: str) -> int:
     category = db_session.scalar(
         select(Category).where(Category.code == "education")
@@ -504,6 +543,7 @@ def _add_programs(db_session: Session) -> dict[str, int]:
         VIDYALAXMI_NAME: _ensure_program(db_session, VIDYALAXMI_NAME),
         MUDRA_NAME: _ensure_program(db_session, MUDRA_NAME),
         SVANIDHI_NAME: _ensure_program(db_session, SVANIDHI_NAME),
+        KCC_NAME: _ensure_program(db_session, KCC_NAME),
     }
 
 
@@ -551,7 +591,7 @@ def _source_rows(name: str, expected: list[tuple]) -> list[tuple]:
     ]
 
 
-def test_seeding_inserts_exactly_forty_four_documents_and_seventeen_steps(
+def test_seeding_inserts_exactly_forty_seven_documents_and_seventeen_steps(
     db_session: Session,
 ) -> None:
     program_ids = _add_programs(db_session)
@@ -561,7 +601,7 @@ def test_seeding_inserts_exactly_forty_four_documents_and_seventeen_steps(
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (44, 0)
+    assert document_counts == (47, 0)
     assert step_counts == (17, 0)
     program_id = program_ids[PROGRAM_NAME]
     assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
@@ -649,6 +689,21 @@ def test_seeding_inserts_exactly_three_documents_and_one_step_for_svanidhi(
     assert _steps(db_session, program_id) == EXPECTED_SVANIDHI_STEPS
 
 
+def test_seeding_inserts_exactly_three_documents_and_no_steps_for_kcc(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+
+    program_id = program_ids[KCC_NAME]
+    assert _documents(db_session, program_id) == EXPECTED_KCC_DOCUMENTS
+    assert _steps(db_session, program_id) == []
+
+
 def test_csss_rows_are_unchanged_when_top_class_is_seeded(
     db_session: Session,
 ) -> None:
@@ -682,7 +737,7 @@ def test_second_seed_run_changes_nothing(db_session: Session) -> None:
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (0, 44)
+    assert document_counts == (0, 47)
     assert step_counts == (0, 17)
     for name, program_id in program_ids.items():
         assert _documents(db_session, program_id) == first_documents[name]
@@ -722,4 +777,10 @@ def test_mudra_source_seeds_hold_the_myscheme_source() -> None:
 def test_svanidhi_source_seeds_hold_the_two_guideline_sources() -> None:
     assert _source_rows(SVANIDHI_NAME, EXPECTED_SVANIDHI_SOURCES) == (
         EXPECTED_SVANIDHI_SOURCES
+    )
+
+
+def test_kcc_source_seeds_hold_the_rbi_notification_source() -> None:
+    assert _source_rows(KCC_NAME, EXPECTED_KCC_SOURCES) == (
+        EXPECTED_KCC_SOURCES
     )

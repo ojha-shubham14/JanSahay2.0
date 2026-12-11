@@ -685,6 +685,22 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": None,
             "date_accessed": date(2026, 12, 4),
         },
+        {
+            "source_level": "O1",
+            "title": (
+                "RBI (Commercial Banks - Kisan Credit Card Scheme) "
+                "Directions, 2026"
+            ),
+            "url": (
+                "https://www.rbi.org.in/scripts/FS_Notification.aspx"
+                "?Id=13522"
+            ),
+            "section": (
+                "Paras 29-30; applies to loans sanctioned from "
+                "1 January 2027"
+            ),
+            "date_accessed": date(2026, 12, 11),
+        },
     ],
     "Krishi Bhagya Yojane": [
         {
@@ -1176,6 +1192,36 @@ PROGRAM_DOCUMENT_SEEDS: dict[str, list[dict[str, object]]] = {
             "purpose": (
                 "Only for vendors from Assam and Meghalaya who do not "
                 "have Aadhaar."
+            ),
+            "requirement": "conditional",
+        },
+    ],
+    "Kisan Credit Card (KCC)": [
+        {
+            "name": (
+                "Land record, tenancy certificate or equivalent "
+                "certificate"
+            ),
+            "purpose": (
+                "Taken once at the time of a fresh loan application, as "
+                "per the bank's credit policy."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Certificate of crop cultivation",
+            "purpose": (
+                "For sharecroppers and oral lessees: issued by the local "
+                "administration or panchayati raj institution."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": "Affidavit of occupational status",
+            "purpose": (
+                "For sharecroppers and oral lessees who have difficulty "
+                "getting certification, for loans up to Rs. 50,000. "
+                "Gives details of land tilled and crops grown."
             ),
             "requirement": "conditional",
         },
