@@ -546,6 +546,18 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": "Loan categories and purpose",
             "date_accessed": date(2026, 12, 3),
         },
+        {
+            "source_level": "O1",
+            "title": (
+                "Pradhan Mantri Mudra Yojana (myScheme, Government of "
+                "India portal)"
+            ),
+            "url": "https://www.myscheme.gov.in/schemes/pmmy",
+            "section": (
+                "Documents Required; Frequently Asked Questions"
+            ),
+            "date_accessed": date(2026, 12, 11),
+        },
     ],
     "PM SVANidhi": [
         {
@@ -1008,6 +1020,113 @@ PROGRAM_DOCUMENT_SEEDS: dict[str, list[dict[str, object]]] = {
             "requirement": "mandatory",
         },
     ],
+    "Pradhan Mantri MUDRA Yojana": [
+        {
+            "name": "Proof of identity (self-attested)",
+            "purpose": (
+                "Voter ID, driving licence, PAN card, Aadhaar or passport."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Proof of residence",
+            "purpose": (
+                "Recent telephone, electricity or property tax receipt "
+                "(not older than 2 months), Voter ID, Aadhaar or passport."
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Two recent colour photographs",
+            "purpose": "Not older than 6 months.",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Proof of identity and address of the business",
+            "purpose": (
+                "Licences, registration certificates or other ownership "
+                "documents. Needed for Kishore and Tarun; for Shishu, "
+                "only if the business has them."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": (
+                "Quotation and supplier details of machinery or items to "
+                "be bought"
+            ),
+            "purpose": (
+                "For Shishu loans: supplier name, machinery details and "
+                "price."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": "Bank account statement for the last six months",
+            "purpose": (
+                "For Kishore and Tarun loans, from the existing banker "
+                "if any."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": (
+                "Last two years' balance sheets with income tax or sales "
+                "tax returns"
+            ),
+            "purpose": "For Kishore and Tarun loans of Rs. 2 lakh and above.",
+            "requirement": "conditional",
+        },
+        {
+            "name": "Projected balance sheets",
+            "purpose": (
+                "For Kishore and Tarun loans of Rs. 2 lakh and above: "
+                "one year for working capital, or the loan period for a "
+                "term loan."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": "Sales in the current financial year",
+            "purpose": (
+                "For Kishore and Tarun loans, up to the date of the "
+                "application."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": "Project report",
+            "purpose": (
+                "For Kishore and Tarun loans: technical and economic "
+                "viability of the proposed project."
+            ),
+            "requirement": "conditional",
+        },
+        {
+            "name": (
+                "Memorandum and Articles of Association or Partnership "
+                "Deed"
+            ),
+            "purpose": "For companies or partnership firms.",
+            "requirement": "conditional",
+        },
+        {
+            "name": "Asset and liability statement",
+            "purpose": (
+                "The lender may ask for it when there is no third-party "
+                "guarantee."
+            ),
+            "requirement": "lender_specific",
+        },
+        {
+            "name": "Other documents asked by the lender",
+            "purpose": (
+                "Each lending institution advises its own document list "
+                "under its internal policies."
+            ),
+            "requirement": "lender_specific",
+        },
+    ],
 }
 
 PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
@@ -1123,6 +1242,23 @@ PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
                 "your loan is sanctioned, apply for interest subvention "
                 "on the same portal using your login and upload the "
                 "documents listed above."
+            ),
+        },
+    ],
+    "Pradhan Mantri MUDRA Yojana": [
+        {
+            "step_no": 1,
+            "instruction": (
+                "Approach a branch of a lending institution (bank, small "
+                "finance bank, NBFC or microfinance institution) and fill "
+                "its application form for your loan category."
+            ),
+        },
+        {
+            "step_no": 2,
+            "instruction": (
+                "Submit the form with the documents listed above. Loan "
+                "terms follow the lending institution's own policies."
             ),
         },
     ],

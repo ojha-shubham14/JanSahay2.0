@@ -26,6 +26,7 @@ YASASVI_NAME = (
     "College for OBC, EBC and DNT Students"
 )
 VIDYALAXMI_NAME = "PM-Vidyalaxmi"
+MUDRA_NAME = "Pradhan Mantri MUDRA Yojana"
 
 EXPECTED_DOCUMENTS: list[tuple[str, str, str]] = [
     ("Bank passbook", "Bank account details for payment", "mandatory"),
@@ -298,6 +299,117 @@ EXPECTED_VIDYALAXMI_SOURCES: list[tuple[str, str, str | None, date]] = [
 ]
 
 
+EXPECTED_MUDRA_DOCUMENTS: list[tuple[str, str, str]] = [
+    (
+        "Proof of identity (self-attested)",
+        "Voter ID, driving licence, PAN card, Aadhaar or passport.",
+        "mandatory",
+    ),
+    (
+        "Proof of residence",
+        (
+            "Recent telephone, electricity or property tax receipt (not "
+            "older than 2 months), Voter ID, Aadhaar or passport."
+        ),
+        "mandatory",
+    ),
+    (
+        "Two recent colour photographs",
+        "Not older than 6 months.",
+        "mandatory",
+    ),
+    (
+        "Proof of identity and address of the business",
+        (
+            "Licences, registration certificates or other ownership "
+            "documents. Needed for Kishore and Tarun; for Shishu, only "
+            "if the business has them."
+        ),
+        "conditional",
+    ),
+    (
+        "Quotation and supplier details of machinery or items to be bought",
+        "For Shishu loans: supplier name, machinery details and price.",
+        "conditional",
+    ),
+    (
+        "Bank account statement for the last six months",
+        "For Kishore and Tarun loans, from the existing banker if any.",
+        "conditional",
+    ),
+    (
+        "Last two years' balance sheets with income tax or sales tax returns",
+        "For Kishore and Tarun loans of Rs. 2 lakh and above.",
+        "conditional",
+    ),
+    (
+        "Projected balance sheets",
+        (
+            "For Kishore and Tarun loans of Rs. 2 lakh and above: one "
+            "year for working capital, or the loan period for a term loan."
+        ),
+        "conditional",
+    ),
+    (
+        "Sales in the current financial year",
+        "For Kishore and Tarun loans, up to the date of the application.",
+        "conditional",
+    ),
+    (
+        "Project report",
+        (
+            "For Kishore and Tarun loans: technical and economic "
+            "viability of the proposed project."
+        ),
+        "conditional",
+    ),
+    (
+        "Memorandum and Articles of Association or Partnership Deed",
+        "For companies or partnership firms.",
+        "conditional",
+    ),
+    (
+        "Asset and liability statement",
+        (
+            "The lender may ask for it when there is no third-party "
+            "guarantee."
+        ),
+        "lender_specific",
+    ),
+    (
+        "Other documents asked by the lender",
+        (
+            "Each lending institution advises its own document list "
+            "under its internal policies."
+        ),
+        "lender_specific",
+    ),
+]
+
+EXPECTED_MUDRA_STEPS: list[tuple[int, str]] = [
+    (
+        1,
+        "Approach a branch of a lending institution (bank, small finance "
+        "bank, NBFC or microfinance institution) and fill its application "
+        "form for your loan category.",
+    ),
+    (
+        2,
+        "Submit the form with the documents listed above. Loan terms "
+        "follow the lending institution's own policies.",
+    ),
+]
+
+EXPECTED_MUDRA_SOURCES: list[tuple[str, str, str | None, date]] = [
+    (
+        "O1",
+        "https://www.myscheme.gov.in/schemes/pmmy",
+        "Documents Required; Frequently Asked Questions",
+        date(2026, 12, 11),
+    ),
+]
+
+
 def _ensure_program(db_session: Session, name: str) -> int:
     category = db_session.scalar(
         select(Category).where(Category.code == "education")
@@ -333,6 +445,7 @@ def _add_programs(db_session: Session) -> dict[str, int]:
         TOP_CLASS_NAME: _ensure_program(db_session, TOP_CLASS_NAME),
         YASASVI_NAME: _ensure_program(db_session, YASASVI_NAME),
         VIDYALAXMI_NAME: _ensure_program(db_session, VIDYALAXMI_NAME),
+        MUDRA_NAME: _ensure_program(db_session, MUDRA_NAME),
     }
 
 
@@ -380,7 +493,7 @@ def _source_rows(name: str, expected: list[tuple]) -> list[tuple]:
     ]
 
 
-def test_seeding_inserts_exactly_twenty_eight_documents_and_fourteen_steps(
+def test_seeding_inserts_exactly_forty_one_documents_and_sixteen_steps(
     db_session: Session,
 ) -> None:
     program_ids = _add_programs(db_session)
@@ -390,8 +503,8 @@ def test_seeding_inserts_exactly_twenty_eight_documents_and_fourteen_steps(
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (28, 0)
-    assert step_counts == (14, 0)
+    assert document_counts == (41, 0)
+    assert step_counts == (16, 0)
     program_id = program_ids[PROGRAM_NAME]
     assert _documents(db_session, program_id) == EXPECTED_DOCUMENTS
     assert _steps(db_session, program_id) == EXPECTED_STEPS
@@ -448,6 +561,21 @@ def test_seeding_inserts_exactly_nine_documents_and_three_steps_for_vidyalaxmi(
     assert _steps(db_session, program_id) == EXPECTED_VIDYALAXMI_STEPS
 
 
+def test_seeding_inserts_exactly_thirteen_documents_and_two_steps_for_mudra(
+    db_session: Session,
+) -> None:
+    program_ids = _add_programs(db_session)
+    for program_id in program_ids.values():
+        _clear_children(db_session, program_id)
+
+    seed.seed_program_documents(db_session)
+    seed.seed_program_application_steps(db_session)
+
+    program_id = program_ids[MUDRA_NAME]
+    assert _documents(db_session, program_id) == EXPECTED_MUDRA_DOCUMENTS
+    assert _steps(db_session, program_id) == EXPECTED_MUDRA_STEPS
+
+
 def test_csss_rows_are_unchanged_when_top_class_is_seeded(
     db_session: Session,
 ) -> None:
@@ -481,8 +609,8 @@ def test_second_seed_run_changes_nothing(db_session: Session) -> None:
     document_counts = seed.seed_program_documents(db_session)
     step_counts = seed.seed_program_application_steps(db_session)
 
-    assert document_counts == (0, 28)
-    assert step_counts == (0, 14)
+    assert document_counts == (0, 41)
+    assert step_counts == (0, 16)
     for name, program_id in program_ids.items():
         assert _documents(db_session, program_id) == first_documents[name]
         assert _steps(db_session, program_id) == first_steps[name]
@@ -509,4 +637,10 @@ def test_yasasvi_source_seeds_hold_the_new_pib_source() -> None:
 def test_vidyalaxmi_source_seeds_hold_the_guidelines_source() -> None:
     assert _source_rows(VIDYALAXMI_NAME, EXPECTED_VIDYALAXMI_SOURCES) == (
         EXPECTED_VIDYALAXMI_SOURCES
+    )
+
+
+def test_mudra_source_seeds_hold_the_myscheme_source() -> None:
+    assert _source_rows(MUDRA_NAME, EXPECTED_MUDRA_SOURCES) == (
+        EXPECTED_MUDRA_SOURCES
     )
