@@ -11,9 +11,11 @@ from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.models.application_step import ApplicationStep
 from app.models.benefit_variant import BenefitVariant
 from app.models.category import Category
 from app.models.category_group import CategoryGroup
+from app.models.document import Document
 from app.models.eligibility_rule import EligibilityRule
 from app.models.program import Program
 from app.models.program_source import ProgramSource
@@ -690,6 +692,29 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             "section": "Page 2, point 5 (income condition)",
             "date_accessed": date(2026, 12, 7),
         },
+        {
+            "source_level": "O1",
+            "title": (
+                "MyScheme - Central Sector Scheme of Scholarship for "
+                "College and University Students"
+            ),
+            "url": "https://www.myscheme.gov.in/schemes/csss-cus",
+            "section": "Documents Required",
+            "date_accessed": date(2026, 12, 11),
+        },
+        {
+            "source_level": "O1",
+            "title": (
+                "Department of School Education and Literacy - "
+                "PIB release"
+            ),
+            "url": (
+                "https://dsel.education.gov.in/sites/default/files/"
+                "update/PIB2030218.pdf"
+            ),
+            "section": "OTR required for fresh applications",
+            "date_accessed": date(2026, 12, 11),
+        },
     ],
     "Top Class Education Scheme for SC Students": [
         {
@@ -743,6 +768,70 @@ PROGRAM_SOURCE_SEEDS: dict[str, list[dict[str, object]]] = {
             ),
             "section": "Page 1, point 3(i) (income condition)",
             "date_accessed": date(2026, 12, 7),
+        },
+    ],
+}
+
+PROGRAM_DOCUMENT_SEEDS: dict[str, list[dict[str, object]]] = {
+    (
+        "Central Sector Scheme of Scholarship for College and "
+        "University Students"
+    ): [
+        {
+            "name": "Bank passbook",
+            "purpose": "Bank account details for payment",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Aadhaar number",
+            "purpose": (
+                "Identity and payment to an Aadhaar-linked account"
+            ),
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Parental income certificate",
+            "purpose": "Shows family income is within the limit",
+            "requirement": "mandatory",
+        },
+        {
+            "name": "Caste certificate",
+            "purpose": "Only if claiming a reserved category",
+            "requirement": "conditional",
+        },
+        {
+            "name": "Disability certificate",
+            "purpose": "Only if claiming disability reservation",
+            "requirement": "conditional",
+        },
+    ],
+}
+
+PROGRAM_APPLICATION_STEP_SEEDS: dict[str, list[dict[str, object]]] = {
+    (
+        "Central Sector Scheme of Scholarship for College and "
+        "University Students"
+    ): [
+        {
+            "step_no": 1,
+            "instruction": (
+                "Complete One Time Registration (OTR) on the National "
+                "Scholarship Portal, scholarships.gov.in."
+            ),
+        },
+        {
+            "step_no": 2,
+            "instruction": (
+                "Log in to NSP and start a fresh application for this "
+                "scheme."
+            ),
+        },
+        {
+            "step_no": 3,
+            "instruction": (
+                "Fill in the form, upload the documents listed above, "
+                "and submit."
+            ),
         },
     ],
 }
@@ -1382,6 +1471,50 @@ def seed_program_sources(session: Session) -> tuple[int, int]:
     return inserted, skipped
 
 
+def seed_program_documents(session: Session) -> tuple[int, int]:
+    """Insert missing documents for every program; return counts."""
+    inserted = 0
+    skipped = 0
+    for program_name, seeds in PROGRAM_DOCUMENT_SEEDS.items():
+        program_id = _require_program_id(session, program_name)
+        for seed in seeds:
+            exists = session.scalar(
+                select(Document.id).where(
+                    Document.program_id == program_id,
+                    Document.name == str(seed["name"]),
+                )
+            )
+            if exists is not None:
+                skipped += 1
+                continue
+            session.add(Document(program_id=program_id, **seed))
+            inserted += 1
+    session.flush()
+    return inserted, skipped
+
+
+def seed_program_application_steps(session: Session) -> tuple[int, int]:
+    """Insert missing application steps for every program; return counts."""
+    inserted = 0
+    skipped = 0
+    for program_name, seeds in PROGRAM_APPLICATION_STEP_SEEDS.items():
+        program_id = _require_program_id(session, program_name)
+        for seed in seeds:
+            exists = session.scalar(
+                select(ApplicationStep.id).where(
+                    ApplicationStep.program_id == program_id,
+                    ApplicationStep.step_no == int(seed["step_no"]),
+                )
+            )
+            if exists is not None:
+                skipped += 1
+                continue
+            session.add(ApplicationStep(program_id=program_id, **seed))
+            inserted += 1
+    session.flush()
+    return inserted, skipped
+
+
 def seed_benefit_variants(session: Session) -> tuple[int, int]:
     """Insert missing benefit variants for every program; return counts."""
     inserted = 0
@@ -1461,6 +1594,10 @@ def main() -> None:
                 questions_updated = update_business_sector_option(session)
                 counts["programs"] = seed_programs(session)
                 counts["program_sources"] = seed_program_sources(session)
+                counts["documents"] = seed_program_documents(session)
+                counts["application_steps"] = (
+                    seed_program_application_steps(session)
+                )
                 counts["benefit_variants"] = seed_benefit_variants(session)
                 counts["eligibility_rules"] = seed_eligibility_rules(session)
                 wording_updated = update_user_visible_wording(session)
@@ -1476,6 +1613,8 @@ def main() -> None:
         "questions",
         "programs",
         "program_sources",
+        "documents",
+        "application_steps",
         "benefit_variants",
         "eligibility_rules",
     ):
