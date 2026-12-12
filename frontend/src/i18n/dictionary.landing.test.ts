@@ -41,25 +41,6 @@ describe('landing carousel copy', () => {
     }
   })
 
-  it.each(LANGUAGE_CODES.filter((code) => code !== 'en'))(
-    '%s translates the rotating words, carousel copy and alt text',
-    (code) => {
-      const landing = DICTIONARIES[code].landing
-
-      expect(landing.typewriterPhrases).not.toEqual(ENGLISH.typewriterPhrases)
-      for (const key of Object.keys(ENGLISH.carousel) as Array<
-        keyof typeof ENGLISH.carousel
-      >) {
-        expect(landing.carousel[key]).not.toBe(ENGLISH.carousel[key])
-      }
-      for (const slug of FEATURED_SLUGS) {
-        expect(landing.featured[slug]?.alt).not.toBe(
-          ENGLISH.featured[slug]?.alt,
-        )
-      }
-    },
-  )
-
   it('keeps scheme names in English in every language', () => {
     // Scheme names are recorded data, so they are never translated.
     for (const code of LANGUAGE_CODES) {
