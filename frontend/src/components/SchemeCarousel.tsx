@@ -103,7 +103,7 @@ export function SchemeCarousel({
           const isNear = slot !== 'far'
           const media = (
             <img
-              className="scheme-card__image"
+              className="scheme-slide__image"
               src={card.image}
               alt={card.alt}
               loading={isNear ? 'eager' : 'lazy'}
@@ -114,16 +114,16 @@ export function SchemeCarousel({
           return (
             <figure
               key={card.id}
-              className="scheme-card"
+              className="scheme-slide"
               data-slot={slot}
               aria-hidden={isActive ? undefined : true}
               hidden={slot === 'far' ? true : undefined}
             >
-              <div className="scheme-card__frame">
+              <div className="scheme-slide__frame">
                 {isActive && card.onSelect ? (
                   <button
                     type="button"
-                    className="scheme-card__action"
+                    className="scheme-slide__action"
                     aria-label={card.label}
                     onClick={card.onSelect}
                   >
@@ -133,7 +133,7 @@ export function SchemeCarousel({
                   media
                 )}
               </div>
-              <figcaption className="scheme-card__label sr-only">
+              <figcaption className="scheme-slide__label sr-only">
                 {card.label}
               </figcaption>
             </figure>

@@ -105,7 +105,7 @@ describe('SchemeCarousel', () => {
     expect(images[2]).toHaveAttribute('loading', 'lazy')
     expect(images[3]).toHaveAttribute('loading', 'eager')
 
-    const figures = container.querySelectorAll('.scheme-card')
+    const figures = container.querySelectorAll('.scheme-slide')
     expect(figures[0]).not.toHaveAttribute('aria-hidden')
     expect(figures[1]).toHaveAttribute('aria-hidden', 'true')
     expect(figures[2]).toHaveAttribute('aria-hidden', 'true')

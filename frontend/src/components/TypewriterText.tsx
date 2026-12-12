@@ -132,9 +132,7 @@ export function TypewriterText({
         <span className="typewriter__text">
           {staticText ?? phrases[0] ?? ''}
         </span>
-        <span className="typewriter__cursor" aria-hidden="true">
-          |
-        </span>
+        <span className="typewriter__cursor" aria-hidden="true" />
       </span>
     )
   }
@@ -144,9 +142,7 @@ export function TypewriterText({
       <span className="typewriter__text">
         {currentPhrase.slice(0, shownCount)}
       </span>
-      <span className="typewriter__cursor" aria-hidden="true">
-        |
-      </span>
+      <span className="typewriter__cursor" aria-hidden="true" />
     </span>
   )
 }

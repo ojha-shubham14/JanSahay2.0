@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react'
 import { getCategoryGroups, toErrorMessage } from '../api/client'
 import type { CategoryGroup } from '../api/types'
 import { ChoiceCard } from '../components/ChoiceCard'
+import { SchemeCarousel } from '../components/SchemeCarousel'
+import { TypewriterText } from '../components/TypewriterText'
+import { getFeaturedSchemeImages } from '../data/schemeImages'
 import { useLanguage } from '../i18n/languageContext'
 import { CATEGORY_CODES } from './landingCategories'
 import type { CategoryCode } from './landingCategories'
@@ -76,9 +79,37 @@ export function LandingPage() {
 
   const canContinue = selected !== '' && groupsState.status === 'ready'
 
+  const featuredCards = getFeaturedSchemeImages().map((entry) => {
+    const copy = dict.landing.featured[entry.slug]
+    return {
+      id: entry.slug,
+      image: entry.image,
+      label: copy.label,
+      alt: copy.alt,
+    }
+  })
+
   return (
     <div className="landing">
-      <h1 className="landing__heading">{dict.landing.heading}</h1>
+      <SchemeCarousel
+        eyebrow={dict.landing.carousel.eyebrow}
+        heading={dict.landing.carousel.heading}
+        cards={featuredCards}
+        previousLabel={dict.landing.carousel.previous}
+        nextLabel={dict.landing.carousel.next}
+        goToLabel={dict.landing.carousel.goTo}
+      />
+
+      <h1 className="landing__heading" aria-label={dict.landing.heading}>
+        <span className="landing__heading-question" aria-hidden="true">
+          {dict.landing.heading}
+        </span>
+        <TypewriterText
+          phrases={dict.landing.typewriterPhrases}
+          staticText={dict.landing.typewriterPhrases[0]}
+          className="landing__heading-word"
+        />
+      </h1>
 
       <div className="landing__choices">
         <ChoiceCard
