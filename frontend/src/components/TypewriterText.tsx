@@ -10,8 +10,6 @@ export interface TypewriterTextProps {
   holdMs?: number
 }
 
-type Phase = 'typing' | 'holding' | 'deleting'
-
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 /**
@@ -43,8 +41,18 @@ export function TypewriterText({
 }: TypewriterTextProps) {
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion)
   const [phraseIndex, setPhraseIndex] = useState(0)
-  const [charCount, setCharCount] = useState(0)
-  const [phase, setPhase] = useState<Phase>('typing')
+  const [visibleCount, setVisibleCount] = useState(0)
+  const [deleting, setDeleting] = useState(false)
+  const [knownPhrases, setKnownPhrases] = useState(phrases)
+
+  // Restart from the first phrase when the copy changes (language switch).
+  // Adjusting state during render is the supported way to react to a prop.
+  if (knownPhrases !== phrases) {
+    setKnownPhrases(phrases)
+    setPhraseIndex(0)
+    setVisibleCount(0)
+    setDeleting(false)
+  }
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -64,68 +72,63 @@ export function TypewriterText({
     }
   }, [])
 
-  useEffect(() => {
-    setPhraseIndex(0)
-    setCharCount(0)
-    setPhase('typing')
-  }, [phrases])
-
-  const safeIndex = phrases.length === 0 ? 0 : phraseIndex % phrases.length
+  const total = phrases.length
+  const safeIndex = total === 0 ? 0 : phraseIndex % total
   const currentPhrase = phrases[safeIndex] ?? ''
+  const shownCount = Math.min(visibleCount, currentPhrase.length)
 
   useEffect(() => {
-    if (reducedMotion || phrases.length === 0) {
+    if (reducedMotion || total === 0) {
       return
     }
 
-    if (phase === 'typing') {
-      if (charCount < currentPhrase.length) {
-        const timer = setTimeout(() => {
-          setCharCount((count) => count + 1)
-        }, typeSpeed)
-        return () => {
-          clearTimeout(timer)
-        }
-      }
-      setPhase('holding')
-      return
-    }
+    let delay: number
+    let tick: () => void
 
-    if (phase === 'holding') {
-      const timer = setTimeout(() => {
-        setPhase('deleting')
-      }, holdMs)
-      return () => {
-        clearTimeout(timer)
+    if (!deleting && shownCount < currentPhrase.length) {
+      delay = typeSpeed
+      tick = () => {
+        setVisibleCount(shownCount + 1)
       }
-    }
-
-    if (charCount > 0) {
-      const timer = setTimeout(() => {
-        setCharCount((count) => count - 1)
-      }, deleteSpeed)
-      return () => {
-        clearTimeout(timer)
+    } else if (!deleting) {
+      delay = holdMs
+      tick = () => {
+        setDeleting(true)
+      }
+    } else if (shownCount > 0) {
+      delay = deleteSpeed
+      tick = () => {
+        setVisibleCount(shownCount - 1)
+      }
+    } else {
+      delay = deleteSpeed
+      tick = () => {
+        setDeleting(false)
+        setPhraseIndex((index) => (index + 1) % total)
+        setVisibleCount(1)
       }
     }
 
-    setPhraseIndex((index) => (index + 1) % phrases.length)
-    setPhase('typing')
-    return
+    const timer = setTimeout(tick, delay)
+    return () => {
+      clearTimeout(timer)
+    }
   }, [
-    charCount,
     currentPhrase,
     deleteSpeed,
+    deleting,
     holdMs,
-    phase,
-    phrases.length,
     reducedMotion,
+    shownCount,
+    total,
     typeSpeed,
   ])
 
+  const classes = ['typewriter', className].filter(Boolean).join(' ')
+
   if (reducedMotion) {
     return (
-      <span className={['typewriter', className].filter(Boolean).join(' ')} aria-hidden="true">
+      <span className={classes} aria-hidden="true">
         <span className="typewriter__text">
           {staticText ?? phrases[0] ?? ''}
         </span>
@@ -137,12 +140,9 @@ export function TypewriterText({
   }
 
   return (
-    <span
-      className={['typewriter', className].filter(Boolean).join(' ')}
-      aria-hidden="true"
-    >
+    <span className={classes} aria-hidden="true">
       <span className="typewriter__text">
-        {currentPhrase.slice(0, charCount)}
+        {currentPhrase.slice(0, shownCount)}
       </span>
       <span className="typewriter__cursor" aria-hidden="true">
         |
