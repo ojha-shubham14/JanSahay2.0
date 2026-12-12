@@ -177,4 +177,35 @@ describe('LandingPage', () => {
       'not available yet',
     )
   })
+
+  it('shows the featured scheme carousel above the heading', () => {
+    installFetch()
+    const { container } = renderLanding()
+
+    expect(screen.getByText('Popular schemes')).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: 'Featured schemes' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('01 / 05')).toBeInTheDocument()
+    expect(container.querySelectorAll('.scheme-slide img')).toHaveLength(5)
+    expect(screen.getByText('PM-KISAN')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'What do you want to search for?' }),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps scheme names in English when the UI is in Hindi', () => {
+    window.sessionStorage.setItem('jansahay.lang', 'hi')
+    installFetch()
+    renderLanding()
+
+    expect(screen.getByText('लोकप्रिय योजनाएँ')).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: 'चुनिंदा योजनाएँ' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('PM-KISAN')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'आप क्या खोजना चाहते हैं?' }),
+    ).toBeInTheDocument()
+  })
 })

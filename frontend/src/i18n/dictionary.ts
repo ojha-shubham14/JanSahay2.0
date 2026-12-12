@@ -14,6 +14,21 @@ import { matchStrings, type MatchCopy } from '../pages/matchCopy'
 
 import type { LanguageCode } from './types'
 
+export interface FeaturedSchemeCopy {
+  /** Recorded scheme name: stays English in every language. */
+  label: string
+  /** Scene description for assistive tech. */
+  alt: string
+}
+
+export interface LandingCarouselCopy {
+  eyebrow: string
+  heading: string
+  previous: string
+  next: string
+  goTo: string
+}
+
 export interface LandingCopy {
   heading: string
   schemesTitle: string
@@ -28,6 +43,9 @@ export interface LandingCopy {
   englishNote: string
   categoryError: string
   loading: string
+  typewriterPhrases: string[]
+  featured: Record<string, FeaturedSchemeCopy>
+  carousel: LandingCarouselCopy
 }
 
 export interface Dictionary {
@@ -119,6 +137,36 @@ const en: Dictionary = {
       'Scheme names, rules and sources stay in English as recorded. Questions and options are shown in your language.',
     categoryError: 'That category could not be loaded. Please try again.',
     loading: 'Loading categories…',
+    typewriterPhrases: ['schemes', 'education', 'agriculture', 'business'],
+    featured: {
+      'pm-kisan': {
+        label: 'PM-KISAN',
+        alt: 'A farmer watering a green vegetable field at sunrise.',
+      },
+      'pm-mudra-yojana': {
+        label: 'Pradhan Mantri MUDRA Yojana',
+        alt: 'A tailor working at a sewing machine in a small workshop.',
+      },
+      'pm-vidyalaxmi': {
+        label: 'PM-Vidyalaxmi',
+        alt: 'A university graduate in cap and gown holding books on campus.',
+      },
+      'pm-svanidhi': {
+        label: 'PM SVANidhi',
+        alt: 'A street vendor cooking at a roadside food cart.',
+      },
+      'pm-vishwakarma': {
+        label: 'PM Vishwakarma',
+        alt: 'A craftsperson carving wood on a low workbench.',
+      },
+    },
+    carousel: {
+      eyebrow: 'Popular schemes',
+      heading: 'Featured schemes',
+      previous: 'Previous scheme',
+      next: 'Next scheme',
+      goTo: 'Go to scheme',
+    },
   },
   schemeDetail: {
     officialSource: 'Official source',
@@ -176,6 +224,37 @@ const hi: Dictionary = {
       'योजनाओं के नाम, नियम और स्रोत जैसा दर्ज है वैसे अंग्रेज़ी में दिखाए जाते हैं। प्रश्न और विकल्प आपकी भाषा में दिखाए जाते हैं।',
     categoryError: 'श्रेणी लोड नहीं हो सकी। फिर से कोशिश करें।',
     loading: 'श्रेणियाँ लोड हो रही हैं…',
+    // TODO: translate — draft translation, needs native review.
+    typewriterPhrases: ['योजनाएँ', 'शिक्षा', 'कृषि', 'व्यवसाय'],
+    featured: {
+      'pm-kisan': {
+        label: 'PM-KISAN',
+        alt: 'सूर्योदय के समय हरी सब्ज़ियों के खेत में पानी देता किसान।',
+      },
+      'pm-mudra-yojana': {
+        label: 'Pradhan Mantri MUDRA Yojana',
+        alt: 'छोटी कार्यशाला में सिलाई मशीन पर काम करता दर्जी।',
+      },
+      'pm-vidyalaxmi': {
+        label: 'PM-Vidyalaxmi',
+        alt: 'परिसर में किताबें लिए टोपी और गाउन पहने विश्वविद्यालय स्नातक।',
+      },
+      'pm-svanidhi': {
+        label: 'PM SVANidhi',
+        alt: 'सड़क किनारे फूड कार्ट पर खाना बनाता रेहड़ी विक्रेता।',
+      },
+      'pm-vishwakarma': {
+        label: 'PM Vishwakarma',
+        alt: 'नीची कार्य मेज़ पर लकड़ी तराशता शिल्पकार।',
+      },
+    },
+    carousel: {
+      eyebrow: 'लोकप्रिय योजनाएँ',
+      heading: 'चुनिंदा योजनाएँ',
+      previous: 'पिछली योजना',
+      next: 'अगली योजना',
+      goTo: 'योजना पर जाएँ',
+    },
   },
   schemeDetail: {
     officialSource: 'आधिकारिक स्रोत',
@@ -302,6 +381,37 @@ const kn: Dictionary = {
       'ಯೋಜನೆಗಳ ಹೆಸರುಗಳು, ನಿಯಮಗಳು ಮತ್ತು ಮೂಲಗಳನ್ನು ದಾಖಲಾದಂತೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ. ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.',
     categoryError: 'ವರ್ಗವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     loading: 'ವರ್ಗಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…',
+    // TODO: translate — draft translation, needs native review.
+    typewriterPhrases: ['ಯೋಜನೆಗಳು', 'ಶಿಕ್ಷಣ', 'ಕೃಷಿ', 'ವ್ಯಾಪಾರ'],
+    featured: {
+      'pm-kisan': {
+        label: 'PM-KISAN',
+        alt: 'ಸೂರ್ಯೋದಯದಲ್ಲಿ ಹಸಿರು ತರಕಾರಿ ಹೊಲಕ್ಕೆ ನೀರು ಹಾಕುತ್ತಿರುವ ರೈತ.',
+      },
+      'pm-mudra-yojana': {
+        label: 'Pradhan Mantri MUDRA Yojana',
+        alt: 'ಸಣ್ಣ ಕಾರ್ಯಾಗಾರದಲ್ಲಿ ಹೊಲಿಗೆ ಯಂತ್ರದಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತಿರುವ ದರ್ಜಿ.',
+      },
+      'pm-vidyalaxmi': {
+        label: 'PM-Vidyalaxmi',
+        alt: 'ಆವರಣದಲ್ಲಿ ಪುಸ್ತಕಗಳನ್ನು ಹಿಡಿದು ಟೋಪಿ ಮತ್ತು ಗೌನ್ ಧರಿಸಿದ ವಿಶ್ವವಿದ್ಯಾಲಯ ಪದವೀಧರ.',
+      },
+      'pm-svanidhi': {
+        label: 'PM SVANidhi',
+        alt: 'ರಸ್ತೆ ಬದಿಯ ಆಹಾರ ಗಾಡಿಯಲ್ಲಿ ಅಡುಗೆ ಮಾಡುತ್ತಿರುವ ಬೀದಿ ವ್ಯಾಪಾರಿ.',
+      },
+      'pm-vishwakarma': {
+        label: 'PM Vishwakarma',
+        alt: 'ತಗ್ಗು ಕೆಲಸದ ಮೇಜಿನ ಮೇಲೆ ಮರವನ್ನು ಕೆತ್ತುತ್ತಿರುವ ಕುಶಲಕರ್ಮಿ.',
+      },
+    },
+    carousel: {
+      eyebrow: 'ಜನಪ್ರಿಯ ಯೋಜನೆಗಳು',
+      heading: 'ವಿಶೇಷ ಯೋಜನೆಗಳು',
+      previous: 'ಹಿಂದಿನ ಯೋಜನೆ',
+      next: 'ಮುಂದಿನ ಯೋಜನೆ',
+      goTo: 'ಯೋಜನೆಗೆ ಹೋಗಿ',
+    },
   },
   schemeDetail: {
     officialSource: 'ಅಧಿಕೃತ ಮೂಲ',
@@ -430,6 +540,37 @@ const ta: Dictionary = {
       'திட்டப் பெயர்கள், விதிகள் மற்றும் ஆதாரங்கள் பதிவு செய்தபடி ஆங்கிலத்தில் காட்டப்படும். கேள்விகள் மற்றும் தேர்வுகள் உங்கள் மொழியில் காட்டப்படும்.',
     categoryError: 'வகையை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.',
     loading: 'வகைகள் ஏற்றப்படுகின்றன…',
+    // TODO: translate — draft translation, needs native review.
+    typewriterPhrases: ['திட்டங்கள்', 'கல்வி', 'வேளாண்மை', 'வணிகம்'],
+    featured: {
+      'pm-kisan': {
+        label: 'PM-KISAN',
+        alt: 'சூரிய உதயத்தில் பச்சை காய்கறி வயலுக்கு நீர் ஊற்றும் விவசாயி.',
+      },
+      'pm-mudra-yojana': {
+        label: 'Pradhan Mantri MUDRA Yojana',
+        alt: 'சிறிய பணிமனையில் தையல் இயந்திரத்தில் வேலை செய்யும் தையல்காரர்.',
+      },
+      'pm-vidyalaxmi': {
+        label: 'PM-Vidyalaxmi',
+        alt: 'வளாகத்தில் புத்தகங்களை ஏந்தி தொப்பி மற்றும் அங்கி அணிந்த பல்கலைக்கழக பட்டதாரி.',
+      },
+      'pm-svanidhi': {
+        label: 'PM SVANidhi',
+        alt: 'சாலையோர உணவு வண்டியில் சமைக்கும் தெரு வியாபாரி.',
+      },
+      'pm-vishwakarma': {
+        label: 'PM Vishwakarma',
+        alt: 'தாழ்ந்த வேலை மேசையில் மரம் செதுக்கும் கைவினைஞர்.',
+      },
+    },
+    carousel: {
+      eyebrow: 'பிரபலமான திட்டங்கள்',
+      heading: 'சிறப்புத் திட்டங்கள்',
+      previous: 'முந்தைய திட்டம்',
+      next: 'அடுத்த திட்டம்',
+      goTo: 'திட்டத்திற்குச் செல்',
+    },
   },
   schemeDetail: {
     officialSource: 'அதிகாரப்பூர்வ ஆதாரம்',
@@ -557,6 +698,37 @@ const te: Dictionary = {
       'పథకాల పేర్లు, నియమాలు మరియు మూలాలు నమోదు చేసినట్లు ఇంగ్లీషులో చూపబడతాయి. ప్రశ్నలు మరియు ఎంపికలు మీ భాషలో చూపబడతాయి.',
     categoryError: 'వర్గం లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
     loading: 'వర్గాలు లోడ్ అవుతున్నాయి…',
+    // TODO: translate — draft translation, needs native review.
+    typewriterPhrases: ['పథకాలు', 'విద్య', 'వ్యవసాయం', 'వ్యాపారం'],
+    featured: {
+      'pm-kisan': {
+        label: 'PM-KISAN',
+        alt: 'సూర్యోదయ సమయంలో పచ్చని కూరగాయల పొలానికి నీరు పోస్తున్న రైతు.',
+      },
+      'pm-mudra-yojana': {
+        label: 'Pradhan Mantri MUDRA Yojana',
+        alt: 'చిన్న వర్క్షాప్‌లో కుట్టు మిషన్ వద్ద పని చేస్తున్న దర్జీ.',
+      },
+      'pm-vidyalaxmi': {
+        label: 'PM-Vidyalaxmi',
+        alt: 'ప్రాంగణంలో పుస్తకాలు పట్టుకుని టోపీ మరియు గౌన్ ధరించిన విశ్వవిద్యాలయ పట్టభద్రుడు.',
+      },
+      'pm-svanidhi': {
+        label: 'PM SVANidhi',
+        alt: 'రోడ్డు పక్కన ఫుడ్ కార్ట్‌లో వంట చేస్తున్న వీధి వ్యాపారి.',
+      },
+      'pm-vishwakarma': {
+        label: 'PM Vishwakarma',
+        alt: 'తక్కువ ఎత్తు పని బల్లపై కలపను చెక్కుతున్న కళాకారుడు.',
+      },
+    },
+    carousel: {
+      eyebrow: 'ప్రజాదరణ పొందిన పథకాలు',
+      heading: 'ప్రత్యేక పథకాలు',
+      previous: 'మునుపటి పథకం',
+      next: 'తదుపరి పథకం',
+      goTo: 'పథకానికి వెళ్లండి',
+    },
   },
   schemeDetail: {
     officialSource: 'అధికారిక మూలం',

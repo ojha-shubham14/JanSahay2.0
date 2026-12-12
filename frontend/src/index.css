@@ -65,6 +65,8 @@
   --motion-popup-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font-sans: Mulish, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 
   --space-1: 4px;
   --space-2: 8px;
