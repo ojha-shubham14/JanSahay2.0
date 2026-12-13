@@ -137,6 +137,7 @@ html[data-theme='dark'] {
 @media (prefers-reduced-motion: reduce) {
   .button,
   .back-link,
+  .back-button,
   .source-list a,
   .card-3d,
   .card-3d--interactive,
