@@ -7,6 +7,16 @@ import { afterEach } from 'vitest'
 // this only gives the new intentional wait room to finish.
 configure({ asyncUtilTimeout: 5000 })
 
+// jsdom has no canvas backend, so every render of the pointer glow would log
+// "Not implemented" to the console. The component treats a null 2d context as
+// "draw nothing", which is the same path an old browser takes, so stubbing it
+// here keeps the test output readable instead of hiding a real problem.
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  configurable: true,
+  writable: true,
+  value: () => null,
+})
+
 afterEach(() => {
   cleanup()
 })
