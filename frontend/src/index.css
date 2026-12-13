@@ -150,6 +150,7 @@
     .theme-switcher__option,
     .button,
     .back-link,
+    .back-button,
     .source-list a {
       transition: none;
       animation: none;

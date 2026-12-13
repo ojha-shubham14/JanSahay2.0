@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { getCategoryGroups, toErrorMessage } from '../api/client'
 import type { CategoryGroup } from '../api/types'
+import { BackButton } from '../components/BackButton'
 import { Link } from '../components/Link'
 import { SchemeSection } from '../components/SchemeSection'
 import { MATCH_COPY } from './matchCopy'
@@ -45,6 +46,8 @@ export function SchemesPage() {
 
   return (
     <div className="schemes">
+      <BackButton />
+
       <div className="schemes__intro card-3d">
         <p className="schemes__intro-text">{MATCH_COPY.listingIntro}</p>
         <Link to="/match" className="button schemes__intro-link">

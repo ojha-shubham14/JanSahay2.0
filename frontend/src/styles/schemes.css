@@ -210,6 +210,35 @@
   text-decoration: underline;
 }
 
+/*
+ * Back link above a page title. Same colours as .back-link, but it fills a
+ * 44px touch target because it stands on its own rather than sitting in a row
+ * of text.
+ */
+.back-button {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--transition-ui);
+}
+
+.back-button:hover,
+.back-button:active {
+  color: var(--color-accent-pastel-ink);
+  text-decoration: underline;
+}
+
+.back-button__arrow {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
 .scheme-detail {
   display: flex;
   flex-direction: column;
@@ -463,6 +492,7 @@
 
   .app-header,
   .back-link,
+  .back-button,
   .scheme-actions,
   .scheme-pdf-panel {
     display: none !important;

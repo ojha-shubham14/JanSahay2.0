@@ -99,6 +99,16 @@ afterEach(() => {
 })
 
 describe('SchemesPage', () => {
+  it('links back to the landing page', () => {
+    installFetch()
+    render(<SchemesPage />)
+
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/',
+    )
+  })
+
   it('links to the matching questionnaire', () => {
     installFetch()
     render(<SchemesPage />)
