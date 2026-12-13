@@ -96,6 +96,14 @@ export function SchemeCarousel({
         <h2 className="scheme-carousel__heading">{heading}</h2>
       </div>
 
+      <div className="scheme-carousel__wave scheme-carousel__wave--top" aria-hidden="true">
+        <svg viewBox="0 0 804 50.167" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M804,0v16.671c0,0-204.974,33.496-401.995,33.496C204.974,50.167,0,16.671,0,16.671V0H804z"
+          />
+        </svg>
+      </div>
+
       <div className="scheme-carousel__stage">
         {cards.map((card, index) => {
           const slot = slotFor(index, active, total)
@@ -181,6 +189,14 @@ export function SchemeCarousel({
           ))}
         </div>
       )}
+
+      <div className="scheme-carousel__wave scheme-carousel__wave--bottom" aria-hidden="true">
+        <svg viewBox="0 0 804 50.167" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M804,0v16.671c0,0-204.974,33.496-401.995,33.496C204.974,50.167,0,16.671,0,16.671V0H804z"
+          />
+        </svg>
+      </div>
     </div>
   )
 }

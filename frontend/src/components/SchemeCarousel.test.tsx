@@ -138,6 +138,26 @@ describe('SchemeCarousel', () => {
     ).toBeNull()
   })
 
+  it('renders the top and bottom waves, both aria-hidden', () => {
+    const { container } = render(<SchemeCarousel {...baseProps} />)
+
+    const waves = container.querySelectorAll('.scheme-carousel__wave')
+    expect(waves).toHaveLength(2)
+    expect(waves[0]).toHaveClass('scheme-carousel__wave--top')
+    expect(waves[1]).toHaveClass('scheme-carousel__wave--bottom')
+    expect(waves[0]).toHaveAttribute('aria-hidden', 'true')
+    expect(waves[1]).toHaveAttribute('aria-hidden', 'true')
+
+    const paths = container.querySelectorAll('.scheme-carousel__wave path')
+    expect(paths).toHaveLength(2)
+    // Waves are themed through CSS (fill: var(--color-page), the page
+    // background colour) so the band edge looks curved in light and dark.
+    // No hardcoded fill attribute remains in the markup.
+    paths.forEach((path) => {
+      expect(path.getAttribute('fill')).toBeNull()
+    })
+  })
+
   it('renders two cards without duplicate keys', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { container } = render(
