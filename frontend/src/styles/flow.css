@@ -331,15 +331,30 @@
 /* Featured scheme carousel */
 
 .scheme-carousel {
+  /* Scoped band tokens. Never added to the global @theme in index.css. */
+  --carousel-pink: #E9C6DD;
+  --carousel-ink: #0D0628;
+  --carousel-light: #EED9E7;
+  --band-unit: 1vw;
+
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  width: 100%;
+
+  /* Full-bleed band: escapes the centred .page box. html { overflow-x: clip }
+     in index.css keeps the escape from creating sideways scroll. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+
+  background: var(--carousel-light);
+  color: var(--carousel-ink);
 }
 
 .scheme-carousel:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 3px solid var(--carousel-ink);
   outline-offset: 4px;
 }
 
@@ -351,7 +366,7 @@
 
 .scheme-carousel__eyebrow {
   margin: 0;
-  color: var(--color-muted);
+  color: var(--carousel-ink);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -360,47 +375,78 @@
 
 .scheme-carousel__heading {
   margin: 0;
+  color: var(--carousel-ink);
   font-size: 1.8125rem;
   line-height: 40px;
+}
+
+/* Top and bottom decorative waves above the track. */
+.scheme-carousel__wave {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scheme-carousel__wave--top {
+  margin-top: -0.6vw;
+}
+
+.scheme-carousel__wave--bottom {
+  margin-bottom: -0.6vw;
+  transform: rotate(180deg);
+}
+
+.scheme-carousel__wave svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.scheme-carousel__wave path {
+  /* Page background colour, so the band edge looks curved into the page
+     in both light and dark themes. --color-page is themed in theme.css. */
+  fill: var(--color-page);
 }
 
 .scheme-carousel__stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
+  gap: 0;
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .scheme-slide {
+  box-sizing: border-box;
   flex: 0 0 auto;
-  width: 148px;
+  width: 33.3333%;
+  height: 40vw;
+  min-height: calc(var(--band-unit) * 41.88);
+  padding: 0 calc(var(--band-unit) * 0.52);
   margin: 0;
   opacity: 0.72;
   transform: translateY(8px);
-  transition: opacity var(--transition-ui), transform var(--transition-ui),
-    width var(--transition-ui);
 }
 
 .scheme-slide[data-slot='active'] {
-  z-index: 1;
-  width: 188px;
+  z-index: 2;
   opacity: 1;
   transform: none;
 }
 
-.scheme-slide__frame {
-  aspect-ratio: 3 / 4;
-  width: 100%;
-  overflow: hidden;
-  border: 2px solid var(--color-line-strong);
-  border-radius: 15px;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+.scheme-slide[data-slot='active'] .scheme-slide__frame {
+  border-color: var(--carousel-pink);
 }
 
-.scheme-slide[data-slot='active'] .scheme-slide__frame {
-  border-color: var(--color-accent);
+.scheme-slide__frame {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--carousel-ink);
+  border-radius: 15px;
+  background: var(--color-surface);
 }
 
 .scheme-slide__image {
@@ -422,7 +468,7 @@
 }
 
 .scheme-slide__action:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 3px solid var(--carousel-ink);
   outline-offset: -3px;
 }
 
@@ -440,26 +486,24 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid var(--color-line-strong);
+  border: 2px solid var(--carousel-ink);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
+  background: var(--carousel-light);
+  color: var(--carousel-ink);
   font-size: 1rem;
   cursor: pointer;
-  transition: border-color var(--transition-ui),
-    background-color var(--transition-ui), color var(--transition-ui);
 }
 
-.scheme-carousel__arrow:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-pastel-ink);
+.scheme-carousel__arrow:not([disabled]):hover {
+  border-color: var(--carousel-ink);
+  background: var(--carousel-ink);
+  color: var(--carousel-light);
 }
 
 .scheme-carousel__counter {
   min-width: 4.5rem;
   margin: 0;
-  color: var(--color-muted);
+  color: var(--carousel-ink);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
 }
@@ -476,33 +520,29 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-line-strong);
+  background: var(--carousel-ink);
   cursor: pointer;
-  transition: background-color var(--transition-ui),
-    transform var(--transition-ui);
 }
 
 .scheme-carousel__dot[aria-current='true'] {
-  background: var(--color-accent);
+  background: var(--carousel-pink);
   transform: scale(1.2);
 }
 
-@media (max-width: 640px) {
-  .scheme-carousel__stage {
-    gap: 0;
-  }
-
+@media (max-width: 767px) {
   .scheme-slide,
   .scheme-slide[data-slot='active'] {
-    width: min(100%, 228px);
-    opacity: 1;
-    transform: none;
+    width: 100%;
+    min-height: calc(var(--band-unit) * 89);
+    padding: 0 calc(var(--band-unit) * 0.92);
   }
+}
 
-  .scheme-slide[data-slot='prev'],
-  .scheme-slide[data-slot='next'] {
-    display: none;
-  }
+/* Dark theme: specificity-safe overrides of the scoped band tokens only. */
+html[data-theme='dark'] .scheme-carousel {
+  --carousel-pink: #E9C6DD;
+  --carousel-ink: #F3F5F9;
+  --carousel-light: #14141E;
 }
 
 @media (max-width: 480px) {
