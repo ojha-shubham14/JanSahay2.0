@@ -6,24 +6,24 @@
    --------------------------------------------------------------- */
 
 html[data-theme='dark'] {
-  --color-page: #08120d;
-  --color-surface: #0f1c15;
-  --color-surface-tint: #143021;
-  --color-line: #24382c;
-  --color-line-strong: #355444;
+  --color-page: #0b0a12;
+  --color-surface: #15121f;
+  --color-surface-tint: #221a2e;
+  --color-line: #302a45;
+  --color-line-strong: #443c63;
   --color-ink: #f3f5f9;
-  --color-muted: #c3cbd9;
+  --color-muted: #c3c2d4;
 
-  --color-accent: #3fbf74;
-  --color-accent-strong: #4ade80;
-  --color-accent-active: #86efac;
-  --color-accent-text: #86efac;
-  --color-accent-soft: #12301f;
-  --color-accent-soft-hover: #17402a;
-  --color-accent-soft-active: #1c5033;
-  --color-accent-pastel: #143021;
-  --color-accent-pastel-ink: #bbf7d0;
-  --color-on-accent: #dcfce7;
+  --color-accent: #60a5fa;
+  --color-accent-strong: #93c5fd;
+  --color-accent-active: #bfdbfe;
+  --color-accent-text: #93c5fd;
+  --color-accent-soft: #12233f;
+  --color-accent-soft-hover: #17305a;
+  --color-accent-soft-active: #1d3d73;
+  --color-accent-pastel: #14284a;
+  --color-accent-pastel-ink: #bfdbfe;
+  --color-on-accent: #0b1220;
 
   --color-danger: #fca5a5;
   --color-danger-soft: #2a1716;
@@ -31,13 +31,13 @@ html[data-theme='dark'] {
   --color-draft-bg: #2a2110;
   --color-draft-text: #f5c76b;
   --color-draft-line: #6b5320;
-  --color-neutral-soft: #1a2333;
-  --color-focus: #86efac;
+  --color-neutral-soft: #1b1726;
+  --color-focus: #93c5fd;
 
-  --color-field-border: #6b7a95;
-  --color-field-border-hover: #93a3bf;
-  --color-field-bg: #0e1626;
-  --color-field-bg-disabled: #1a2333;
+  --color-field-border: #6b6488;
+  --color-field-border-hover: #a49cc0;
+  --color-field-bg: #141020;
+  --color-field-bg-disabled: #1b1726;
 
   --shadow-3d-sm: 0 1px 3px rgb(0 0 0 / 45%);
   --shadow-3d-md: 0 2px 6px rgb(0 0 0 / 50%);

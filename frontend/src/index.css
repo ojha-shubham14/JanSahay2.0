@@ -1,29 +1,30 @@
 @import "tailwindcss";
 
 @theme static {
-  --color-page: #f7fcf9;
+  /* Reference pink page; the carousel band uses the same pink so the two
+     wave SVGs carve the photo edges out of the page colour. */
+  --color-page: #e9c6dd;
   --color-surface: #ffffff;
-  --color-surface-tint: #d3f8e1;
-  --color-line: #d9e9e0;
-  --color-line-strong: #b7d8c4;
-  --color-ink: #111827;
-  --color-muted: #4b5563;
+  --color-surface-tint: #f7e4f0;
+  --color-line: #d9b3cb;
+  --color-line-strong: #bd8dab;
+  --color-ink: #0d0628;
+  --color-muted: #514158;
 
   /*
-   * Soft pastel green is the brand and accent colour only. It is never used to
-   * mark an outcome: matches stay ink, unknown stays amber, non-matches stay
-   * muted. Green means "brand/action", not "good result".
+   * Blue is the accent from the style guide. It is never used to mark an
+   * outcome: matches stay ink, unknown stays amber, non-matches stay muted.
    */
-  --color-accent: #15803d;
-  --color-accent-strong: #166534;
-  --color-accent-active: #14532d;
-  --color-accent-text: #15803d;
-  --color-accent-soft: #c9f7dc;
-  --color-accent-soft-hover: #b3f1cb;
-  --color-accent-soft-active: #9fe9bd;
-  --color-accent-pastel: #d3f8e1;
-  --color-accent-pastel-ink: #14532d;
-  --color-on-accent: #14532d;
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4ed8;
+  --color-accent-active: #1e40af;
+  --color-accent-text: #1e40af;
+  --color-accent-soft: #eff6ff;
+  --color-accent-soft-hover: #dbeafe;
+  --color-accent-soft-active: #bfdbfe;
+  --color-accent-pastel: #dbeafe;
+  --color-accent-pastel-ink: #1e3a8a;
+  --color-on-accent: #ffffff;
 
   --color-danger: #b42318;
   --color-danger-soft: #fdf1f0;
@@ -31,14 +32,14 @@
   --color-draft-bg: #fff4d6;
   --color-draft-text: #7a4d00;
   --color-draft-line: #e8c46a;
-  --color-neutral-soft: #f3f4f6;
-  --color-focus: #15803d;
+  --color-neutral-soft: #f3e4ee;
+  --color-focus: #2563eb;
 
   /* A field border has to be visible on the surface: 3.6:1 on white. */
-  --color-field-border: #7d8799;
-  --color-field-border-hover: #4b5563;
+  --color-field-border: #7d6b87;
+  --color-field-border-hover: #514158;
   --color-field-bg: #ffffff;
-  --color-field-bg-disabled: #f3f4f6;
+  --color-field-bg-disabled: #f3e4ee;
 
   --radius-card: 12px;
   --radius-inner: 6px;
@@ -64,7 +65,7 @@
   --motion-popup-duration: 300ms;
   --motion-popup-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --font-sans: Mulish, system-ui, sans-serif;
+  --font-sans: 'Rethink Sans', Mulish, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
 

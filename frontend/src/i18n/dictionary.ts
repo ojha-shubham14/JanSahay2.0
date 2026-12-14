@@ -27,6 +27,8 @@ export interface LandingCarouselCopy {
   previous: string
   next: string
   goTo: string
+  /** Short label inside the pointer-follow chip over the slides. */
+  drag: string
 }
 
 export interface LandingCopy {
@@ -166,6 +168,7 @@ const en: Dictionary = {
       previous: 'Previous scheme',
       next: 'Next scheme',
       goTo: 'Go to scheme',
+      drag: 'DRAG',
     },
   },
   schemeDetail: {
@@ -254,6 +257,7 @@ const hi: Dictionary = {
       previous: 'पिछली योजना',
       next: 'अगली योजना',
       goTo: 'योजना पर जाएँ',
+      drag: 'खींचें',
     },
   },
   schemeDetail: {
@@ -411,6 +415,8 @@ const kn: Dictionary = {
       previous: 'ಹಿಂದಿನ ಯೋಜನೆ',
       next: 'ಮುಂದಿನ ಯೋಜನೆ',
       goTo: 'ಯೋಜನೆಗೆ ಹೋಗಿ',
+      // English draft, needs native review.
+      drag: 'DRAG',
     },
   },
   schemeDetail: {
@@ -570,6 +576,8 @@ const ta: Dictionary = {
       previous: 'முந்தைய திட்டம்',
       next: 'அடுத்த திட்டம்',
       goTo: 'திட்டத்திற்குச் செல்',
+      // English draft, needs native review.
+      drag: 'DRAG',
     },
   },
   schemeDetail: {
@@ -728,6 +736,8 @@ const te: Dictionary = {
       previous: 'మునుపటి పథకం',
       next: 'తదుపరి పథకం',
       goTo: 'పథకానికి వెళ్లండి',
+      // English draft, needs native review.
+      drag: 'DRAG',
     },
   },
   schemeDetail: {

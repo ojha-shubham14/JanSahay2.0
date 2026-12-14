@@ -328,20 +328,19 @@
   font-size: 0.8125rem;
 }
 
-/* Featured scheme carousel */
+/* Featured scheme carousel — reference pink band, curved photo edges. */
 
 .scheme-carousel {
   /* Scoped band tokens. Never added to the global @theme in index.css. */
-  --carousel-pink: #E9C6DD;
-  --carousel-ink: #0D0628;
-  --carousel-light: #EED9E7;
-  --band-unit: 1vw;
+  --carousel-pink: #e9c6dd;
+  --carousel-ink: #0d0628;
+  --carousel-light: #eed9e7;
+  --band-unit: min(1vw, 20px);
 
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
 
   /* Full-bleed band: escapes the centred .page box. html { overflow-x: clip }
      in index.css keeps the escape from creating sideways scroll. */
@@ -349,8 +348,11 @@
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
 
-  background: var(--carousel-light);
+  background: var(--carousel-pink);
   color: var(--carousel-ink);
+  /* Reference `.overflow` root: slides bleed through the container but are
+     clipped at the viewport edge, so the page never scrolls sideways. */
+  overflow: hidden;
 }
 
 .scheme-carousel:focus-visible {
@@ -358,10 +360,22 @@
   outline-offset: 4px;
 }
 
+/* Reference container: 4.06 units of padding, capped at 2000 px. */
+.scheme-carousel__inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--band-unit) * 2.4);
+  width: 100%;
+  max-width: 2000px;
+  margin: 0 auto;
+  padding: calc(var(--band-unit) * 4.06);
+}
+
 .scheme-carousel__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: calc(var(--band-unit) * 0.35);
 }
 
 .scheme-carousel__eyebrow {
@@ -376,79 +390,101 @@
 .scheme-carousel__heading {
   margin: 0;
   color: var(--carousel-ink);
-  font-size: 1.8125rem;
-  line-height: 40px;
+  font-size: 2.475rem;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+/* The stage holds the track and the two wave overlays. */
+.scheme-carousel__stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.scheme-carousel__viewport {
+  position: relative;
+  width: 100%;
+  /* Deliberately not clipped: neighbours peek while dragging, exactly like
+     the reference container. The page root clips at the viewport edge. */
+  overflow: visible;
+}
+
+.scheme-carousel__track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
 }
 
 /* Top and bottom decorative waves above the track. */
 .scheme-carousel__wave {
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  width: 100vw;
+  transform: translateX(-50%);
   pointer-events: none;
+  line-height: 0;
 }
 
 .scheme-carousel__wave--top {
-  margin-top: -0.6vw;
+  top: calc(var(--band-unit) * -0.6);
 }
 
 .scheme-carousel__wave--bottom {
-  margin-bottom: -0.6vw;
-  transform: rotate(180deg);
+  bottom: calc(var(--band-unit) * -0.6);
+  transform: translateX(-50%) rotate(180deg);
 }
 
 .scheme-carousel__wave svg {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
 }
 
 .scheme-carousel__wave path {
-  /* Page background colour, so the band edge looks curved into the page
-     in both light and dark themes. --color-page is themed in theme.css. */
-  fill: var(--color-page);
-}
-
-.scheme-carousel__stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  width: 100%;
-  position: relative;
-  z-index: 1;
+  /* Same pink as the band, so the wave carves the photo edge. */
+  fill: var(--carousel-pink);
 }
 
 .scheme-slide {
   box-sizing: border-box;
-  flex: 0 0 auto;
+  flex: 0 0 33.3333%;
   width: 33.3333%;
-  height: 40vw;
-  min-height: calc(var(--band-unit) * 41.88);
+  height: calc(var(--band-unit) * 41.88);
   padding: 0 calc(var(--band-unit) * 0.52);
   margin: 0;
-  opacity: 0.72;
-  transform: translateY(8px);
+  z-index: 1;
+}
+
+/* Author styles must not defeat the hidden attribute that parks far slides. */
+.scheme-slide[hidden] {
+  display: none;
 }
 
 .scheme-slide[data-slot='active'] {
   z-index: 2;
-  opacity: 1;
-  transform: none;
-}
-
-.scheme-slide[data-slot='active'] .scheme-slide__frame {
-  border-color: var(--carousel-pink);
 }
 
 .scheme-slide__frame {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border: 2px solid var(--carousel-ink);
-  border-radius: 15px;
-  background: var(--color-surface);
+  border: 0;
+  border-radius: 0;
+  background: var(--carousel-pink);
 }
 
+/*
+ * Sharpness: no filter, blur, scale or image-rendering tricks. The source is
+ * 480×640 and renders at 426×603 at 1440, so it is never upscaled.
+ */
 .scheme-slide__image {
   display: block;
   width: 100%;
@@ -472,32 +508,71 @@
   outline-offset: -3px;
 }
 
+/* Round controls, centred below the track. */
 .scheme-carousel__controls {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
+  gap: calc(var(--band-unit) * 1.4);
 }
 
 .scheme-carousel__arrow {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: clamp(44px, calc(var(--band-unit) * 3.33), 48px);
+  height: clamp(44px, calc(var(--band-unit) * 3.33), 48px);
   padding: 0;
+  overflow: hidden;
   border: 2px solid var(--carousel-ink);
-  border-radius: var(--radius-pill);
-  background: var(--carousel-light);
+  border-radius: 50%;
+  background: var(--carousel-pink);
   color: var(--carousel-ink);
-  font-size: 1rem;
+  font: inherit;
+  font-size: max(1rem, calc(var(--band-unit) * 1.5));
+  line-height: 1;
   cursor: pointer;
+  transition: color 500ms cubic-bezier(0.165, 0.84, 0.44, 1),
+    transform 200ms ease;
 }
 
-.scheme-carousel__arrow:not([disabled]):hover {
-  border-color: var(--carousel-ink);
+/* Diagonal ink fill, 500 ms outQuart, mirrors the reference control. */
+.scheme-carousel__arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: var(--carousel-ink);
+  transform: translate(100%, -100%);
+  transition: transform 500ms cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.scheme-carousel__arrow > span {
+  position: relative;
+  z-index: 1;
+}
+
+.scheme-carousel__arrow:not(:disabled):hover {
   color: var(--carousel-light);
+}
+
+.scheme-carousel__arrow:not(:disabled):hover::before,
+.scheme-carousel__arrow:focus-visible::before {
+  transform: translate(0, 0);
+}
+
+.scheme-carousel__arrow:focus-visible {
+  color: var(--carousel-light);
+  outline: 3px solid var(--carousel-ink);
+  outline-offset: 3px;
+}
+
+.scheme-carousel__arrow:not(:disabled):active {
+  transform: scale(0.9);
+}
+
+.scheme-carousel__arrow:disabled {
+  cursor: not-allowed;
 }
 
 .scheme-carousel__counter {
@@ -506,43 +581,113 @@
   color: var(--carousel-ink);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
+  text-align: center;
 }
 
 .scheme-carousel__dots {
   display: flex;
   justify-content: center;
-  gap: var(--space-2);
+  gap: calc(var(--band-unit) * 0.2);
 }
 
 .scheme-carousel__dot {
-  width: 10px;
-  height: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--carousel-ink);
+  border-radius: 50%;
+  background: none;
   cursor: pointer;
 }
 
-.scheme-carousel__dot[aria-current='true'] {
-  background: var(--carousel-pink);
-  transform: scale(1.2);
+.scheme-carousel__dot > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--carousel-ink);
+  opacity: 0.35;
+  transition: opacity 160ms ease, width 160ms ease, height 160ms ease;
+}
+
+.scheme-carousel__dot[aria-current='true'] > span {
+  width: 10px;
+  height: 10px;
+  opacity: 1;
+}
+
+/* DRAG chip: DOM, fixed to the pointer, only over the slides. */
+.scheme-carousel__drag-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Above the page glow canvas (9999): the chip is the pointer over slides,
+     so its ink fill must not be tinted blue by the glow. */
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.scheme-carousel__drag-cursor-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 3.5 band-units at desktop; the 32 px floor keeps the label legible on
+     narrow mouse windows, where a band-unit is only a few pixels. */
+  width: max(32px, calc(var(--band-unit) * 3.5));
+  height: max(32px, calc(var(--band-unit) * 3.5));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--carousel-ink);
+  color: var(--carousel-light);
+  font-size: max(9px, calc(var(--band-unit) * 0.58));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Reference container padding at the two smaller breakpoints. */
+@media (max-width: 991px) {
+  .scheme-carousel__inner {
+    padding: calc(var(--band-unit) * 3);
+  }
 }
 
 @media (max-width: 767px) {
+  .scheme-carousel__inner {
+    padding: calc(var(--band-unit) * 4.9);
+  }
+
+  .scheme-carousel__heading {
+    font-size: 1.75rem;
+  }
+
   .scheme-slide,
   .scheme-slide[data-slot='active'] {
+    flex-basis: 100%;
     width: 100%;
-    min-height: calc(var(--band-unit) * 89);
+    height: calc(var(--band-unit) * 89);
     padding: 0 calc(var(--band-unit) * 0.92);
+  }
+
+  .scheme-carousel__controls {
+    gap: calc(var(--band-unit) * 2);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .scheme-carousel__drag-cursor {
+    display: none;
   }
 }
 
 /* Dark theme: specificity-safe overrides of the scoped band tokens only. */
 html[data-theme='dark'] .scheme-carousel {
-  --carousel-pink: #E9C6DD;
-  --carousel-ink: #F3F5F9;
-  --carousel-light: #14141E;
+  --carousel-pink: #14101e;
+  --carousel-ink: #f3f5f9;
+  --carousel-light: #14101e;
 }
 
 @media (max-width: 480px) {
@@ -566,10 +711,23 @@ html[data-theme='dark'] .scheme-carousel {
   .gate,
   .gate__option,
   .landing__select,
-  .scheme-slide,
+  .scheme-carousel__track,
   .scheme-carousel__arrow,
-  .scheme-carousel__dot {
+  .scheme-carousel__dot > span {
     transition: none;
+  }
+
+  .scheme-carousel__arrow::before {
+    display: none;
+  }
+
+  .scheme-carousel__arrow:not(:disabled):hover,
+  .scheme-carousel__arrow:focus-visible {
+    color: var(--carousel-ink);
+  }
+
+  .scheme-carousel__drag-cursor {
+    display: none;
   }
 
   .typewriter__cursor {

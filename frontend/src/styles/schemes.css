@@ -145,7 +145,7 @@
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-pill);
   background: var(--color-accent-soft);
-  color: var(--color-on-accent);
+  color: var(--color-accent-text);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
