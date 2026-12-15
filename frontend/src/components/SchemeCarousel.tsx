@@ -19,11 +19,6 @@ export interface SchemeCarouselProps {
   eyebrow: string
   heading: string
   cards: readonly CarouselCard[]
-  /** Kept until the landing-page wiring commit removes the unused controls. */
-  previousLabel: string
-  nextLabel: string
-  goToLabel: string
-  dragLabel?: string
 }
 
 /** The nine scheme images are all 480x640 until higher-res files land. */

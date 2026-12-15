@@ -24,9 +24,6 @@ const baseProps = {
   eyebrow: 'Popular schemes',
   heading: 'Featured schemes',
   cards: makeCards(4),
-  previousLabel: 'Previous scheme',
-  nextLabel: 'Next scheme',
-  goToLabel: 'Go to scheme',
 }
 
 /**
@@ -103,9 +100,6 @@ function TranslatedCardHarness() {
         eyebrow={dict.landing.carousel.eyebrow}
         heading={dict.landing.carousel.heading}
         cards={[card]}
-        previousLabel=""
-        nextLabel=""
-        goToLabel=""
       />
     </>
   )

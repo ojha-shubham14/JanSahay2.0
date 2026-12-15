@@ -24,11 +24,6 @@ export interface FeaturedSchemeCopy {
 export interface LandingCarouselCopy {
   eyebrow: string
   heading: string
-  previous: string
-  next: string
-  goTo: string
-  /** Short label inside the pointer-follow chip over the slides. */
-  drag: string
 }
 
 export interface LandingCopy {
@@ -165,10 +160,6 @@ const en: Dictionary = {
     carousel: {
       eyebrow: 'Popular schemes',
       heading: 'Featured schemes',
-      previous: 'Previous scheme',
-      next: 'Next scheme',
-      goTo: 'Go to scheme',
-      drag: 'DRAG',
     },
   },
   schemeDetail: {
@@ -254,10 +245,6 @@ const hi: Dictionary = {
     carousel: {
       eyebrow: 'लोकप्रिय योजनाएँ',
       heading: 'चुनिंदा योजनाएँ',
-      previous: 'पिछली योजना',
-      next: 'अगली योजना',
-      goTo: 'योजना पर जाएँ',
-      drag: 'खींचें',
     },
   },
   schemeDetail: {
@@ -412,11 +399,6 @@ const kn: Dictionary = {
     carousel: {
       eyebrow: 'ಜನಪ್ರಿಯ ಯೋಜನೆಗಳು',
       heading: 'ವಿಶೇಷ ಯೋಜನೆಗಳು',
-      previous: 'ಹಿಂದಿನ ಯೋಜನೆ',
-      next: 'ಮುಂದಿನ ಯೋಜನೆ',
-      goTo: 'ಯೋಜನೆಗೆ ಹೋಗಿ',
-      // English draft, needs native review.
-      drag: 'DRAG',
     },
   },
   schemeDetail: {
@@ -573,11 +555,6 @@ const ta: Dictionary = {
     carousel: {
       eyebrow: 'பிரபலமான திட்டங்கள்',
       heading: 'சிறப்புத் திட்டங்கள்',
-      previous: 'முந்தைய திட்டம்',
-      next: 'அடுத்த திட்டம்',
-      goTo: 'திட்டத்திற்குச் செல்',
-      // English draft, needs native review.
-      drag: 'DRAG',
     },
   },
   schemeDetail: {
@@ -733,11 +710,6 @@ const te: Dictionary = {
     carousel: {
       eyebrow: 'ప్రజాదరణ పొందిన పథకాలు',
       heading: 'ప్రత్యేక పథకాలు',
-      previous: 'మునుపటి పథకం',
-      next: 'తదుపరి పథకం',
-      goTo: 'పథకానికి వెళ్లండి',
-      // English draft, needs native review.
-      drag: 'DRAG',
     },
   },
   schemeDetail: {
