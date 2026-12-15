@@ -336,6 +336,8 @@
   --carousel-ink: #0d0628;
   --carousel-light: #eed9e7;
   --band-unit: min(1vw, 20px);
+  /* One place for the marquee speed: one full loop of the duplicated set. */
+  --scheme-marquee-duration: 45s;
 
   position: relative;
   display: flex;
@@ -398,25 +400,69 @@
   width: 100%;
 }
 
+/* Edge fades: band-coloured gradients hide cards entering and leaving the
+   clipped viewport. pointer-events: none keeps the hover pause reachable. */
+.scheme-carousel__stage::before,
+.scheme-carousel__stage::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(24px, calc(var(--band-unit) * 3), 64px);
+  pointer-events: none;
+}
+
+.scheme-carousel__stage::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--carousel-pink), transparent);
+}
+
+.scheme-carousel__stage::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--carousel-pink), transparent);
+}
+
 .scheme-carousel__viewport {
   position: relative;
   width: 100%;
-  /* Deliberately not clipped: neighbours peek while dragging, exactly like
-     the reference container. The page root clips at the viewport edge. */
-  overflow: visible;
+  /* The marquee is clipped at the band edge, so cards slide in and out. */
+  overflow: hidden;
 }
 
 .scheme-carousel__track {
   display: flex;
   align-items: stretch;
-  width: 100%;
+  /* Two card sets side by side; -50% is exactly one set. No gap property:
+     card spacing lives in each card's padding, so the seam lines up. */
+  width: max-content;
   overflow: visible;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  animation: scheme-marquee var(--scheme-marquee-duration) linear infinite;
 }
 
-/* Top and bottom decorative waves above the track. */
+/* Seam requirement: one card set (cards x card width, including the card
+   padding) must be wider than the viewport. -50% is exactly one full set, so
+   a narrower set would expose a gap every time the animation resets. */
+@keyframes scheme-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Pause while the pointer or keyboard focus is inside the track. Guarded by
+   hover so a touch tap selects a card instead of freezing the marquee. */
+@media (hover: hover) {
+  .scheme-carousel__track:hover,
+  .scheme-carousel__track:focus-within {
+    animation-play-state: paused;
+  }
+}
+
+/* Top and bottom decorative waves above the track. pointer-events: none lets
+   the hover pause reach the track through the overlay. */
 .scheme-carousel__wave {
   position: absolute;
   left: 50%;
@@ -449,8 +495,8 @@
 
 .scheme-slide {
   box-sizing: border-box;
-  flex: 0 0 33.3333%;
-  width: 33.3333%;
+  flex: 0 0 min(31vw, 620px);
+  width: min(31vw, 620px);
   height: calc(var(--band-unit) * 41.88);
   padding: 0 calc(var(--band-unit) * 0.52);
   margin: 0;
@@ -468,7 +514,7 @@
 
 /*
  * Sharpness: no filter, blur, scale or image-rendering tricks. The source is
- * 480×640 and renders at 426×603 at 1440, so it is never upscaled.
+ * 480×640 and renders at about 431×603 at 1440, so it is never upscaled.
  */
 .scheme-slide__image {
   display: block;
@@ -510,11 +556,32 @@
   }
 
   .scheme-slide {
-    flex-basis: 100%;
-    width: 100%;
+    flex: 0 0 86vw;
+    width: 86vw;
     height: calc(var(--band-unit) * 89);
     padding: 0 calc(var(--band-unit) * 0.92);
   }
+}
+
+/* Reduced motion or a one-card row: no animation and no duplicate set. The
+   row becomes a normal horizontal scroller with snap points; the band and
+   both waves stay exactly as they are. */
+[data-motion='reduced'] .scheme-carousel__viewport {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+[data-motion='reduced'] .scheme-carousel__track,
+[data-loop='false'] .scheme-carousel__track {
+  animation: none;
+}
+
+[data-motion='reduced'] .scheme-carousel__track {
+  touch-action: auto;
+}
+
+[data-motion='reduced'] .scheme-slide {
+  scroll-snap-align: center;
 }
 
 /* Dark theme: specificity-safe overrides of the scoped band tokens only. */
@@ -551,6 +618,10 @@ html[data-theme='dark'] .scheme-carousel {
   .typewriter__cursor {
     animation: none;
     opacity: 1;
+  }
+
+  .scheme-carousel__track {
+    animation: none;
   }
 
   .choice-card:not(.choice-card--disabled):hover,

@@ -1,11 +1,11 @@
-import type { ReactElement } from 'react'
+import { useEffect, useId, useState, type ReactElement } from 'react'
 
 export interface CarouselCard {
   /** Stable slug, used as the React key. */
   id: string
   image: string
   alt: string
-  /** Scheme name. Rendered for assistive tech, never inside the image. */
+  /** Scheme name. Rendered as the card's accessible name. */
   label: string
   onSelect?: () => void
 }
@@ -26,23 +26,139 @@ const SCHEME_IMAGE_WIDTH = 480
 const SCHEME_IMAGE_HEIGHT = 640
 /** The row shows three cards at desktop; the rest load on demand. */
 const EAGER_IMAGE_COUNT = 3
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+function readReducedMotion(): boolean {
+  // jsdom and very old browsers may not provide matchMedia. Treat that as
+  // full motion so the component never crashes on mount.
+  if (
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function'
+  ) {
+    return false
+  }
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
+
+/** True when the user asked the OS to reduce motion, kept live via a listener. */
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(readReducedMotion)
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return
+    }
+
+    const media = window.matchMedia(REDUCED_MOTION_QUERY)
+    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches)
+
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    }
+
+    // Safari < 14 only offers the deprecated listener API.
+    media.addListener(onChange)
+    return () => media.removeListener(onChange)
+  }, [])
+
+  return reduced
+}
 
 /**
- * Presentational, prop-driven scheme row. It knows nothing about the API or
- * routing, so the landing page can reuse it. The marquee motion is added on
- * top of this static row; nothing here reads the page layout or runs a timer.
+ * Presentational, prop-driven scheme marquee. It knows nothing about the API
+ * or routing, so the landing page can reuse it.
+ *
+ * The track is animated in CSS; this component only decides how many card
+ * sets to render. A single card stays static because a one-card set can be
+ * narrower than the viewport.
  */
 export function SchemeCarousel({
   eyebrow,
   heading,
   cards,
 }: SchemeCarouselProps): ReactElement {
+  const reducedMotion = useReducedMotion()
+  // Seam requirement: one card set (cards x card width, including the card
+  // padding) must be wider than the viewport. The keyframes reset at -50%,
+  // which is exactly one full set; a narrower set would expose a gap at the
+  // loop point. With one card the set cannot fill the viewport, so it stays
+  // a static row.
+  const shouldLoop = !reducedMotion && cards.length > 1
+  const captionPrefix = useId()
+
+  const renderCard = (
+    card: CarouselCard,
+    index: number,
+    duplicate: boolean,
+  ): ReactElement => {
+    const interactive = Boolean(card.onSelect) && !duplicate
+    const captionId = `${captionPrefix}-${duplicate ? 'copy' : 'set'}-${card.id}`
+
+    const media = (
+      <img
+        className="scheme-slide__image"
+        src={card.image}
+        alt={card.alt}
+        width={SCHEME_IMAGE_WIDTH}
+        height={SCHEME_IMAGE_HEIGHT}
+        loading={
+          !duplicate && index < EAGER_IMAGE_COUNT ? 'eager' : 'lazy'
+        }
+        draggable={false}
+      />
+    )
+
+    return (
+      <figure
+        key={duplicate ? `${card.id}--duplicate` : card.id}
+        className="scheme-slide"
+        data-duplicate={duplicate ? 'true' : 'false'}
+        // The duplicate set is decorative: hidden from assistive tech and
+        // inert, so no tab stop lands on a copy and each scheme is exposed
+        // exactly once.
+        aria-hidden={duplicate || undefined}
+        inert={duplicate || undefined}
+        // Interactive cards are named by their button, never labelled twice.
+        aria-labelledby={interactive ? undefined : captionId}
+      >
+        <div className="scheme-slide__frame">
+          {interactive ? (
+            <button
+              type="button"
+              className="scheme-slide__action"
+              aria-label={card.label}
+              onClick={card.onSelect}
+            >
+              {media}
+            </button>
+          ) : (
+            media
+          )}
+        </div>
+        {interactive ? null : (
+          <figcaption
+            id={captionId}
+            className="scheme-slide__label sr-only"
+          >
+            {card.label}
+          </figcaption>
+        )}
+      </figure>
+    )
+  }
+
   return (
     <div
       className="scheme-carousel"
       role="group"
       aria-roledescription="carousel"
       aria-label={heading}
+      data-motion={reducedMotion ? 'reduced' : 'full'}
+      data-loop={shouldLoop ? 'true' : 'false'}
     >
       <div className="scheme-carousel__inner">
         <div className="scheme-carousel__header">
@@ -53,41 +169,10 @@ export function SchemeCarousel({
         <div className="scheme-carousel__stage">
           <div className="scheme-carousel__viewport">
             <div className="scheme-carousel__track">
-              {cards.map((card, index) => {
-                const media = (
-                  <img
-                    className="scheme-slide__image"
-                    src={card.image}
-                    alt={card.alt}
-                    width={SCHEME_IMAGE_WIDTH}
-                    height={SCHEME_IMAGE_HEIGHT}
-                    loading={index < EAGER_IMAGE_COUNT ? 'eager' : 'lazy'}
-                    draggable={false}
-                  />
-                )
-
-                return (
-                  <figure key={card.id} className="scheme-slide">
-                    <div className="scheme-slide__frame">
-                      {card.onSelect ? (
-                        <button
-                          type="button"
-                          className="scheme-slide__action"
-                          aria-label={card.label}
-                          onClick={card.onSelect}
-                        >
-                          {media}
-                        </button>
-                      ) : (
-                        media
-                      )}
-                    </div>
-                    <figcaption className="scheme-slide__label sr-only">
-                      {card.label}
-                    </figcaption>
-                  </figure>
-                )
-              })}
+              {cards.map((card, index) => renderCard(card, index, false))}
+              {shouldLoop
+                ? cards.map((card, index) => renderCard(card, index, true))
+                : null}
             </div>
           </div>
 

@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { SchemeCarousel } from './SchemeCarousel'
 import type { CarouselCard } from './SchemeCarousel'
@@ -26,6 +26,51 @@ const baseProps = {
   goToLabel: 'Go to scheme',
 }
 
+/**
+ * jsdom has no matchMedia. This stub records the change listener so a test
+ * can flip the reduced-motion preference and assert the cleanup on unmount.
+ */
+function stubReducedMotion(initial: boolean) {
+  const listeners = new Set<(event: MediaQueryListEvent) => void>()
+  const query = {
+    matches: initial,
+    media: '(prefers-reduced-motion: reduce)',
+    onchange: null,
+    addEventListener: vi.fn(
+      (type: string, listener: (event: MediaQueryListEvent) => void) => {
+        if (type === 'change') {
+          listeners.add(listener)
+        }
+      },
+    ),
+    removeEventListener: vi.fn(
+      (type: string, listener: (event: MediaQueryListEvent) => void) => {
+        if (type === 'change') {
+          listeners.delete(listener)
+        }
+      },
+    ),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(() => false),
+  }
+  vi.stubGlobal('matchMedia', vi.fn(() => query))
+
+  return {
+    query,
+    emit(matches: boolean) {
+      query.matches = matches
+      for (const listener of [...listeners]) {
+        listener({ matches } as MediaQueryListEvent)
+      }
+    },
+  }
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('SchemeCarousel', () => {
   it('shows the heading and every card image without carousel controls', () => {
     const { container } = render(<SchemeCarousel {...baseProps} />)
@@ -35,8 +80,17 @@ describe('SchemeCarousel', () => {
     expect(
       screen.getByRole('group', { name: 'Featured schemes' }),
     ).toBeInTheDocument()
-    expect(container.querySelectorAll('img')).toHaveLength(4)
-    expect(screen.getByText('Scheme 01')).toBeInTheDocument()
+
+    // One primary set plus one seamless duplicate set for the loop.
+    expect(container.querySelectorAll('.scheme-slide')).toHaveLength(8)
+    expect(container.querySelectorAll('img')).toHaveLength(8)
+    // The duplicate copy repeats the caption text, so scope the check to the
+    // primary set.
+    expect(
+      container.querySelector(
+        '.scheme-slide[data-duplicate="false"] .scheme-slide__label',
+      ),
+    ).toHaveTextContent('Scheme 01')
 
     // A continuous marquee has no active slide, so arrows, dots and the
     // counter are gone: there is nothing to step through.
@@ -79,7 +133,56 @@ describe('SchemeCarousel', () => {
     })
   })
 
-  it('exposes onSelect on every card, not only a centre card', async () => {
+  it('duplicates the whole set so the -50% loop point has no seam', () => {
+    const { container } = render(
+      <SchemeCarousel {...baseProps} cards={makeCards(5)} />,
+    )
+    const primary = container.querySelectorAll(
+      '.scheme-slide[data-duplicate="false"]',
+    )
+    const duplicate = container.querySelectorAll(
+      '.scheme-slide[data-duplicate="true"]',
+    )
+
+    expect(primary).toHaveLength(5)
+    expect(duplicate).toHaveLength(5)
+    // Seam requirement (layout, not jsdom): one card set must be wider than
+    // the viewport. The CSS keyframes reset at -50%, so a narrower set would
+    // expose a gap at the loop point. The browser check covers the width.
+  })
+
+  it('hides the duplicate set from assistive tech and the tab order', () => {
+    const { container } = render(<SchemeCarousel {...baseProps} />)
+    const duplicates = container.querySelectorAll<HTMLElement>(
+      '.scheme-slide[data-duplicate="true"]',
+    )
+
+    expect(duplicates).toHaveLength(4)
+    for (const node of duplicates) {
+      expect(node).toHaveAttribute('aria-hidden', 'true')
+      expect(node).toHaveAttribute('inert')
+      expect(node.querySelectorAll('button, a, [tabindex]')).toHaveLength(0)
+      for (const image of node.querySelectorAll('img')) {
+        expect(image).toHaveAttribute('loading', 'lazy')
+      }
+    }
+
+    // Each scheme is exposed once: the duplicated figures are aria-hidden.
+    expect(screen.getAllByRole('figure', { name: 'Scheme 01' })).toHaveLength(1)
+  })
+
+  it('renders a named figure, not a button, when onSelect is absent', () => {
+    render(<SchemeCarousel {...baseProps} cards={makeCards(1)} />)
+
+    expect(
+      screen.getByRole('figure', { name: 'Scheme 01' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Scheme 01' }),
+    ).toBeNull()
+  })
+
+  it('exposes onSelect on every primary card, not only a centre card', async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
     render(
@@ -91,6 +194,10 @@ describe('SchemeCarousel', () => {
 
     const buttons = screen.getAllByRole('button', { name: /^Scheme \d\d$/ })
     expect(buttons).toHaveLength(4)
+    // The aria-hidden duplicate set never exposes a second button.
+    expect(
+      screen.getAllByRole('button', { name: 'Scheme 01' }),
+    ).toHaveLength(1)
 
     await user.click(buttons[2])
     expect(onSelect).toHaveBeenCalledTimes(1)
@@ -116,22 +223,66 @@ describe('SchemeCarousel', () => {
     expect(onSelect).toHaveBeenCalledTimes(2)
   })
 
+  it('renders a static single set for reduced motion and follows changes', () => {
+    const media = stubReducedMotion(false)
+    const { container, unmount } = render(<SchemeCarousel {...baseProps} />)
+    const root = screen.getByRole('group', { name: 'Featured schemes' })
+
+    expect(root).toHaveAttribute('data-motion', 'full')
+    expect(
+      container.querySelectorAll('.scheme-slide[data-duplicate="true"]'),
+    ).toHaveLength(4)
+
+    act(() => {
+      media.emit(true)
+    })
+
+    // The CSS keys `animation: none` and the scroll-snap row off this state.
+    expect(root).toHaveAttribute('data-motion', 'reduced')
+    expect(
+      container.querySelectorAll('.scheme-slide[data-duplicate="true"]'),
+    ).toHaveLength(0)
+    // The band and both waves stay; only the motion and duplicate set go.
+    expect(container.querySelectorAll('.scheme-carousel__wave')).toHaveLength(2)
+
+    unmount()
+    expect(media.query.removeEventListener).toHaveBeenCalled()
+  })
+
+  it('treats a missing matchMedia as full motion, not reduced', () => {
+    // jsdom has no matchMedia unless a test stubs it.
+    const { container } = render(<SchemeCarousel {...baseProps} />)
+
+    expect(
+      screen.getByRole('group', { name: 'Featured schemes' }),
+    ).toHaveAttribute('data-motion', 'full')
+    expect(
+      container.querySelectorAll('.scheme-slide[data-duplicate="true"]'),
+    ).toHaveLength(4)
+  })
+
   it('renders two cards without duplicate keys', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const { container } = render(
       <SchemeCarousel {...baseProps} cards={makeCards(2)} />,
     )
 
-    expect(container.querySelectorAll('img')).toHaveLength(2)
+    // Two cards in each set, with unique keys across both sets.
+    expect(container.querySelectorAll('img')).toHaveLength(4)
     expect(error).not.toHaveBeenCalled()
     error.mockRestore()
   })
 
-  it('renders a single card without controls', () => {
+  it('renders a single card as a static row without controls', () => {
     render(<SchemeCarousel {...baseProps} cards={makeCards(1)} />)
 
     expect(screen.getAllByRole('img')).toHaveLength(1)
     expect(screen.queryAllByRole('button')).toHaveLength(0)
+    // A one-card set is narrower than the viewport, so the loop is disabled
+    // rather than showing a gap at the -50% reset.
+    expect(
+      screen.getByRole('group', { name: 'Featured schemes' }),
+    ).toHaveAttribute('data-loop', 'false')
   })
 
   it('sets explicit intrinsic dimensions on every slide image', () => {
