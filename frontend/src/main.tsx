@@ -6,6 +6,7 @@ import './styles/match.css'
 import './styles/flow.css'
 import './styles/theme.css'
 import './styles/header.css'
+import './styles/custom-cursor.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
