@@ -87,6 +87,7 @@ export function LandingPage() {
       image: entry.image,
       label: copy.label,
       alt: copy.alt,
+      hasBurnedInName: entry.hasBurnedInName,
     }
   })
 
@@ -98,10 +99,6 @@ export function LandingPage() {
         eyebrow={dict.landing.carousel.eyebrow}
         heading={dict.landing.carousel.heading}
         cards={featuredCards}
-        previousLabel={dict.landing.carousel.previous}
-        nextLabel={dict.landing.carousel.next}
-        goToLabel={dict.landing.carousel.goTo}
-        dragLabel={dict.landing.carousel.drag}
       />
 
       <h1 className="landing__heading" aria-label={dict.landing.heading}>

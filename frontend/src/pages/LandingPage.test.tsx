@@ -186,17 +186,45 @@ describe('LandingPage', () => {
     )
   })
 
-  it('shows the featured scheme carousel above the heading', () => {
+  it('renders the marquee and exposes each featured scheme once', () => {
     installFetch()
     const { container } = renderLanding()
 
     expect(screen.getByText('Popular schemes')).toBeInTheDocument()
+    const group = screen.getByRole('group', { name: 'Featured schemes' })
+    expect(group).toHaveAttribute('data-motion', 'full')
+    expect(group).toHaveAttribute('data-loop', 'true')
+
+    // A continuous marquee has no active slide, so there is no counter.
+    expect(screen.queryByText('01 / 05')).toBeNull()
+
+    // Five primary cards plus the aria-hidden duplicate set.
+    expect(container.querySelectorAll('.scheme-slide img')).toHaveLength(10)
+    expect(screen.getAllByRole('img')).toHaveLength(5)
+
+    // Each scheme is exposed exactly once; the copies stay out of the tree.
+    for (const name of [
+      'PM-KISAN',
+      'Pradhan Mantri MUDRA Yojana',
+      'PM-Vidyalaxmi',
+      'PM SVANidhi',
+      'PM Vishwakarma',
+    ]) {
+      expect(screen.getAllByRole('figure', { name })).toHaveLength(1)
+    }
+
+    const duplicates = container.querySelectorAll<HTMLElement>(
+      '.scheme-slide[data-duplicate="true"]',
+    )
+    expect(duplicates).toHaveLength(5)
+    for (const node of duplicates) {
+      expect(node).toHaveAttribute('aria-hidden', 'true')
+      expect(node).toHaveAttribute('inert')
+    }
+
     expect(
-      screen.getByRole('group', { name: 'Featured schemes' }),
+      screen.getByRole('figure', { name: 'PM-KISAN' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('01 / 05')).toBeInTheDocument()
-    expect(container.querySelectorAll('.scheme-slide img')).toHaveLength(5)
-    expect(screen.getByText('PM-KISAN')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'What do you want to search for?' }),
     ).toBeInTheDocument()
@@ -211,7 +239,9 @@ describe('LandingPage', () => {
     expect(
       screen.getByRole('group', { name: 'चुनिंदा योजनाएँ' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('PM-KISAN')).toBeInTheDocument()
+    expect(
+      screen.getByRole('figure', { name: 'PM-KISAN' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'आप क्या खोजना चाहते हैं?' }),
     ).toBeInTheDocument()

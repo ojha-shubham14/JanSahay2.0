@@ -5,6 +5,10 @@
  * `Kisan Credit Card (KCC)`, the central sector scholarship and `PM YASASVI`
  * stay out until their artwork is verified free of claims and burned-in text.
  *
+ * These five files still carry the scheme name in the image itself, so the
+ * visible on-page label stays off for them (`hasBurnedInName: true`). Future
+ * artwork without burned-in text must declare `false` and gets the label.
+ *
  * There is no backend slug: programs are seeded by name, so the map below is
  * the bridge between an API `program_name` and an image file.
  */
@@ -20,12 +24,18 @@ export interface SchemeImageEntry {
   image: string
   /** 1-based display order on the landing page. */
   featured?: number
+  /**
+   * True when the image already shows the scheme name. Required so every new
+   * artwork file states this explicitly instead of silently doubling a label.
+   */
+  hasBurnedInName: boolean
 }
 
 export interface FeaturedSchemeImage {
   slug: string
   image: string
   featured: number
+  hasBurnedInName: boolean
 }
 
 /** Exact seeded program name -> slug. */
@@ -38,11 +48,27 @@ export const SCHEME_SLUG_BY_NAME: Record<string, string> = {
 }
 
 export const SCHEME_IMAGES: Record<string, SchemeImageEntry> = {
-  'pm-kisan': { image: pmKisanImage, featured: 1 },
-  'pm-mudra-yojana': { image: pmMudraYojanaImage, featured: 2 },
-  'pm-vidyalaxmi': { image: pmVidyalaxmiImage, featured: 3 },
-  'pm-svanidhi': { image: pmSvanidhiImage, featured: 4 },
-  'pm-vishwakarma': { image: pmVishwakarmaImage, featured: 5 },
+  'pm-kisan': { image: pmKisanImage, featured: 1, hasBurnedInName: true },
+  'pm-mudra-yojana': {
+    image: pmMudraYojanaImage,
+    featured: 2,
+    hasBurnedInName: true,
+  },
+  'pm-vidyalaxmi': {
+    image: pmVidyalaxmiImage,
+    featured: 3,
+    hasBurnedInName: true,
+  },
+  'pm-svanidhi': {
+    image: pmSvanidhiImage,
+    featured: 4,
+    hasBurnedInName: true,
+  },
+  'pm-vishwakarma': {
+    image: pmVishwakarmaImage,
+    featured: 5,
+    hasBurnedInName: true,
+  },
 }
 
 export const FALLBACK_SCHEME_IMAGE = fallbackImage
@@ -65,7 +91,14 @@ export function getFeaturedSchemeImages(): FeaturedSchemeImage[] {
     .flatMap(([slug, entry]) =>
       entry.featured === undefined
         ? []
-        : [{ slug, image: entry.image, featured: entry.featured }],
+        : [
+            {
+              slug,
+              image: entry.image,
+              featured: entry.featured,
+              hasBurnedInName: entry.hasBurnedInName,
+            },
+          ],
     )
     .sort((a, b) => a.featured - b.featured)
 }
