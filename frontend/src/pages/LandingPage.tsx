@@ -87,6 +87,7 @@ export function LandingPage() {
       image: entry.image,
       label: copy.label,
       alt: copy.alt,
+      hasBurnedInName: entry.hasBurnedInName,
     }
   })
 

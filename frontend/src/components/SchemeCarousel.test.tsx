@@ -2,6 +2,9 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { DICTIONARIES } from '../i18n/dictionary'
+import { LanguageProvider } from '../i18n/LanguageProvider'
+import { useLanguage } from '../i18n/languageContext'
 import { SchemeCarousel } from './SchemeCarousel'
 import type { CarouselCard } from './SchemeCarousel'
 
@@ -69,7 +72,44 @@ function stubReducedMotion(initial: boolean) {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  window.sessionStorage.clear()
 })
+
+/**
+ * Minimal consumer of the language context: builds one card from the active
+ * dictionary, so a language switch updates the card exactly as LandingPage
+ * does. Nothing here translates scheme names; they stay as recorded.
+ */
+function TranslatedCardHarness() {
+  const { dict, setLanguage } = useLanguage()
+  const copy = dict.landing.featured['pm-kisan']
+  const card: CarouselCard = {
+    id: 'pm-kisan',
+    image: '/images/pm-kisan.webp',
+    alt: copy.alt,
+    label: copy.label,
+    hasBurnedInName: false,
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => setLanguage('en')}>
+        English
+      </button>
+      <button type="button" onClick={() => setLanguage('hi')}>
+        हिन्दी
+      </button>
+      <SchemeCarousel
+        eyebrow={dict.landing.carousel.eyebrow}
+        heading={dict.landing.carousel.heading}
+        cards={[card]}
+        previousLabel=""
+        nextLabel=""
+        goToLabel=""
+      />
+    </>
+  )
+}
 
 describe('SchemeCarousel', () => {
   it('shows the heading and every card image without carousel controls', () => {
@@ -283,6 +323,104 @@ describe('SchemeCarousel', () => {
     expect(
       screen.getByRole('group', { name: 'Featured schemes' }),
     ).toHaveAttribute('data-loop', 'false')
+  })
+
+  it('renders a visible scheme label when the artwork has no burned-in name', () => {
+    const { container } = render(
+      <SchemeCarousel
+        {...baseProps}
+        cards={makeCards(1).map((card) => ({
+          ...card,
+          hasBurnedInName: false,
+        }))}
+      />,
+    )
+    const overlay = container.querySelector(
+      '.scheme-slide[data-duplicate="false"] .scheme-slide__label--overlay',
+    )
+
+    expect(overlay).not.toBeNull()
+    expect(overlay).toHaveTextContent('Scheme 01')
+    // The overlay is decoration; the figure still owns the accessible name.
+    expect(overlay).toHaveAttribute('aria-hidden', 'true')
+    expect(
+      screen.getAllByRole('figure', { name: 'Scheme 01' }),
+    ).toHaveLength(1)
+  })
+
+  it('omits the visible label when the artwork already shows the name', () => {
+    const { container } = render(
+      <SchemeCarousel
+        {...baseProps}
+        cards={makeCards(1).map((card) => ({
+          ...card,
+          hasBurnedInName: true,
+        }))}
+      />,
+    )
+
+    expect(
+      container.querySelector('.scheme-slide__label--overlay'),
+    ).toBeNull()
+    // The assistive-only caption remains, and it names the figure once.
+    expect(
+      container.querySelector('.scheme-slide__label'),
+    ).toHaveTextContent('Scheme 01')
+    expect(
+      screen.getAllByRole('figure', { name: 'Scheme 01' }),
+    ).toHaveLength(1)
+  })
+
+  it('exposes the name once through the button when a card is selectable', () => {
+    const onSelect = vi.fn()
+    render(
+      <SchemeCarousel
+        {...baseProps}
+        cards={makeCards(2).map((card) => ({
+          ...card,
+          hasBurnedInName: false,
+          onSelect,
+        }))}
+      />,
+    )
+
+    expect(
+      screen.getAllByRole('button', { name: 'Scheme 01' }),
+    ).toHaveLength(1)
+    // A button card has no figcaption, so the figure adds no second name.
+    expect(
+      screen.queryByRole('figure', { name: 'Scheme 01' }),
+    ).toBeNull()
+  })
+
+  it('reads the visible label and alt from the active language dictionary', async () => {
+    const user = userEvent.setup()
+    window.sessionStorage.clear()
+    const { container } = render(
+      <LanguageProvider>
+        <TranslatedCardHarness />
+      </LanguageProvider>,
+    )
+
+    const overlay = () =>
+      container.querySelector('.scheme-slide__label--overlay')
+
+    expect(overlay()).toHaveTextContent(
+      DICTIONARIES.en.landing.featured['pm-kisan'].label,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'हिन्दी' }))
+
+    // Recorded scheme names stay English in every language (see
+    // FeaturedSchemeCopy), so the label tracks the active dictionary key
+    // while the translated alt proves the switch really happened.
+    expect(overlay()).toHaveTextContent(
+      DICTIONARIES.hi.landing.featured['pm-kisan'].label,
+    )
+    expect(screen.getByRole('img')).toHaveAttribute(
+      'alt',
+      DICTIONARIES.hi.landing.featured['pm-kisan'].alt,
+    )
   })
 
   it('sets explicit intrinsic dimensions on every slide image', () => {

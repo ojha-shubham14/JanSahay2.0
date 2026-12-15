@@ -7,6 +7,11 @@ export interface CarouselCard {
   alt: string
   /** Scheme name. Rendered as the card's accessible name. */
   label: string
+  /**
+   * True when the artwork already shows the scheme name. Absent or false
+   * renders the visible overlay label; true suppresses it.
+   */
+  hasBurnedInName?: boolean
   onSelect?: () => void
 }
 
@@ -96,6 +101,7 @@ export function SchemeCarousel({
     duplicate: boolean,
   ): ReactElement => {
     const interactive = Boolean(card.onSelect) && !duplicate
+    const showVisibleLabel = !card.hasBurnedInName
     const captionId = `${captionPrefix}-${duplicate ? 'copy' : 'set'}-${card.id}`
 
     const media = (
@@ -138,6 +144,16 @@ export function SchemeCarousel({
           ) : (
             media
           )}
+          {showVisibleLabel ? (
+            // Decoration only: the figure or button owns the accessible name,
+            // so the scheme is never announced twice.
+            <span
+              className="scheme-slide__label scheme-slide__label--overlay"
+              aria-hidden="true"
+            >
+              {card.label}
+            </span>
+          ) : null}
         </div>
         {interactive ? null : (
           <figcaption

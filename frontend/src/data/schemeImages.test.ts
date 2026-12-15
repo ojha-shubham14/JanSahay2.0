@@ -60,6 +60,17 @@ describe('schemeImages', () => {
     )
   })
 
+  it('records whether each approved image has the scheme name burned in', () => {
+    const featured = getFeaturedSchemeImages()
+
+    for (const entry of featured) {
+      expect(entry.hasBurnedInName).toBe(true)
+    }
+    for (const entry of Object.values(SCHEME_IMAGES)) {
+      expect(typeof entry.hasBurnedInName).toBe('boolean')
+    }
+  })
+
   it('has a concrete fallback image', () => {
     expect(FALLBACK_SCHEME_IMAGE.trim()).not.toBe('')
   })

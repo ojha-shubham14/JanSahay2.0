@@ -504,12 +504,45 @@
 }
 
 .scheme-slide__frame {
+  position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
   border: 0;
   border-radius: 0;
   background: var(--carousel-pink);
+}
+
+/*
+ * Visible scheme name for artwork without a burned-in title. White on a fixed
+ * dark scrim: the scrim is dark enough to keep white text above 4.5:1 even
+ * over a white photo, and it uses no theme tokens, so light and dark themes
+ * render it identically (no theme-specific override can weaken it).
+ */
+.scheme-slide__label--overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  padding: calc(var(--band-unit) * 2.8) calc(var(--band-unit) * 1) calc(var(--band-unit) * 0.9);
+  background: linear-gradient(
+    0deg,
+    rgba(9, 4, 24, 0.9) 0%,
+    rgba(9, 4, 24, 0.74) 35%,
+    rgba(9, 4, 24, 0) 100%
+  );
+  color: #ffffff;
+  font-size: clamp(1rem, calc(var(--band-unit) * 1.5), 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+  text-align: left;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  /* Clicks fall through to the card image or its button. */
+  pointer-events: none;
 }
 
 /*
