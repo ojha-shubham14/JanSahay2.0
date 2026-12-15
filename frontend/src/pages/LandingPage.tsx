@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { getCategoryGroups, toErrorMessage } from '../api/client'
 import type { CategoryGroup } from '../api/types'
 import { ChoiceCard } from '../components/ChoiceCard'
-import { GlowCursor } from '../components/GlowCursor'
 import { SchemeCarousel } from '../components/SchemeCarousel'
 import { TypewriterText } from '../components/TypewriterText'
 import { getFeaturedSchemeImages } from '../data/schemeImages'
@@ -93,8 +92,6 @@ export function LandingPage() {
 
   return (
     <div className="landing">
-      <GlowCursor />
-
       <SchemeCarousel
         eyebrow={dict.landing.carousel.eyebrow}
         heading={dict.landing.carousel.heading}
