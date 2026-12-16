@@ -241,7 +241,7 @@ export function MatchResults({
     const stageActive = phase === 'ring' || phase === 'settle'
     return (
       <section
-        className="match-group"
+        className="match-group match-group--matches"
         aria-labelledby="match-group-matches"
       >
         <h3 id="match-group-matches" className="match-group__title">

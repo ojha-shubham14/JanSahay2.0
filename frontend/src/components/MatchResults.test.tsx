@@ -229,6 +229,21 @@ describe('MatchResults disclosure', () => {
     expect(nonMatchingSection()).toHaveAttribute('hidden')
   })
 
+  it('marks only the matches group for the green card layout', () => {
+    renderResults()
+
+    const matches = screen.getByRole('region', {
+      name: MATCH_COPY.outcomeGroups.matches,
+    })
+    const unknown = screen.getByRole('region', {
+      name: MATCH_COPY.outcomeGroups.unknown,
+    })
+
+    expect(matches).toHaveClass('match-group--matches')
+    expect(unknown).not.toHaveClass('match-group--matches')
+    expect(nonMatchingSection()).not.toHaveClass('match-group--matches')
+  })
+
   it('shows one Explore button on matched cards instead of Explore Scheme', () => {
     renderResults()
 
