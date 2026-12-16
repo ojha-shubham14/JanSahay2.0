@@ -378,4 +378,39 @@ describe('CustomCursor theme styles', () => {
     expect(wrapperRule).toMatch(/--cursor-ink:\s*#dcffe8\b/i)
     expect(ballRule).toMatch(/mix-blend-mode:\s*difference\b/i)
   })
+
+  it('uses one scale token: 2.5 for light hover, 4 for dark', () => {
+    const lightRule = cssRuleBody("html[data-theme='light'] .custom-cursor")
+    const baseRule = cssRuleBody('.custom-cursor')
+    const hoverRule = cssRuleBody(
+      ".custom-cursor[data-hover='true'] .custom-cursor__ball--big .custom-cursor__dot",
+    )
+
+    expect(lightRule).toMatch(/--cursor-hover-scale:\s*2\.5\b/)
+    expect(baseRule).toMatch(/--cursor-hover-scale:\s*4\b/)
+    expect(hoverRule).toMatch(
+      /transform:\s*scale\(var\(--cursor-hover-scale\)\)/,
+    )
+  })
+
+  it('keeps the light-mode non-hover disc solid and full size', () => {
+    const dotRule = cssRuleBody('.custom-cursor__dot')
+
+    expect(dotRule).toMatch(/background:\s*var\(--cursor-ink\)/)
+    expect(dotRule).toMatch(/outline:\s*2px solid transparent\b/)
+    expect(dotRule).not.toMatch(/\bborder:/)
+    expect(dotRule).not.toMatch(/background-color:\s*rgb\(/)
+  })
+
+  it('turns the light-mode hover disc into a translucent rose ring', () => {
+    const hoverRule = cssRuleBody(
+      "html[data-theme='light'] .custom-cursor[data-hover='true'] .custom-cursor__ball--big .custom-cursor__dot",
+    )
+    const dotRule = cssRuleBody('.custom-cursor__dot')
+
+    expect(hoverRule).toMatch(/background-color:\s*rgb\(168 50 114 \/ 18%\)/)
+    expect(hoverRule).toMatch(/outline-color:\s*#a83272\b/i)
+    expect(dotRule).toMatch(/transition:[^;]*background-color/)
+    expect(dotRule).toMatch(/transition:[^;]*outline-color/)
+  })
 })
