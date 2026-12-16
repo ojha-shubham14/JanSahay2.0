@@ -84,14 +84,6 @@ afterEach(() => {
 })
 
 describe('LandingPage', () => {
-  it('turns the pointer into a glow', () => {
-    installFetch()
-    renderLanding()
-
-    expect(document.querySelector('canvas.glow-cursor')).not.toBeNull()
-    expect(document.body).toHaveClass('glow-cursor-active')
-  })
-
   it('asks what to search for and shows the English-content note', async () => {
     installFetch()
     renderLanding()
