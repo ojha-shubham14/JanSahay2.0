@@ -127,6 +127,8 @@ export interface MatchCopy {
   noResults: string
   noMatches: string
   exploreScheme: string
+  explore: string
+  viewSchemePage: string
   showNonMatching: string
   hideNonMatching: string
   rulesHeading: string
@@ -197,6 +199,8 @@ export const matchStrings: MatchCopy = {
   noResults: 'No programs are recorded yet.',
   noMatches: 'No schemes match the recorded draft rules yet.',
   exploreScheme: 'Explore Scheme',
+  explore: 'Explore',
+  viewSchemePage: 'View full scheme page',
   showNonMatching: "See schemes that don't match",
   hideNonMatching: "Hide schemes that don't match",
   rulesHeading: 'Recorded draft rules checked',
