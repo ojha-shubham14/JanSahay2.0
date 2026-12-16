@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { CustomCursor } from './components/CustomCursor'
 import { IntroAnimation } from './components/IntroAnimation'
 import { Header } from './components/Header'
 import { LanguageGate } from './components/LanguageGate'
@@ -77,6 +78,8 @@ function AppShell() {
 
   return (
     <main className="page">
+      <CustomCursor />
+
       {showHeader && <Header path={path} />}
 
       {content}

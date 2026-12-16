@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { getCategoryGroups, toErrorMessage } from '../api/client'
 import type { CategoryGroup } from '../api/types'
 import { ChoiceCard } from '../components/ChoiceCard'
-import { CustomCursor } from '../components/CustomCursor'
 import { SchemeCarousel } from '../components/SchemeCarousel'
 import { TypewriterText } from '../components/TypewriterText'
 import { getFeaturedSchemeImages } from '../data/schemeImages'
@@ -92,86 +91,82 @@ export function LandingPage() {
   })
 
   return (
-    <>
-      <CustomCursor />
+    <div className="landing">
+      <SchemeCarousel
+        eyebrow={dict.landing.carousel.eyebrow}
+        heading={dict.landing.carousel.heading}
+        cards={featuredCards}
+      />
 
-      <div className="landing">
-        <SchemeCarousel
-          eyebrow={dict.landing.carousel.eyebrow}
-          heading={dict.landing.carousel.heading}
-          cards={featuredCards}
+      <h1 className="landing__heading" aria-label={dict.landing.heading}>
+        <span className="landing__heading-question" aria-hidden="true">
+          {dict.landing.heading}
+        </span>
+        <TypewriterText
+          phrases={dict.landing.typewriterPhrases}
+          staticText={dict.landing.typewriterPhrases[0]}
+          className="landing__heading-word"
         />
+      </h1>
 
-        <h1 className="landing__heading" aria-label={dict.landing.heading}>
-          <span className="landing__heading-question" aria-hidden="true">
-            {dict.landing.heading}
-          </span>
-          <TypewriterText
-            phrases={dict.landing.typewriterPhrases}
-            staticText={dict.landing.typewriterPhrases[0]}
-            className="landing__heading-word"
-          />
-        </h1>
-
-        <div className="landing__choices">
-          <ChoiceCard
-            title={dict.landing.schemesTitle}
-            description={dict.landing.schemesBody}
+      <div className="landing__choices">
+        <ChoiceCard
+          title={dict.landing.schemesTitle}
+          description={dict.landing.schemesBody}
+        >
+          <label className="landing__label" htmlFor="landing-category">
+            {dict.landing.categoryLabel}
+          </label>
+          <select
+            className="landing__select"
+            id="landing-category"
+            value={selected}
+            onChange={(event) => {
+              setSelected(event.target.value as CategoryCode | '')
+              setProblem(null)
+            }}
           >
-            <label className="landing__label" htmlFor="landing-category">
-              {dict.landing.categoryLabel}
-            </label>
-            <select
-              className="landing__select"
-              id="landing-category"
-              value={selected}
-              onChange={(event) => {
-                setSelected(event.target.value as CategoryCode | '')
-                setProblem(null)
-              }}
-            >
-              <option value="">{dict.landing.categoryPlaceholder}</option>
-              {CATEGORY_CODES.map((code) => (
-                <option key={code} value={code}>
-                  {dict.landing.categories[code]}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="button"
-              onClick={handleContinue}
-              disabled={!canContinue}
-            >
-              {dict.landing.continueLabel}
-            </button>
-            {groupsState.status === 'loading' && (
-              <p className="landing__note" role="status">
-                {dict.landing.loading}
-              </p>
-            )}
-            {groupsState.status === 'error' && (
-              <p className="landing__error" role="alert">
-                {groupsState.message}
-              </p>
-            )}
-            {problem !== null && (
-              <p className="landing__error" role="alert">
-                {problem}
-              </p>
-            )}
-          </ChoiceCard>
+            <option value="">{dict.landing.categoryPlaceholder}</option>
+            {CATEGORY_CODES.map((code) => (
+              <option key={code} value={code}>
+                {dict.landing.categories[code]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="button"
+            onClick={handleContinue}
+            disabled={!canContinue}
+          >
+            {dict.landing.continueLabel}
+          </button>
+          {groupsState.status === 'loading' && (
+            <p className="landing__note" role="status">
+              {dict.landing.loading}
+            </p>
+          )}
+          {groupsState.status === 'error' && (
+            <p className="landing__error" role="alert">
+              {groupsState.message}
+            </p>
+          )}
+          {problem !== null && (
+            <p className="landing__error" role="alert">
+              {problem}
+            </p>
+          )}
+        </ChoiceCard>
 
-          <ChoiceCard
-            title={dict.landing.comingSoonTitle}
-            description={dict.landing.comingSoonBody}
-            badge={dict.landing.comingSoonBadge}
-            disabled
-          />
-        </div>
-
-        <p className="landing__english-note">{dict.landing.englishNote}</p>
+        <ChoiceCard
+          title={dict.landing.comingSoonTitle}
+          description={dict.landing.comingSoonBody}
+          badge={dict.landing.comingSoonBadge}
+          disabled
+        />
       </div>
-    </>
+
+      <p className="landing__english-note">{dict.landing.englishNote}</p>
+    </div>
   )
 }

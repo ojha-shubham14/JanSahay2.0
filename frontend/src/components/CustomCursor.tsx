@@ -4,8 +4,8 @@ import type { ReactElement } from 'react'
 /**
  * Two discs that trail the pointer: a 30 px lead with roughly 0.4 s of lag and
  * a 10 px dot with roughly 0.1 s. The lead grows to 4x over interactive
- * elements. It is decorative, so it only mounts for a hovering fine pointer,
- * never under reduced motion, and only the landing page renders it.
+ * elements. It is decorative, so it only mounts for a hovering fine pointer
+ * and never under reduced motion. AppShell renders it once for every route.
  */
 
 const HOVER_TARGET =

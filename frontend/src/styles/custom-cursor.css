@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------
-   Two-ball cursor (landing page only).
+   Two-ball cursor (mounted once by AppShell, on every route).
 
    Each ball is a fixed element so it can blend with the page; the
    wrapper only carries the hover flag. JS moves the outer ball with
@@ -10,6 +10,23 @@
 .custom-cursor {
   /* One scoped token, like the carousel band. Never added to @theme. */
   --cursor-ink: #dcffe8;
+}
+
+/*
+ * Light mode swaps the difference blend for an opaque deep rose: the
+ * difference result turned green over the pastel page. The lead disc stays
+ * solid, and the dot multiplies the same rose into a darker centre.
+ */
+html[data-theme='light'] .custom-cursor {
+  --cursor-ink: #a83272;
+}
+
+html[data-theme='light'] .custom-cursor__ball--big {
+  mix-blend-mode: normal;
+}
+
+html[data-theme='light'] .custom-cursor__ball--small {
+  mix-blend-mode: multiply;
 }
 
 .custom-cursor__ball {

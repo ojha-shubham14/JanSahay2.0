@@ -1,7 +1,17 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CustomCursor } from './CustomCursor'
+
+/** Vitest stubs CSS imports, so the theme tokens are read from the source. */
+const cursorCss = readFileSync(
+  resolve(process.cwd(), 'src/styles/custom-cursor.css'),
+  'utf8',
+)
 
 interface MediaOptions {
   hover?: boolean
@@ -323,5 +333,49 @@ describe('CustomCursor', () => {
 
     expect(container.querySelector('.custom-cursor')).toBeNull()
     expect(document.body).not.toHaveClass('custom-cursor-active')
+  })
+})
+
+/** Read one raw CSS rule body, so the theme tokens are asserted at the source. */
+function cssRuleBody(selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(cursorCss)
+  if (match === null) {
+    throw new Error(`CSS rule not found: ${selector}`)
+  }
+  return match[1]
+}
+
+describe('CustomCursor theme styles', () => {
+  it('paints the light-mode cursor in solid deep rose', () => {
+    const wrapperRule = cssRuleBody("html[data-theme='light'] .custom-cursor")
+
+    expect(wrapperRule).toMatch(/--cursor-ink:\s*#a83272\b/i)
+  })
+
+  it('keeps the light-mode lead disc solid rather than difference-blended', () => {
+    const leadRule = cssRuleBody(
+      "html[data-theme='light'] .custom-cursor__ball--big",
+    )
+
+    expect(leadRule).toMatch(/mix-blend-mode:\s*normal\b/i)
+    expect(leadRule).not.toMatch(/mix-blend-mode:\s*difference\b/i)
+  })
+
+  it('multiplies the light-mode dot into a darker rose centre', () => {
+    const dotRule = cssRuleBody(
+      "html[data-theme='light'] .custom-cursor__ball--small",
+    )
+
+    expect(dotRule).toMatch(/mix-blend-mode:\s*multiply\b/i)
+    expect(dotRule).not.toMatch(/mix-blend-mode:\s*difference\b/i)
+  })
+
+  it('keeps the dark-mode ink and difference blending unchanged', () => {
+    const wrapperRule = cssRuleBody('.custom-cursor')
+    const ballRule = cssRuleBody('.custom-cursor__ball')
+
+    expect(wrapperRule).toMatch(/--cursor-ink:\s*#dcffe8\b/i)
+    expect(ballRule).toMatch(/mix-blend-mode:\s*difference\b/i)
   })
 })
