@@ -291,6 +291,10 @@ const hi: Dictionary = {
     noResults: 'अभी कोई कार्यक्रम दर्ज नहीं है।',
     noMatches: 'अभी कोई योजना दर्ज ड्राफ़्ट नियमों से मेल नहीं खाती।',
     exploreScheme: 'योजना देखें',
+    // TODO: translate — draft translation, needs native review.
+    explore: 'देखें',
+    // TODO: translate — draft translation, needs native review.
+    viewSchemePage: 'पूरा योजना पृष्ठ देखें',
     showNonMatching: 'मेल न खाने वाली योजनाएँ देखें',
     hideNonMatching: 'मेल न खाने वाली योजनाएँ छिपाएँ',
     rulesHeading: 'जाँचे गए दर्ज ड्राफ़्ट नियम',
@@ -447,6 +451,10 @@ const kn: Dictionary = {
     noResults: 'ಇನ್ನೂ ಯಾವುದೇ ಕಾರ್ಯಕ್ರಮಗಳು ದಾಖಲಾಗಿಲ್ಲ.',
     noMatches: 'ಇನ್ನೂ ಯಾವುದೇ ಯೋಜನೆ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವುದಿಲ್ಲ.',
     exploreScheme: 'ಯೋಜನೆ ನೋಡಿ',
+    // TODO: translate — draft translation, needs native review.
+    explore: 'ನೋಡಿ',
+    // TODO: translate — draft translation, needs native review.
+    viewSchemePage: 'ಪೂರ್ಣ ಯೋಜನೆ ಪುಟವನ್ನು ನೋಡಿ',
     showNonMatching: 'ಹೊಂದದ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ',
     hideNonMatching: 'ಹೊಂದದ ಯೋಜನೆಗಳನ್ನು ಮರೆಮಾಡಿ',
     rulesHeading: 'ಪರಿಶೀಲಿಸಿದ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳು',
@@ -602,6 +610,10 @@ const ta: Dictionary = {
     noResults: 'இன்னும் திட்டங்கள் எதுவும் பதிவு செய்யப்படவில்லை.',
     noMatches: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் இன்னும் எந்தத் திட்டமும் பொருந்தவில்லை.',
     exploreScheme: 'திட்டத்தைப் பார்க்கவும்',
+    // TODO: translate — draft translation, needs native review.
+    explore: 'பார்க்கவும்',
+    // TODO: translate — draft translation, needs native review.
+    viewSchemePage: 'முழு திட்டப் பக்கத்தைப் பார்க்கவும்',
     showNonMatching: 'பொருந்தாத திட்டங்களைப் பார்க்கவும்',
     hideNonMatching: 'பொருந்தாத திட்டங்களை மறைக்கவும்',
     rulesHeading: 'மதிப்பாய்வு செய்யப்பட்ட பதிவு வரைவு விதிகள்',
@@ -757,6 +769,10 @@ const te: Dictionary = {
     noResults: 'ఇంకా ఏ కార్యక్రమాలు నమోదు చేయబడలేదు.',
     noMatches: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో ఇంకా ఏ పథకం సరిపోలలేదు.',
     exploreScheme: 'పథకాన్ని చూడండి',
+    // TODO: translate — draft translation, needs native review.
+    explore: 'చూడండి',
+    // TODO: translate — draft translation, needs native review.
+    viewSchemePage: 'పూర్తి పథకం పేజీని చూడండి',
     showNonMatching: 'సరిపోలని పథకాలను చూడండి',
     hideNonMatching: 'సరిపోలని పథకాలను దాచండి',
     rulesHeading: 'తనిఖీ చేసిన నమోదు డ్రాఫ్ట్ నియమాలు',

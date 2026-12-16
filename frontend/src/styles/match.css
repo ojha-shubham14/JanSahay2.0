@@ -172,10 +172,44 @@
 }
 
 .match-results {
+  --match-card-width: 352px;
+  --match-card-image-max-height: 360px;
+  --match-green-card: #f2fbf5;
+  --match-green-card-tint: #e4f5ea;
+  --match-green-line: #b9dec7;
+  --match-green-line-strong: #79bf95;
+  --match-green-ink: #123525;
+  --match-green-muted: #3f6752;
+  --match-green-accent: #2f7d55;
+  --match-green-accent-strong: #1f6241;
+  --match-green-pill: #d9f0e2;
+  --match-green-pill-hover: #c7e8d4;
+  --match-green-pill-active: #b4dfc4;
+  --match-green-pill-disabled: #e4f5ea;
+  --match-green-shadow: 0 1px 3px rgb(23 66 43 / 10%),
+    0 2px 6px rgb(23 66 43 / 8%), 0 13px 14px -6px rgb(23 66 43 / 18%);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   overflow-x: clip;
+}
+
+html[data-theme='dark'] .match-results {
+  --match-green-card: #0f2118;
+  --match-green-card-tint: #163023;
+  --match-green-line: #2f523d;
+  --match-green-line-strong: #5b9a73;
+  --match-green-ink: #e8f7ee;
+  --match-green-muted: #b7d6c3;
+  --match-green-accent: #9fe0b8;
+  --match-green-accent-strong: #c4f0d4;
+  --match-green-pill: #1a3a29;
+  --match-green-pill-hover: #234b35;
+  --match-green-pill-active: #2c5b41;
+  --match-green-pill-disabled: #163023;
+  --match-green-shadow: 0 1px 3px rgb(0 0 0 / 45%),
+    0 2px 6px rgb(0 0 0 / 40%), 0 13px 14px -6px rgb(0 0 0 / 55%);
 }
 
 .match-results__heading {
@@ -284,6 +318,18 @@
   min-width: 0;
 }
 
+.match-card__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  box-sizing: border-box;
+  object-fit: cover;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-inner);
+  background: var(--color-neutral-soft);
+}
+
 .match-card__header {
   display: flex;
   flex-direction: column;
@@ -344,6 +390,156 @@
   align-self: center;
   margin-inline: auto;
   min-height: 44px;
+}
+
+.match-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.match-card__details[hidden] {
+  display: none;
+}
+
+.match-card__details-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.match-card__view-scheme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  text-align: center;
+  text-decoration: none;
+}
+
+/*
+ * Matched cards use a fixed-width, wrapping grid so opening one card never
+ * stretches its neighbours. The soft green palette is scoped to .match-results
+ * and only painted on .match-card--matched.
+ */
+.match-group--matches .match-group__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.match-group--matches .match-group__item {
+  flex: 0 1 var(--match-card-width);
+  max-width: var(--match-card-width);
+  align-items: flex-start;
+}
+
+.match-card--matched {
+  max-width: var(--match-card-width);
+  height: auto;
+  align-self: flex-start;
+  background: var(--match-green-card);
+  border-color: var(--match-green-line);
+  box-shadow: var(--match-green-shadow);
+  color: var(--match-green-ink);
+}
+
+.match-card--matched .match-card__name {
+  color: var(--match-green-ink);
+}
+
+.match-card--matched .match-card__image {
+  border-color: var(--match-green-line);
+  background: var(--match-green-card-tint);
+}
+
+.match-card--matched .match-card__reason,
+.match-card--matched .match-card__note,
+.match-card--matched .match-card__rules-title {
+  color: var(--match-green-muted);
+}
+
+.match-card--matched .match-card__details,
+.match-card--matched .match-card__rules {
+  border-top-color: var(--match-green-line);
+}
+
+.match-card--matched .match-rule {
+  border-left-color: var(--match-green-line-strong);
+}
+
+.match-card--matched .match-rule--muted {
+  border-left-color: var(--match-green-line);
+  color: var(--match-green-muted);
+}
+
+.match-card--matched .tag {
+  background: var(--match-green-card-tint);
+  color: var(--match-green-muted);
+}
+
+.match-card--matched .tag--exclusion {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.match-card--matched .match-card__explore,
+.match-card--matched .match-card__view-scheme {
+  min-height: 44px;
+  background: var(--match-green-pill);
+  border-color: var(--match-green-line-strong);
+  color: var(--match-green-ink);
+}
+
+.match-card--matched .match-card__explore:hover:not(:disabled),
+.match-card--matched .match-card__view-scheme:hover {
+  background: var(--match-green-pill-hover);
+  border-color: var(--match-green-accent);
+}
+
+.match-card--matched .match-card__explore:active:not(:disabled),
+.match-card--matched .match-card__view-scheme:active {
+  background: var(--match-green-pill-active);
+  border-color: var(--match-green-accent-strong);
+}
+
+.match-card--matched .match-card__explore:disabled {
+  background: var(--match-green-pill-disabled);
+  border-color: var(--match-green-line);
+  color: var(--match-green-muted);
+  box-shadow: none;
+  transform: none;
+}
+
+.match-card--matched .match-card__explore:disabled:hover {
+  background: var(--match-green-pill-disabled);
+  border-color: var(--match-green-line);
+  box-shadow: none;
+  transform: none;
+}
+
+#match-group-matches ~ .match-group__stage .match-card--matched .match-card__outcome,
+#match-group-matches ~ .match-group__list .match-card--matched .match-card__outcome {
+  color: var(--match-green-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card--matched,
+  .match-card--matched .match-card__explore,
+  .match-card--matched .match-card__view-scheme {
+    transition: none;
+    animation: none;
+  }
+
+  .match-card--matched:hover {
+    transform: none;
+  }
 }
 
 .match-card__outcome {
@@ -451,6 +647,27 @@
   .match-group__list {
     grid-template-columns: 1fr;
     gap: var(--space-3);
+  }
+
+  .match-group--matches .match-group__item {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  /* Settled matched artwork spans the card edge to edge on phones. */
+  .match-group--matches .match-card--matched:not(.match-card--ring) .match-card__image {
+    width: calc(100% + var(--card-pad) + var(--card-pad));
+    max-width: none;
+    max-height: var(--match-card-image-max-height);
+    margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0;
+    border: 0;
+    border-bottom: 1px solid var(--match-green-line);
+    border-radius: calc(var(--radius-card) - 1px)
+      calc(var(--radius-card) - 1px) 0 0;
+  }
+
+  .match-group--matches .match-card__explore--centered {
+    min-height: 44px;
   }
 }
 

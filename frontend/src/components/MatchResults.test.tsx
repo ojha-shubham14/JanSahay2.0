@@ -81,12 +81,31 @@ function nonMatchingSection(): HTMLElement {
   return section
 }
 
+function stubReducedMotion(): void {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    })),
+  )
+}
+
 beforeEach(() => {
+  stubReducedMotion()
   window.localStorage.clear()
   window.sessionStorage.clear()
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   window.localStorage.clear()
   window.sessionStorage.clear()
 })
@@ -210,15 +229,44 @@ describe('MatchResults disclosure', () => {
     expect(nonMatchingSection()).toHaveAttribute('hidden')
   })
 
-  it('centres the Explore Scheme link in each matched card', () => {
+  it('marks only the matches group for the green card layout', () => {
     renderResults()
 
-    expect(
-      screen.getByRole('link', { name: MATCH_COPY.exploreScheme }),
-    ).toHaveClass('match-card__explore--centered')
+    const matches = screen.getByRole('region', {
+      name: MATCH_COPY.outcomeGroups.matches,
+    })
+    const unknown = screen.getByRole('region', {
+      name: MATCH_COPY.outcomeGroups.unknown,
+    })
+
+    expect(matches).toHaveClass('match-group--matches')
+    expect(unknown).not.toHaveClass('match-group--matches')
+    expect(nonMatchingSection()).not.toHaveClass('match-group--matches')
   })
 
-  it('offers Explore Scheme only on matched cards', async () => {
+  it('shows one Explore button on matched cards instead of Explore Scheme', () => {
+    renderResults()
+
+    const matchesCard = screen
+      .getByRole('heading', { level: 4, name: MATCH_NAME })
+      .closest('article')
+    expect(matchesCard).not.toBeNull()
+    const card = matchesCard as HTMLElement
+    const explore = within(card).getByRole('button', {
+      name: MATCH_COPY.explore,
+    })
+
+    expect(explore).toBeEnabled()
+    expect(explore).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      within(card).queryByRole('link', { name: MATCH_COPY.exploreScheme }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(card).queryByRole('link', { name: MATCH_COPY.viewSchemePage }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('opens the full scheme page link only after a matched card is explored', async () => {
     const user = userEvent.setup()
     renderResults()
 
@@ -226,9 +274,14 @@ describe('MatchResults disclosure', () => {
       .getByRole('heading', { level: 4, name: MATCH_NAME })
       .closest('article')
     expect(matchesCard).not.toBeNull()
+    const matches = matchesCard as HTMLElement
+    await user.click(
+      within(matches).getByRole('button', { name: MATCH_COPY.explore }),
+    )
+
     expect(
-      within(matchesCard as HTMLElement).getByRole('link', {
-        name: MATCH_COPY.exploreScheme,
+      within(matches).getByRole('link', {
+        name: MATCH_COPY.viewSchemePage,
       }),
     ).toHaveAttribute('href', '/schemes/1')
 
@@ -237,8 +290,13 @@ describe('MatchResults disclosure', () => {
       .closest('article')
     expect(unknownCard).not.toBeNull()
     expect(
+      within(unknownCard as HTMLElement).queryByRole('button', {
+        name: MATCH_COPY.explore,
+      }),
+    ).not.toBeInTheDocument()
+    expect(
       within(unknownCard as HTMLElement).queryByRole('link', {
-        name: MATCH_COPY.exploreScheme,
+        name: MATCH_COPY.viewSchemePage,
       }),
     ).not.toBeInTheDocument()
 
@@ -253,8 +311,13 @@ describe('MatchResults disclosure', () => {
       .closest('article')
     expect(noMatchCard).not.toBeNull()
     expect(
+      within(noMatchCard as HTMLElement).queryByRole('button', {
+        name: MATCH_COPY.explore,
+      }),
+    ).not.toBeInTheDocument()
+    expect(
       within(noMatchCard as HTMLElement).queryByRole('link', {
-        name: MATCH_COPY.exploreScheme,
+        name: MATCH_COPY.viewSchemePage,
       }),
     ).not.toBeInTheDocument()
   })

@@ -1,6 +1,6 @@
 import { createRef } from 'react'
 
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -260,6 +260,8 @@ describe.each(TRANSLATED_CODES)(
       ).toBeInTheDocument()
       expect(dict.match.resultsHeading).not.toBe(english.match.resultsHeading)
 
+      fireEvent.pointerDown(document.body)
+
       await user.click(
         screen.getByRole('button', {
           name: `${dict.match.showNonMatching} (1)`,
@@ -321,11 +323,13 @@ describe.each(TRANSLATED_CODES)(
         .closest('article')
       expect(card).not.toBeNull()
       const cardWithin = within(card as HTMLElement)
+      const explore = cardWithin.getByRole('button', {
+        name: dict.match.explore,
+      })
+      await waitFor(() => expect(explore).toBeEnabled())
+      expect(dict.match.explore).not.toBe(english.match.explore)
 
-      // Rules after the first are collapsed behind Read more.
-      await user.click(
-        cardWithin.getByRole('button', { name: dict.match.readMore }),
-      )
+      await user.click(explore)
 
       const statuses = [
         'satisfied',
@@ -360,6 +364,14 @@ describe.each(TRANSLATED_CODES)(
       expect(cardWithin.getByText(DESCRIPTION_TWO)).toBeInTheDocument()
       expect(cardWithin.getByText(DESCRIPTION_THREE)).toBeInTheDocument()
       expect(cardWithin.getByText(DESCRIPTION_FOUR)).toBeInTheDocument()
+      expect(cardWithin.getAllByText(dict.match.cardNote)).toHaveLength(1)
+      expect(dict.match.cardNote).not.toBe(english.match.cardNote)
+      expect(
+        cardWithin.getByRole('link', { name: dict.match.viewSchemePage }),
+      ).toHaveAttribute('href', '/schemes/1')
+      expect(dict.match.viewSchemePage).not.toBe(
+        english.match.viewSchemePage,
+      )
       expect(screen.getAllByText(DRAFT_BADGE_TEXT).length).toBeGreaterThan(0)
 
       expect(

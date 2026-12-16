@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -107,6 +110,55 @@ describe('translated match copy', () => {
       for (const [path, english] of unused) {
         expect(entryAt(DICTIONARIES[code].match, path), `${code}.${path}`)
           .toBe(english)
+      }
+    }
+  })
+
+  it('defines the results Explore copy with draft translations', () => {
+    expect(DICTIONARIES.en.match.explore).toBe('Explore')
+    expect(DICTIONARIES.en.match.viewSchemePage).toBe('View full scheme page')
+
+    for (const code of LANGUAGE_CODES) {
+      const { explore, viewSchemePage } = DICTIONARIES[code].match
+      expect(explore.trim(), `${code}.explore`).not.toBe('')
+      expect(viewSchemePage.trim(), `${code}.viewSchemePage`).not.toBe('')
+
+      if (code !== 'en') {
+        expect(explore, code).not.toBe(DICTIONARIES.en.match.explore)
+        expect(viewSchemePage, code).not.toBe(
+          DICTIONARIES.en.match.viewSchemePage,
+        )
+      }
+
+      for (const text of [explore, viewSchemePage]) {
+        expect(
+          findForbiddenWordsInLanguage(text, code),
+          `${code}: ${text}`,
+        ).toEqual([])
+      }
+    }
+  })
+
+  it('flags the new hi/kn/ta/te strings as draft translations', () => {
+    const source = readFileSync(
+      resolve(process.cwd(), 'src/i18n/dictionary.ts'),
+      'utf8',
+    )
+
+    for (const code of ['hi', 'kn', 'ta', 'te']) {
+      const start = source.indexOf(`const ${code}: Dictionary = {`)
+      expect(start, code).toBeGreaterThan(-1)
+      const end = source.indexOf('\n}', start)
+      const lines = source.slice(start, end).split('\n')
+
+      for (const key of ['explore', 'viewSchemePage']) {
+        const index = lines.findIndex((line) =>
+          line.trimStart().startsWith(`${key}:`),
+        )
+        expect(index, `${code}.${key}`).toBeGreaterThan(0)
+        expect(lines[index - 1], `${code}.${key}`).toContain(
+          'draft translation, needs native review',
+        )
       }
     }
   })
