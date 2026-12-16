@@ -223,17 +223,69 @@ describe('MatchResults ring intro', () => {
     expect(root(container)).toHaveClass('match-results--settling')
   })
 
-  it('settles when focus enters a card', () => {
+  it('keeps Explore disabled and unfocusable until the ring intro finishes', () => {
     const { container } = renderResults(responseWithMatches(3))
 
-    const link = within(matchCards()[0]).getByRole('link', {
-      name: 'Matched Program 1',
+    const explores = matchCards().map((card) =>
+      within(card).getByRole('button', { name: MATCH_COPY.explore }),
+    )
+    for (const explore of explores) {
+      expect(explore).toBeDisabled()
+      explore.focus()
+      expect(explore).not.toHaveFocus()
+    }
+
+    settleByTimer()
+    for (const explore of explores) {
+      expect(explore).toBeDisabled()
+    }
+
+    act(() => {
+      fireEvent.transitionEnd(stage(container))
+    })
+    for (const explore of explores) {
+      expect(explore).toBeDisabled()
+    }
+
+    act(() => {
+      fireEvent.animationEnd(matchesList(container))
+    })
+    expect(root(container)).toHaveClass('match-results--done')
+    for (const explore of explores) {
+      expect(explore).toBeEnabled()
+    }
+  })
+
+  it('opens a restored card without reactivating the ring', () => {
+    const { container } = renderResults(responseWithMatches(2))
+
+    settleByTimer()
+    act(() => {
+      fireEvent.transitionEnd(stage(container))
     })
     act(() => {
-      link.focus()
+      fireEvent.animationEnd(matchesList(container))
     })
 
-    expect(root(container)).toHaveClass('match-results--settling')
+    const card = matchCards()[0]
+    const explore = within(card).getByRole('button', {
+      name: MATCH_COPY.explore,
+    })
+    expect(explore).toBeEnabled()
+
+    fireEvent.click(explore)
+
+    expect(explore).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      within(card).getByText('Match with recorded draft rules'),
+    ).toBeVisible()
+    expect(
+      within(card).getByRole('link', { name: MATCH_COPY.viewSchemePage }),
+    ).toHaveAttribute('href', '/schemes/1')
+    expect(root(container)).toHaveClass('match-results--done')
+    expect(root(container)).not.toHaveClass('match-results--ring')
+    expect(stage(container)).not.toHaveClass('match-group__stage--active')
+    expect(card).not.toHaveClass('match-card--ring')
   })
 
   it('pauses the ring at its current angle when settling', () => {

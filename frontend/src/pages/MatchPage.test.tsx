@@ -595,20 +595,24 @@ describe('MatchPage results', () => {
       .closest('article')
     expect(card).not.toBeNull()
     const cardWithin = within(card as HTMLElement)
+    const explore = cardWithin.getByRole('button', {
+      name: MATCH_COPY.explore,
+    })
+    await waitFor(() => expect(explore).toBeEnabled())
+    await user.click(explore)
 
-    // Rules after the first are collapsed behind Read more.
-    await user.click(
-      cardWithin.getByRole('button', { name: MATCH_COPY.readMore }),
-    )
-
+    expect(explore).toHaveAttribute('aria-expanded', 'true')
     expect(cardWithin.getByText('Match with recorded draft rules'))
-      .toBeInTheDocument()
+      .toBeVisible()
     expect(cardWithin.getByText('Checked 1 recorded draft rule(s).'))
-      .toBeInTheDocument()
-    expect(cardWithin.getByText('Draft · not verified')).toBeInTheDocument()
+      .toBeVisible()
+    expect(cardWithin.getByText('Draft · not verified')).toBeVisible()
     expect(cardWithin.getAllByText(MATCH_COPY.tags.mandatory)).toHaveLength(2)
     expect(
-      cardWithin.getByRole('link', { name: 'Match Program' }),
+      cardWithin.queryByRole('link', { name: 'Match Program' }),
+    ).not.toBeInTheDocument()
+    expect(
+      cardWithin.getByRole('link', { name: MATCH_COPY.viewSchemePage }),
     ).toHaveAttribute('href', '/schemes/1')
 
     const ruleItems = cardWithin.getAllByRole('listitem')
@@ -808,7 +812,7 @@ describe('MatchPage results', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('links Explore Scheme from matched programs only', async () => {
+  it('opens the full scheme link from matched cards only', async () => {
     installFetch({
       match: () =>
         Promise.resolve(
@@ -834,6 +838,7 @@ describe('MatchPage results', () => {
           }),
         ),
     })
+    const user = userEvent.setup()
     render(<MatchPage />)
 
     await submit()
@@ -845,9 +850,23 @@ describe('MatchPage results', () => {
       })
     ).closest('article')
     expect(matchesCard).not.toBeNull()
+    const matches = matchesCard as HTMLElement
     expect(
-      within(matchesCard as HTMLElement).getByRole('link', {
+      within(matches).queryByRole('link', {
         name: MATCH_COPY.exploreScheme,
+      }),
+    ).not.toBeInTheDocument()
+    const explore = within(matches).getByRole('button', {
+      name: MATCH_COPY.explore,
+    })
+    await waitFor(() => {
+      fireEvent.pointerDown(document.body)
+      expect(explore).toBeEnabled()
+    })
+    await user.click(explore)
+    expect(
+      within(matches).getByRole('link', {
+        name: MATCH_COPY.viewSchemePage,
       }),
     ).toHaveAttribute('href', '/schemes/1')
 
@@ -856,8 +875,33 @@ describe('MatchPage results', () => {
       .closest('article')
     expect(unknownCard).not.toBeNull()
     expect(
+      within(unknownCard as HTMLElement).queryByRole('button', {
+        name: MATCH_COPY.explore,
+      }),
+    ).not.toBeInTheDocument()
+    expect(
       within(unknownCard as HTMLElement).queryByRole('link', {
-        name: MATCH_COPY.exploreScheme,
+        name: MATCH_COPY.viewSchemePage,
+      }),
+    ).not.toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', {
+        name: `${MATCH_COPY.showNonMatching} (1)`,
+      }),
+    )
+    const noMatchCard = screen
+      .getByRole('heading', { level: 4, name: 'No Match Program' })
+      .closest('article')
+    expect(noMatchCard).not.toBeNull()
+    expect(
+      within(noMatchCard as HTMLElement).queryByRole('button', {
+        name: MATCH_COPY.explore,
+      }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(noMatchCard as HTMLElement).queryByRole('link', {
+        name: MATCH_COPY.viewSchemePage,
       }),
     ).not.toBeInTheDocument()
   })

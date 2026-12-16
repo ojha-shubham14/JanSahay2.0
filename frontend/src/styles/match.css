@@ -284,6 +284,18 @@
   min-width: 0;
 }
 
+.match-card__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  box-sizing: border-box;
+  object-fit: cover;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-inner);
+  background: var(--color-neutral-soft);
+}
+
 .match-card__header {
   display: flex;
   flex-direction: column;
@@ -344,6 +356,36 @@
   align-self: center;
   margin-inline: auto;
   min-height: 44px;
+}
+
+.match-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.match-card__details[hidden] {
+  display: none;
+}
+
+.match-card__details-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.match-card__view-scheme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  text-align: center;
+  text-decoration: none;
 }
 
 .match-card__outcome {

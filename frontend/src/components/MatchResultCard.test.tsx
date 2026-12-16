@@ -58,149 +58,204 @@ function cardOf(container: HTMLElement): HTMLElement {
   return card
 }
 
-describe('MatchResultCard read more', () => {
-  it('shows the first rule and hides the rest behind Read more', () => {
-    const { container } = renderCard()
+function detailsFor(card: HTMLElement, explore: HTMLElement): HTMLElement {
+  const id = explore.getAttribute('aria-controls')
+  if (id === null) {
+    throw new Error('Explore has no aria-controls')
+  }
+  const details = card.querySelector<HTMLElement>(`#${id}`)
+  if (details === null) {
+    throw new Error(`details panel ${id} not found`)
+  }
+  return details
+}
 
-    expect(screen.getByText('First recorded rule.')).toBeInTheDocument()
-    expect(
-      screen.queryByText('Second recorded rule.'),
-    ).not.toBeInTheDocument()
-
-    const toggle = within(cardOf(container)).getByRole('button', {
-      name: DICTIONARIES.en.match.readMore,
-    })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(toggle).toHaveAttribute('aria-controls', 'match-card-rules-1')
-    expect(
-      container.querySelector('#match-card-rules-1'),
-    ).toBeInTheDocument()
-  })
-
-  it('shows the hidden rules and changes the label when expanded', async () => {
-    const user = userEvent.setup()
-    const { container } = renderCard()
-
-    await user.click(
-      within(cardOf(container)).getByRole('button', {
-        name: DICTIONARIES.en.match.readMore,
-      }),
+describe('MatchResultCard matched cards', () => {
+  it('shows the 3:4 image, plain name, badge and Explore toggle while closed', () => {
+    const copy = DICTIONARIES.en.match
+    const { container } = renderCard(
+      makeResult({ program_name: 'PM-KISAN' }),
     )
-
-    expect(screen.getByText('Second recorded rule.')).toBeInTheDocument()
-    const toggle = within(cardOf(container)).getByRole('button', {
-      name: DICTIONARIES.en.match.showLess,
-    })
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-  })
-
-  it('hides the extra rules again when Show less is pressed', async () => {
-    const user = userEvent.setup()
-    const { container } = renderCard()
     const card = cardOf(container)
 
-    await user.click(
-      within(card).getByRole('button', {
-        name: DICTIONARIES.en.match.readMore,
-      }),
-    )
-    await user.click(
-      within(card).getByRole('button', {
-        name: DICTIONARIES.en.match.showLess,
-      }),
-    )
+    const image = card.querySelector('img')
+    expect(image).not.toBeNull()
+    expect(image?.getAttribute('src')).toContain('pm-kisan')
+    expect(image).toHaveAttribute('alt', '')
+    expect(image).toHaveClass('match-card__image')
+    expect(
+      Number(image?.getAttribute('width')) /
+        Number(image?.getAttribute('height')),
+    ).toBeCloseTo(3 / 4)
 
+    const name = within(card).getByRole('heading', {
+      level: 4,
+      name: 'PM-KISAN',
+    })
+    expect(name.id).not.toBe('')
+    expect(within(name).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(card).getAllByText('Draft · not verified')).toHaveLength(1)
+    expect(within(card).getAllByRole('note')).toHaveLength(1)
+
+    const explore = within(card).getByRole('button', {
+      name: copy.explore,
+    })
+    expect(explore).toHaveAttribute('aria-expanded', 'false')
+    expect(explore).toHaveAttribute('aria-describedby', name.id)
+    expect(explore).toHaveAccessibleDescription('PM-KISAN')
+
+    const details = detailsFor(card, explore)
+    expect(details).toHaveAttribute('hidden')
+    expect(within(card).getByText('Match with recorded draft rules'))
+      .not.toBeVisible()
+    expect(within(card).queryByRole('button', { name: copy.readMore }))
+      .not.toBeInTheDocument()
     expect(
-      screen.queryByText('Second recorded rule.'),
+      within(card).queryByRole('link', { name: copy.exploreScheme }),
     ).not.toBeInTheDocument()
-    expect(
-      within(card).getByRole('button', {
-        name: DICTIONARIES.en.match.readMore,
-      }),
-    ).toHaveAttribute('aria-expanded', 'false')
+    expect(within(card).getAllByRole('button')).toHaveLength(1)
+    expect(card).toHaveClass('card-3d')
+    expect(card).not.toHaveClass('card-3d--interactive')
   })
 
-  it('shows no toggle when there is exactly one rule', () => {
+  it('opens all details with every rule in display order and the full scheme link', async () => {
+    const user = userEvent.setup()
+    const copy = DICTIONARIES.en.match
     const { container } = renderCard(
       makeResult({
-        rule_results: [rule({ rule_id: 1, description: 'Only rule.' })],
+        rules_checked: 4,
+        reason: 'Checked 4 recorded draft rules.',
+        rule_results: [
+          rule({
+            rule_id: 1,
+            description: 'Not relevant rule.',
+            status: 'not_applicable',
+            is_mandatory: true,
+          }),
+          rule({
+            rule_id: 2,
+            description: 'Satisfied rule.',
+            status: 'satisfied',
+            is_mandatory: true,
+          }),
+          rule({
+            rule_id: 3,
+            description: 'Unsatisfied exclusion rule.',
+            status: 'not_satisfied',
+            is_exclusion: true,
+          }),
+          rule({
+            rule_id: 4,
+            description: 'Needs checking rule.',
+            status: 'needs_verification',
+          }),
+        ],
       }),
     )
-
-    expect(screen.getByText('Only rule.')).toBeInTheDocument()
-    expect(
-      within(cardOf(container)).queryByRole('button', {
-        name: DICTIONARIES.en.match.readMore,
-      }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('shows no toggle when there are no rules', () => {
-    const { container } = renderCard(
-      makeResult({ rule_results: [], rules_checked: 0 }),
-    )
-
-    expect(
-      within(cardOf(container)).queryByRole('button', {
-        name: DICTIONARIES.en.match.readMore,
-      }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('keeps the name, draft notice and note visible while collapsed', () => {
-    const { container } = renderCard()
-
     const card = cardOf(container)
+    const explore = within(card).getByRole('button', { name: copy.explore })
+    await user.click(explore)
+
+    expect(explore).toHaveAttribute('aria-expanded', 'true')
+    const details = detailsFor(card, explore)
+    expect(details).not.toHaveAttribute('hidden')
+    expect(within(details).getByText('Match with recorded draft rules'))
+      .toBeVisible()
+    expect(within(details).getByText('Checked 4 recorded draft rules.'))
+      .toBeVisible()
+
+    const items = within(details).getAllByRole('listitem')
     expect(
-      within(card).getByRole('heading', { level: 4, name: 'Test Scheme' }),
-    ).toBeInTheDocument()
-    expect(within(card).getByText('Draft · not verified')).toBeInTheDocument()
-    expect(
-      within(card).getByText(DICTIONARIES.en.match.cardNote),
-    ).toBeInTheDocument()
+      items.map(
+        (item) => item.querySelector('.match-rule__description')?.textContent,
+      ),
+    ).toEqual([
+      'Satisfied rule.',
+      'Unsatisfied exclusion rule.',
+      'Needs checking rule.',
+      'Not relevant rule.',
+    ])
+    expect(items[0]).toHaveTextContent(copy.ruleStatus.satisfied)
+    expect(items[1]).toHaveTextContent(copy.ruleStatus.not_satisfied)
+    expect(items[2]).toHaveTextContent(copy.ruleStatus.needs_verification)
+    expect(items[3]).toHaveTextContent(copy.ruleStatus.not_applicable)
+    expect(items[3]).toHaveClass('match-rule--muted')
+    expect(within(details).getAllByText(copy.tags.mandatory)).toHaveLength(2)
+    expect(within(details).getAllByText(copy.tags.exclusion)).toHaveLength(1)
+
+    expect(within(details).getAllByText(copy.cardNote)).toHaveLength(1)
+    const cardText = card.textContent ?? ''
+    expect(cardText.split(copy.cardNote).length - 1).toBe(1)
+    expect(within(details).getByRole('link', { name: copy.viewSchemePage }))
+      .toHaveAttribute('href', '/schemes/1')
+    expect(within(card).getAllByText('Draft · not verified')).toHaveLength(1)
+    expect(within(card).getAllByRole('button')).toHaveLength(1)
+
+    await user.click(explore)
+    expect(explore).toHaveAttribute('aria-expanded', 'false')
+    expect(details).toHaveAttribute('hidden')
   })
 
   const API_REASON_WITH_CAVEAT =
     'Checked 2 recorded draft rules. All applicable mandatory rules were satisfied. Other official conditions are not checked here.'
 
-  it('shows the not-checked note exactly once when the API reason repeats it', () => {
+  it('shows the not-checked note exactly once when open and the API reason repeats it', async () => {
+    const user = userEvent.setup()
+    const copy = DICTIONARIES.en.match
     const { container } = renderCard(
       makeResult({ reason: API_REASON_WITH_CAVEAT }),
     )
+    const card = cardOf(container)
+    await user.click(
+      within(card).getByRole('button', { name: copy.explore }),
+    )
 
-    const text = cardOf(container).textContent ?? ''
-    const note = DICTIONARIES.en.match.cardNote
-    const occurrences = text.split(note).length - 1
-    expect(occurrences).toBe(1)
+    const text = card.textContent ?? ''
+    expect(text.split(copy.cardNote).length - 1).toBe(1)
   })
 
   it.each(LANGUAGE_CODES)(
-    'keeps exactly one always-visible note in %s',
-    (code) => {
+    'uses %s copy for Explore and the open details',
+    async (code) => {
+      const user = userEvent.setup()
+      const copy = DICTIONARIES[code].match
       const { container } = renderCard(
         makeResult({ reason: API_REASON_WITH_CAVEAT }),
         code,
       )
+      const card = cardOf(container)
+      const explore = within(card).getByRole('button', {
+        name: copy.explore,
+      })
+      await user.click(explore)
+      const details = detailsFor(card, explore)
 
-      const text = cardOf(container).textContent ?? ''
-      const note = DICTIONARIES[code].match.cardNote
-      const occurrences = text.split(note).length - 1
-      expect(occurrences).toBe(1)
+      expect(within(details).getByText(copy.cardNote)).toBeVisible()
+      expect(within(details).getByRole('link', { name: copy.viewSchemePage }))
+        .toHaveAttribute('href', '/schemes/1')
+      expect(within(details).getAllByText(copy.ruleStatus.satisfied))
+        .toHaveLength(2)
 
-      // The untranslated API caveat must not linger beside the translated note.
+      const text = card.textContent ?? ''
+      expect(text.split(copy.cardNote).length - 1).toBe(1)
       if (code !== 'en') {
         expect(text).not.toContain(DICTIONARIES.en.match.cardNote)
+        expect(copy.explore).not.toBe(DICTIONARIES.en.match.explore)
+        expect(copy.viewSchemePage).not.toBe(
+          DICTIONARIES.en.match.viewSchemePage,
+        )
       }
     },
   )
 
-  it('toggles each card independently', async () => {
+  it('keeps each card open state independent', async () => {
     const user = userEvent.setup()
+    const copy = DICTIONARIES.en.match
     render(
       <>
         <MatchResultCard
           result={makeResult({ program_id: 1 })}
-          copy={DICTIONARIES.en.match}
+          copy={copy}
         />
         <MatchResultCard
           result={makeResult({
@@ -211,7 +266,220 @@ describe('MatchResultCard read more', () => {
               rule({ rule_id: 4, description: 'Other second rule.' }),
             ],
           })}
-          copy={DICTIONARIES.en.match}
+          copy={copy}
+        />
+      </>,
+    )
+
+    const cards = screen.getAllByRole('article')
+    const firstExplore = within(cards[0]).getByRole('button', {
+      name: copy.explore,
+    })
+    const secondExplore = within(cards[1]).getByRole('button', {
+      name: copy.explore,
+    })
+    await user.click(firstExplore)
+
+    expect(firstExplore).toHaveAttribute('aria-expanded', 'true')
+    expect(detailsFor(cards[0], firstExplore)).not.toHaveAttribute('hidden')
+    expect(secondExplore).toHaveAttribute('aria-expanded', 'false')
+    expect(detailsFor(cards[1], secondExplore)).toHaveAttribute('hidden')
+  })
+
+  it('still offers Explore when a matched scheme has no recorded rules', async () => {
+    const user = userEvent.setup()
+    const copy = DICTIONARIES.en.match
+    const { container } = renderCard(
+      makeResult({ rule_results: [], rules_checked: 0 }),
+    )
+    const card = cardOf(container)
+    const explore = within(card).getByRole('button', { name: copy.explore })
+    await user.click(explore)
+
+    expect(explore).toHaveAttribute('aria-expanded', 'true')
+    expect(within(detailsFor(card, explore)).getByText(copy.cardNote))
+      .toBeVisible()
+    expect(within(detailsFor(card, explore))
+      .getByRole('link', { name: copy.viewSchemePage }))
+      .toHaveAttribute('href', '/schemes/1')
+  })
+
+  it.each(['ring', 'settle', 'restoring'] as const)(
+    'keeps Explore disabled and unfocusable during the %s phase',
+    async (phase) => {
+      const user = userEvent.setup()
+      const copy = DICTIONARIES.en.match
+      const { container } = render(
+        <MatchResultCard
+          result={makeResult()}
+          copy={copy}
+          ring={{
+            index: 0,
+            total: 3,
+            phase,
+            extra: false,
+            reducedMotion: false,
+          }}
+        />,
+      )
+      const card = cardOf(container)
+      const explore = within(card).getByRole('button', {
+        name: copy.explore,
+      })
+
+      expect(explore).toBeDisabled()
+      explore.focus()
+      expect(explore).not.toHaveFocus()
+      await user.click(explore)
+      expect(explore).toHaveAttribute('aria-expanded', 'false')
+      expect(detailsFor(card, explore)).toHaveAttribute('hidden')
+    },
+  )
+
+  it('enables Explore once the ring is done and opens from the restored card', async () => {
+    const user = userEvent.setup()
+    const copy = DICTIONARIES.en.match
+    const { container } = render(
+      <MatchResultCard
+        result={makeResult()}
+        copy={copy}
+        ring={{
+          index: 0,
+          total: 3,
+          phase: 'done',
+          extra: false,
+          reducedMotion: false,
+        }}
+      />,
+    )
+    const card = cardOf(container)
+    const explore = within(card).getByRole('button', { name: copy.explore })
+
+    expect(explore).toBeEnabled()
+    await user.click(explore)
+    expect(explore).toHaveAttribute('aria-expanded', 'true')
+    const details = detailsFor(card, explore)
+    expect(details).not.toHaveAttribute('hidden')
+    expect(within(details).getByText('Match with recorded draft rules'))
+      .toBeVisible()
+  })
+})
+
+describe('MatchResultCard non-matching and unknown cards', () => {
+  it.each(['unknown', 'does_not_match'] as const)(
+    'keeps the linked name, always-visible note and Read more for %s cards',
+    async (outcome) => {
+      const user = userEvent.setup()
+      const copy = DICTIONARIES.en.match
+      const { container } = renderCard(makeResult({ outcome }))
+      const card = cardOf(container)
+
+      expect(card).toHaveClass('card-3d')
+      expect(card).toHaveClass('card-3d--interactive')
+      expect(within(card).getByRole('link', { name: 'Test Scheme' }))
+        .toHaveAttribute('href', '/schemes/1')
+      expect(within(card).getByText('Draft · not verified'))
+        .toBeInTheDocument()
+      expect(within(card).getByText(copy.cardNote)).toBeVisible()
+      expect(within(card).getByText('First recorded rule.')).toBeVisible()
+      expect(within(card).queryByText('Second recorded rule.'))
+        .not.toBeInTheDocument()
+      expect(within(card).queryByRole('button', { name: copy.explore }))
+        .not.toBeInTheDocument()
+      expect(
+        within(card).queryByRole('link', { name: copy.viewSchemePage }),
+      ).not.toBeInTheDocument()
+
+      const toggle = within(card).getByRole('button', {
+        name: copy.readMore,
+      })
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(toggle).toHaveAttribute('aria-controls', 'match-card-rules-1')
+      expect(container.querySelector('#match-card-rules-1'))
+        .toBeInTheDocument()
+
+      await user.click(toggle)
+      expect(within(card).getByText('Second recorded rule.'))
+        .toBeInTheDocument()
+      expect(
+        within(card).getByRole('button', { name: copy.showLess }),
+      ).toHaveAttribute('aria-expanded', 'true')
+
+      await user.click(
+        within(card).getByRole('button', { name: copy.showLess }),
+      )
+      expect(within(card).queryByText('Second recorded rule.'))
+        .not.toBeInTheDocument()
+      expect(
+        within(card).getByRole('button', { name: copy.readMore }),
+      ).toHaveAttribute('aria-expanded', 'false')
+    },
+  )
+
+  it('keeps the outcome label and reason visible on non-matching cards', () => {
+    const { container } = renderCard(
+      makeResult({ outcome: 'does_not_match' }),
+    )
+    const card = cardOf(container)
+
+    expect(within(card).getByText('Match with recorded draft rules'))
+      .toBeVisible()
+    expect(within(card).getByText('Checked 2 recorded draft rules.'))
+      .toBeVisible()
+  })
+
+  it('shows no Read more toggle when an unknown card has one rule or none', () => {
+    const copy = DICTIONARIES.en.match
+    const oneRule = renderCard(
+      makeResult({
+        outcome: 'unknown',
+        rule_results: [rule({ rule_id: 1, description: 'Only rule.' })],
+      }),
+    )
+
+    expect(within(cardOf(oneRule.container)).getByText('Only rule.'))
+      .toBeInTheDocument()
+    expect(
+      within(cardOf(oneRule.container)).queryByRole('button', {
+        name: copy.readMore,
+      }),
+    ).not.toBeInTheDocument()
+    oneRule.unmount()
+
+    const noRules = renderCard(
+      makeResult({
+        outcome: 'unknown',
+        rule_results: [],
+        rules_checked: 0,
+      }),
+    )
+    expect(
+      within(cardOf(noRules.container)).queryByRole('button', {
+        name: copy.readMore,
+      }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('toggles Read more independently on unknown cards', async () => {
+    const user = userEvent.setup()
+    const copy = DICTIONARIES.en.match
+    render(
+      <>
+        <MatchResultCard
+          result={makeResult({ program_id: 1, outcome: 'unknown' })}
+          copy={copy}
+        />
+        <MatchResultCard
+          result={makeResult({
+            program_id: 2,
+            outcome: 'unknown',
+            program_name: 'Other Scheme',
+            rule_results: [
+              rule({ rule_id: 3, description: 'Other first rule.' }),
+              rule({ rule_id: 4, description: 'Other second rule.' }),
+            ],
+          })}
+          copy={copy}
         />
       </>,
     )
@@ -219,7 +487,7 @@ describe('MatchResultCard read more', () => {
     const cards = screen.getAllByRole('article')
     await user.click(
       within(cards[0]).getByRole('button', {
-        name: DICTIONARIES.en.match.readMore,
+        name: copy.readMore,
       }),
     )
 
@@ -231,49 +499,9 @@ describe('MatchResultCard read more', () => {
     ).not.toBeInTheDocument()
     expect(
       within(cards[1]).getByRole('button', {
-        name: DICTIONARIES.en.match.readMore,
+        name: copy.readMore,
       }),
     ).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('keeps the toggle available on a ring card', () => {
-    render(
-      <MatchResultCard
-        result={makeResult()}
-        copy={DICTIONARIES.en.match}
-        ring={{
-          index: 0,
-          total: 1,
-          phase: 'ring',
-          extra: false,
-          reducedMotion: false,
-        }}
-      />,
-    )
-
-    expect(
-      screen.getByRole('button', { name: DICTIONARIES.en.match.readMore }),
-    ).toBeInTheDocument()
-  })
-
-  it.each(LANGUAGE_CODES)(
-    'uses %s copy for the note and the toggle',
-    async (code) => {
-      const user = userEvent.setup()
-      const copy = DICTIONARIES[code].match
-      const { container } = renderCard(makeResult(), code)
-
-      expect(screen.getByText(copy.cardNote)).toBeInTheDocument()
-      await user.click(
-        within(cardOf(container)).getByRole('button', {
-          name: copy.readMore,
-        }),
-      )
-      expect(
-        within(cardOf(container)).getByRole('button', {
-          name: copy.showLess,
-        }),
-      ).toBeInTheDocument()
-    },
-  )
 })
