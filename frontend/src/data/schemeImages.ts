@@ -1,24 +1,28 @@
 /**
- * Artwork registry for the landing carousel.
+ * Artwork registry for scheme images.
  *
- * Only the five approved artwork files are listed. `Krishi Bhagya Yojane`,
- * `Kisan Credit Card (KCC)`, the central sector scholarship and `PM YASASVI`
- * stay out until their artwork is verified free of claims and burned-in text.
+ * All nine cleaned artwork files are listed. They carry no burned-in scheme
+ * name, so every entry declares `hasBurnedInName: false` and gets the visible
+ * on-page label. `PMFBY` and `Top Class Education Scheme for SC Students`
+ * have no approved artwork yet and fall back to the placeholder.
  *
- * These five files still carry the scheme name in the image itself, so the
- * visible on-page label stays off for them (`hasBurnedInName: true`). Future
- * artwork without burned-in text must declare `false` and gets the label.
+ * The five featured entries keep their 1-5 landing order; the other four are
+ * registered for lookup only and stay out of the landing marquee.
  *
  * There is no backend slug: programs are seeded by name, so the map below is
  * the bridge between an API `program_name` and an image file.
  */
 
 import fallbackImage from '../assets/schemes/fallback.svg'
+import centralSectorScholarshipImage from '../assets/schemes/central-sector-scholarship.webp'
+import kisanCreditCardImage from '../assets/schemes/kisan-credit-card.webp'
+import krishiBhagyaImage from '../assets/schemes/krishi-bhagya.webp'
 import pmKisanImage from '../assets/schemes/pm-kisan.webp'
 import pmMudraYojanaImage from '../assets/schemes/pm-mudra-yojana.webp'
 import pmSvanidhiImage from '../assets/schemes/pm-svanidhi.webp'
 import pmVidyalaxmiImage from '../assets/schemes/pm-vidyalaxmi.webp'
 import pmVishwakarmaImage from '../assets/schemes/pm-vishwakarma.webp'
+import pmYasasviImage from '../assets/schemes/pm-yasasvi.webp'
 
 export interface SchemeImageEntry {
   image: string
@@ -45,29 +49,51 @@ export const SCHEME_SLUG_BY_NAME: Record<string, string> = {
   'PM-Vidyalaxmi': 'pm-vidyalaxmi',
   'PM SVANidhi': 'pm-svanidhi',
   'PM Vishwakarma': 'pm-vishwakarma',
+  'Krishi Bhagya Yojane': 'krishi-bhagya',
+  'Kisan Credit Card (KCC)': 'kisan-credit-card',
+  'Central Sector Scheme of Scholarship for College and University Students':
+    'central-sector-scholarship',
+  'PM YASASVI Central Sector Scheme of Top Class Education in College for OBC, EBC and DNT Students':
+    'pm-yasasvi',
 }
 
 export const SCHEME_IMAGES: Record<string, SchemeImageEntry> = {
-  'pm-kisan': { image: pmKisanImage, featured: 1, hasBurnedInName: true },
+  'pm-kisan': { image: pmKisanImage, featured: 1, hasBurnedInName: false },
   'pm-mudra-yojana': {
     image: pmMudraYojanaImage,
     featured: 2,
-    hasBurnedInName: true,
+    hasBurnedInName: false,
   },
   'pm-vidyalaxmi': {
     image: pmVidyalaxmiImage,
     featured: 3,
-    hasBurnedInName: true,
+    hasBurnedInName: false,
   },
   'pm-svanidhi': {
     image: pmSvanidhiImage,
     featured: 4,
-    hasBurnedInName: true,
+    hasBurnedInName: false,
   },
   'pm-vishwakarma': {
     image: pmVishwakarmaImage,
     featured: 5,
-    hasBurnedInName: true,
+    hasBurnedInName: false,
+  },
+  'krishi-bhagya': {
+    image: krishiBhagyaImage,
+    hasBurnedInName: false,
+  },
+  'kisan-credit-card': {
+    image: kisanCreditCardImage,
+    hasBurnedInName: false,
+  },
+  'central-sector-scholarship': {
+    image: centralSectorScholarshipImage,
+    hasBurnedInName: false,
+  },
+  'pm-yasasvi': {
+    image: pmYasasviImage,
+    hasBurnedInName: false,
   },
 }
 
