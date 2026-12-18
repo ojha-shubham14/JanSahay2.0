@@ -13,7 +13,7 @@ import type { LanguageCode } from '../i18n/types'
 import { SearchFlowContext } from '../state/searchFlowContext'
 
 import { MatchPage } from './MatchPage'
-import { DRAFT_BADGE_TEXT, findForbiddenWordsInLanguage } from './matchCopy'
+import { DRAFT_BADGE_TEXT, findForbiddenWordsInElement } from './matchCopy'
 
 const ageQuestion: Question = {
   id: 1,
@@ -303,6 +303,11 @@ describe.each(TRANSLATED_CODES)(
         english.match.unaffectedHeading,
       )
 
+      expect(
+        screen.getByText(dict.match.resultsNote),
+      ).toBeInTheDocument()
+      expect(dict.match.resultsNote).not.toBe(english.match.resultsNote)
+
       expect(screen.getByText(dict.match.filterUnavailable))
         .toBeInTheDocument()
       expect(dict.match.filterUnavailable).not.toBe(
@@ -323,59 +328,70 @@ describe.each(TRANSLATED_CODES)(
         .closest('article')
       expect(card).not.toBeNull()
       const cardWithin = within(card as HTMLElement)
-      const explore = cardWithin.getByRole('button', {
-        name: dict.match.explore,
+      const explore = cardWithin.getByRole('link', {
+        name: dict.match.exploreMore,
       })
-      await waitFor(() => expect(explore).toBeEnabled())
-      expect(dict.match.explore).not.toBe(english.match.explore)
-
-      await user.click(explore)
-
-      const statuses = [
-        'satisfied',
-        'not_satisfied',
-        'needs_verification',
-        'not_applicable',
-      ] as const
-      for (const status of statuses) {
-        const label = dict.match.ruleStatus[status]
-        expect(cardWithin.getByText(label)).toBeInTheDocument()
-        expect(label).not.toBe(english.match.ruleStatus[status])
-      }
-
+      await waitFor(() => expect(explore).not.toHaveAttribute('aria-disabled'))
+      expect(dict.match.exploreMore).not.toBe(english.match.exploreMore)
+      expect(explore).toHaveAttribute('href', '/schemes/1')
+      expect(card?.querySelector('img')).not.toBeNull()
       expect(
-        cardWithin.getAllByText(dict.match.tags.mandatory).length,
-      ).toBeGreaterThan(0)
-      expect(cardWithin.getByText(dict.match.tags.exclusion))
-        .toBeInTheDocument()
-      expect(dict.match.tags.mandatory).not.toBe(english.match.tags.mandatory)
-      expect(dict.match.tags.exclusion).not.toBe(english.match.tags.exclusion)
+        cardWithin.getByText(dict.match.status.potentiallyEligible),
+      ).toBeVisible()
+      expect(dict.match.status.potentiallyEligible).not.toBe(
+        english.match.status.potentiallyEligible,
+      )
 
-      // API text and the draft badge stay English.
+      const unknownCard = screen
+        .getByRole('heading', { level: 4, name: UNKNOWN_NAME })
+        .closest('article')
+      expect(unknownCard).not.toBeNull()
+      expect(
+        within(unknownCard as HTMLElement).getByText(
+          dict.match.status.moreInformationNeeded,
+        ),
+      ).toBeVisible()
+      expect(dict.match.status.moreInformationNeeded).not.toBe(
+        english.match.status.moreInformationNeeded,
+      )
+
+      const noMatchCard = screen
+        .getByRole('heading', { level: 4, name: NO_MATCH_NAME })
+        .closest('article')
+      expect(noMatchCard).not.toBeNull()
+      expect(
+        within(noMatchCard as HTMLElement).getByText(
+          dict.match.status.notEligible,
+        ),
+      ).toBeVisible()
+      expect(dict.match.status.notEligible).not.toBe(
+        english.match.status.notEligible,
+      )
+
+      // API text and the draft badge stay English, but are no longer shown
+      // on the minimal result cards.
       expect(screen.getByText(MATCHES_NAME)).toBeInTheDocument()
       expect(screen.getByText(UNKNOWN_NAME)).toBeInTheDocument()
       expect(screen.getByText(NO_MATCH_NAME)).toBeInTheDocument()
       expect(screen.getByText(DISCLAIMER)).toBeInTheDocument()
-      expect(screen.getByText(MATCHES_OUTCOME)).toBeInTheDocument()
-      expect(screen.getByText(UNKNOWN_OUTCOME)).toBeInTheDocument()
-      expect(screen.getByText(NO_MATCH_OUTCOME)).toBeInTheDocument()
-      expect(screen.getAllByText(REASON).length).toBeGreaterThan(0)
-      expect(cardWithin.getByText(DESCRIPTION_ONE)).toBeInTheDocument()
-      expect(cardWithin.getByText(DESCRIPTION_TWO)).toBeInTheDocument()
-      expect(cardWithin.getByText(DESCRIPTION_THREE)).toBeInTheDocument()
-      expect(cardWithin.getByText(DESCRIPTION_FOUR)).toBeInTheDocument()
-      expect(cardWithin.getAllByText(dict.match.cardNote)).toHaveLength(1)
-      expect(dict.match.cardNote).not.toBe(english.match.cardNote)
-      expect(
-        cardWithin.getByRole('link', { name: dict.match.viewSchemePage }),
-      ).toHaveAttribute('href', '/schemes/1')
-      expect(dict.match.viewSchemePage).not.toBe(
-        english.match.viewSchemePage,
-      )
-      expect(screen.getAllByText(DRAFT_BADGE_TEXT).length).toBeGreaterThan(0)
+      for (const text of [
+        MATCHES_OUTCOME,
+        UNKNOWN_OUTCOME,
+        NO_MATCH_OUTCOME,
+        REASON,
+        DESCRIPTION_ONE,
+        DESCRIPTION_TWO,
+        DESCRIPTION_THREE,
+        DESCRIPTION_FOUR,
+        dict.match.cardNote,
+        dict.match.rulesHeading,
+        DRAFT_BADGE_TEXT,
+      ]) {
+        expect(screen.queryByText(text), text).not.toBeInTheDocument()
+      }
 
       expect(
-        findForbiddenWordsInLanguage(document.body.textContent ?? '', code),
+        findForbiddenWordsInElement(document.body, code),
       ).toEqual([])
     })
 
@@ -460,7 +476,7 @@ describe.each(TRANSLATED_CODES)(
 
       expect(screen.getByText(dict.match.noMatches)).toBeInTheDocument()
       expect(
-        findForbiddenWordsInLanguage(document.body.textContent ?? '', code),
+        findForbiddenWordsInElement(document.body, code),
       ).toEqual([])
       expect(window.localStorage.length).toBe(0)
       expect(window.sessionStorage.length).toBe(0)

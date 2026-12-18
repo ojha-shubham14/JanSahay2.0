@@ -53,6 +53,8 @@ interface MappedValidation {
 
 const SEARCH_MIN_MS = 2500
 const SEARCH_MIN_REDUCED_MS = 600
+/** Must match the search-overlay-out animation in match.css. */
+const OVERLAY_EXIT_MS = 180
 
 function prefersReducedMotion(): boolean {
   return (
@@ -145,6 +147,7 @@ export function MatchPage() {
   const [submitProblem, setSubmitProblem] = useState<SubmitProblem | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [searching, setSearching] = useState(false)
+  const [overlayLeaving, setOverlayLeaving] = useState(false)
   const [view, setView] = useState<'wizard' | 'results'>('wizard')
   const [step, setStep] = useState<WizardStep>(1)
   const [filterNote, setFilterNote] = useState<string | null>(null)
@@ -159,6 +162,7 @@ export function MatchPage() {
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
   const searchTimerRef = useRef<number | null>(null)
   const searchResolveRef = useRef<(() => void) | null>(null)
+  const overlayExitTimerRef = useRef<number | null>(null)
 
   const split = splitQuestions(
     questionsState.status === 'ready' ? questionsState.questions : [],
@@ -204,6 +208,10 @@ export function MatchPage() {
       if (searchTimerRef.current !== null) {
         window.clearTimeout(searchTimerRef.current)
         searchTimerRef.current = null
+      }
+      if (overlayExitTimerRef.current !== null) {
+        window.clearTimeout(overlayExitTimerRef.current)
+        overlayExitTimerRef.current = null
       }
       searchResolveRef.current?.()
       searchResolveRef.current = null
@@ -302,6 +310,11 @@ export function MatchPage() {
 
     inFlightRef.current = true
     setSubmitting(true)
+    if (overlayExitTimerRef.current !== null) {
+      window.clearTimeout(overlayExitTimerRef.current)
+      overlayExitTimerRef.current = null
+    }
+    setOverlayLeaving(false)
     setSearching(true)
     setFieldErrors({})
     setSubmitProblem(null)
@@ -343,6 +356,7 @@ export function MatchPage() {
             note = copy.filterUnavailable
           } else {
             setSearching(false)
+            setOverlayLeaving(false)
             return
           }
         }
@@ -361,11 +375,21 @@ export function MatchPage() {
       setSearching(false)
       setResults(finalResponse)
       setView('results')
+      if (prefersReducedMotion()) {
+        setOverlayLeaving(false)
+      } else {
+        setOverlayLeaving(true)
+        overlayExitTimerRef.current = window.setTimeout(() => {
+          overlayExitTimerRef.current = null
+          setOverlayLeaving(false)
+        }, OVERLAY_EXIT_MS)
+      }
     } catch (error) {
       if (requestId !== requestIdRef.current || controller.signal.aborted) {
         return
       }
       setSearching(false)
+      setOverlayLeaving(false)
       if (error instanceof ApiRequestError && error.status === 422) {
         const mapped = mapValidationErrors(error.fields, wizardQuestions, copy)
         setFieldErrors(mapped.fieldErrors)
@@ -594,7 +618,12 @@ export function MatchPage() {
           ))}
       </div>
 
-      {searching && <SearchingOverlay message={copy.searchingMessage} />}
+      {(searching || overlayLeaving) && (
+        <SearchingOverlay
+          message={copy.searchingMessage}
+          leaving={overlayLeaving && !searching}
+        />
+      )}
     </div>
   )
 }

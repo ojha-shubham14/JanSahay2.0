@@ -1,5 +1,7 @@
 import { useEffect, useId, useState, type ReactElement } from 'react'
 
+import { Link } from './Link'
+
 export interface CarouselCard {
   /** Stable slug, used as the React key. */
   id: string
@@ -13,6 +15,10 @@ export interface CarouselCard {
    */
   hasBurnedInName?: boolean
   onSelect?: () => void
+  /** Internal scheme route for the card's Explore more link. */
+  to?: string
+  /** Localized Explore more label. Required with `to` to show the CTA. */
+  ctaLabel?: string
 }
 
 export interface SchemeCarouselProps {
@@ -150,6 +156,22 @@ export function SchemeCarousel({
             </span>
           ) : null}
         </div>
+        {card.to !== undefined &&
+        card.ctaLabel !== undefined &&
+        card.ctaLabel !== '' ? (
+          duplicate ? (
+            <span
+              className="scheme-slide__cta scheme-slide__cta--static"
+              aria-hidden="true"
+            >
+              {card.ctaLabel}
+            </span>
+          ) : (
+            <Link to={card.to} className="scheme-slide__cta">
+              {card.ctaLabel}
+            </Link>
+          )
+        ) : null}
         {interactive ? null : (
           <figcaption
             id={captionId}

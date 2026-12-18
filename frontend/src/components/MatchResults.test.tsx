@@ -244,7 +244,22 @@ describe('MatchResults disclosure', () => {
     expect(nonMatchingSection()).not.toHaveClass('match-group--matches')
   })
 
-  it('shows one Explore button on matched cards instead of Explore Scheme', () => {
+  it('shows the results note under the heading', () => {
+    renderResults()
+
+    const heading = screen.getByRole('heading', {
+      level: 2,
+      name: MATCH_COPY.resultsHeading,
+    })
+    const note = screen.getByText(MATCH_COPY.resultsNote)
+    expect(note).toBeVisible()
+    expect(
+      heading.compareDocumentPosition(note) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('shows only image, name, status label and Explore more on matched cards', () => {
     renderResults()
 
     const matchesCard = screen
@@ -252,21 +267,33 @@ describe('MatchResults disclosure', () => {
       .closest('article')
     expect(matchesCard).not.toBeNull()
     const card = matchesCard as HTMLElement
-    const explore = within(card).getByRole('button', {
-      name: MATCH_COPY.explore,
-    })
+    const cardWithin = within(card)
 
-    expect(explore).toBeEnabled()
-    expect(explore).toHaveAttribute('aria-expanded', 'false')
+    expect(card.querySelector('img')).not.toBeNull()
+    expect(cardWithin.getAllByText(MATCH_COPY.status.potentiallyEligible))
+      .toHaveLength(1)
+    const explore = cardWithin.getByRole('link', {
+      name: MATCH_COPY.exploreMore,
+    })
+    expect(explore).toHaveAttribute('href', '/schemes/1')
+    expect(cardWithin.queryAllByRole('button')).toHaveLength(0)
     expect(
-      within(card).queryByRole('link', { name: MATCH_COPY.exploreScheme }),
+      cardWithin.queryByRole('link', { name: MATCH_COPY.exploreScheme }),
     ).not.toBeInTheDocument()
     expect(
-      within(card).queryByRole('link', { name: MATCH_COPY.viewSchemePage }),
+      cardWithin.queryByRole('link', { name: MATCH_COPY.viewSchemePage }),
     ).not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Match with recorded draft rules'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Checked 1 recorded draft rule(s).'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText(MATCH_COPY.cardNote))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Draft · not verified'))
+      .not.toBeInTheDocument()
   })
 
-  it('opens the full scheme page link only after a matched card is explored', async () => {
+  it('shows the right status label and one Explore more link for every outcome', async () => {
     const user = userEvent.setup()
     renderResults()
 
@@ -275,29 +302,34 @@ describe('MatchResults disclosure', () => {
       .closest('article')
     expect(matchesCard).not.toBeNull()
     const matches = matchesCard as HTMLElement
-    await user.click(
-      within(matches).getByRole('button', { name: MATCH_COPY.explore }),
-    )
-
     expect(
-      within(matches).getByRole('link', {
-        name: MATCH_COPY.viewSchemePage,
-      }),
+      within(matches).getByRole('link', { name: MATCH_COPY.exploreMore }),
     ).toHaveAttribute('href', '/schemes/1')
+    expect(
+      within(matches).getByText(MATCH_COPY.status.potentiallyEligible),
+    ).toBeVisible()
+    expect(within(matches).queryAllByRole('button')).toHaveLength(0)
+    expect(within(matches).queryByText(MATCH_COPY.cardNote))
+      .not.toBeInTheDocument()
 
     const unknownCard = screen
       .getByRole('heading', { level: 4, name: UNKNOWN_NAME })
       .closest('article')
     expect(unknownCard).not.toBeNull()
+    const unknown = within(unknownCard as HTMLElement)
+    expect(unknown.getByRole('link', { name: UNKNOWN_NAME }))
+      .toHaveAttribute('href', '/schemes/2')
+    expect(unknown.getByRole('link', { name: MATCH_COPY.exploreMore }))
+      .toHaveAttribute('href', '/schemes/2')
+    expect(unknown.getByText(MATCH_COPY.status.moreInformationNeeded))
+      .toBeVisible()
+    expect(unknownCard?.querySelector('img')).not.toBeNull()
+    expect(unknown.queryByText(MATCH_COPY.cardNote))
+      .not.toBeInTheDocument()
+    expect(unknown.queryByRole('button', { name: MATCH_COPY.explore }))
+      .not.toBeInTheDocument()
     expect(
-      within(unknownCard as HTMLElement).queryByRole('button', {
-        name: MATCH_COPY.explore,
-      }),
-    ).not.toBeInTheDocument()
-    expect(
-      within(unknownCard as HTMLElement).queryByRole('link', {
-        name: MATCH_COPY.viewSchemePage,
-      }),
+      unknown.queryByRole('link', { name: MATCH_COPY.viewSchemePage }),
     ).not.toBeInTheDocument()
 
     await user.click(
@@ -310,15 +342,19 @@ describe('MatchResults disclosure', () => {
       .getByRole('heading', { level: 4, name: NO_MATCH_NAME })
       .closest('article')
     expect(noMatchCard).not.toBeNull()
+    const noMatch = within(noMatchCard as HTMLElement)
+    expect(noMatch.getByRole('link', { name: NO_MATCH_NAME }))
+      .toHaveAttribute('href', '/schemes/3')
+    expect(noMatch.getByRole('link', { name: MATCH_COPY.exploreMore }))
+      .toHaveAttribute('href', '/schemes/3')
+    expect(noMatch.getByText(MATCH_COPY.status.notEligible)).toBeVisible()
+    expect(noMatchCard?.querySelector('img')).not.toBeNull()
+    expect(noMatch.queryByText(MATCH_COPY.cardNote))
+      .not.toBeInTheDocument()
+    expect(noMatch.queryByRole('button', { name: MATCH_COPY.explore }))
+      .not.toBeInTheDocument()
     expect(
-      within(noMatchCard as HTMLElement).queryByRole('button', {
-        name: MATCH_COPY.explore,
-      }),
-    ).not.toBeInTheDocument()
-    expect(
-      within(noMatchCard as HTMLElement).queryByRole('link', {
-        name: MATCH_COPY.viewSchemePage,
-      }),
+      noMatch.queryByRole('link', { name: MATCH_COPY.viewSchemePage }),
     ).not.toBeInTheDocument()
   })
 

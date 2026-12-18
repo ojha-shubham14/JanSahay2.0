@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import type { MatchResult, RuleResult } from '../api/types'
 import { DICTIONARIES } from '../i18n/dictionary'
@@ -8,6 +8,10 @@ import { LANGUAGE_CODES } from '../i18n/types'
 import type { LanguageCode } from '../i18n/types'
 
 import { MatchResultCard } from './MatchResultCard'
+
+const OUTCOME_LABEL_SENTINEL = 'SENTINEL outcome label'
+const REASON_SENTINEL = 'SENTINEL recorded reason'
+const RULE_SENTINEL = 'SENTINEL recorded rule description'
 
 function rule(overrides: Partial<RuleResult> & Pick<RuleResult, 'rule_id'>) {
   return {
@@ -20,21 +24,19 @@ function rule(overrides: Partial<RuleResult> & Pick<RuleResult, 'rule_id'>) {
   } satisfies RuleResult
 }
 
-function makeResult(
-  overrides: Partial<MatchResult> = {},
-): MatchResult {
+function makeResult(overrides: Partial<MatchResult> = {}): MatchResult {
   return {
     program_id: 1,
     program_name: 'Test Scheme',
     program_status: 'draft',
     outcome: 'matches',
-    outcome_label: 'Match with recorded draft rules',
+    outcome_label: OUTCOME_LABEL_SENTINEL,
     category: { id: 1, code: 'education', name: 'Education' },
-    reason: 'Checked 2 recorded draft rules.',
+    reason: REASON_SENTINEL,
     rules_checked: 2,
     rule_results: [
-      rule({ rule_id: 1, description: 'First recorded rule.' }),
-      rule({ rule_id: 2, description: 'Second recorded rule.' }),
+      rule({ rule_id: 1, description: RULE_SENTINEL }),
+      rule({ rule_id: 2, description: `${RULE_SENTINEL} two` }),
     ],
     unanswered_question_codes: [],
     ...overrides,
@@ -58,450 +60,389 @@ function cardOf(container: HTMLElement): HTMLElement {
   return card
 }
 
-function detailsFor(card: HTMLElement, explore: HTMLElement): HTMLElement {
-  const id = explore.getAttribute('aria-controls')
-  if (id === null) {
-    throw new Error('Explore has no aria-controls')
-  }
-  const details = card.querySelector<HTMLElement>(`#${id}`)
-  if (details === null) {
-    throw new Error(`details panel ${id} not found`)
-  }
-  return details
-}
+beforeEach(() => {
+  window.history.replaceState({}, '', '/')
+})
 
-describe('MatchResultCard matched cards', () => {
-  it('shows the 3:4 image, plain name, badge and Explore toggle while closed', () => {
+afterEach(() => {
+  window.history.replaceState({}, '', '/')
+})
+
+const OUTCOME_CASES = [
+  ['matches', 'potentiallyEligible'],
+  ['does_not_match', 'notEligible'],
+  ['unknown', 'moreInformationNeeded'],
+] as const
+
+describe('MatchResultCard minimal result cards', () => {
+  it.each(OUTCOME_CASES)(
+    'shows only the image, name, one %s status label and Explore more',
+    (outcome, statusKey) => {
+      const copy = DICTIONARIES.en.match
+      const { container } = renderCard(makeResult({ outcome }))
+      const card = cardOf(container)
+      const cardWithin = within(card)
+
+      const image = card.querySelector('img')
+      expect(image).not.toBeNull()
+      expect(image).toHaveAttribute('alt', '')
+      expect(image).toHaveClass('match-card__image')
+      expect(
+        Number(image?.getAttribute('width')) /
+          Number(image?.getAttribute('height')),
+      ).toBeCloseTo(3 / 4)
+
+      expect(
+        cardWithin.getByRole('heading', { level: 4, name: 'Test Scheme' }),
+      ).toBeInTheDocument()
+
+      const statusLabels = card.querySelectorAll<HTMLElement>(
+        '.match-card__status',
+      )
+      expect(statusLabels).toHaveLength(1)
+      expect(statusLabels[0]).toHaveTextContent(copy.status[statusKey])
+      expect(statusLabels[0]).toHaveAttribute(
+        'data-copy-key',
+        `match.status.${statusKey}`,
+      )
+
+      for (const [otherKey, otherLabel] of Object.entries(copy.status)) {
+        if (otherKey !== statusKey) {
+          expect(cardWithin.queryByText(otherLabel), otherKey)
+            .not.toBeInTheDocument()
+        }
+      }
+
+      // Removed from result cards.
+      expect(cardWithin.queryByText(OUTCOME_LABEL_SENTINEL))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(REASON_SENTINEL))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(RULE_SENTINEL))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.rulesHeading))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.cardNote)).not.toBeInTheDocument()
+      expect(cardWithin.queryByText('Draft · not verified'))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.readMore)).not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.showLess)).not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.ruleStatus.satisfied))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.ruleStatus.needs_verification))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.tags.mandatory))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.tags.exclusion))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.viewSchemePage))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByText(copy.exploreScheme))
+        .not.toBeInTheDocument()
+      expect(cardWithin.queryByRole('list')).not.toBeInTheDocument()
+      expect(cardWithin.queryAllByRole('listitem')).toHaveLength(0)
+      expect(cardWithin.queryAllByRole('button')).toHaveLength(0)
+
+      const explore = cardWithin.getAllByRole('link', {
+        name: copy.exploreMore,
+      })
+      expect(explore).toHaveLength(1)
+      expect(explore[0]).toHaveAttribute('href', '/schemes/1')
+      expect(card).toHaveClass('card-3d')
+    },
+  )
+
+  it('uses outcome only and never renders outcome_label', () => {
+    const copy = DICTIONARIES.en.match
+    const { container } = renderCard(
+      makeResult({
+        outcome: 'does_not_match',
+        outcome_label: copy.status.potentiallyEligible,
+      }),
+    )
+    const card = within(cardOf(container))
+
+    expect(card.getByText(copy.status.notEligible)).toBeVisible()
+    expect(card.queryByText(copy.status.potentiallyEligible))
+      .not.toBeInTheDocument()
+
+    const second = renderCard(
+      makeResult({
+        outcome: 'matches',
+        outcome_label: copy.status.notEligible,
+      }),
+    )
+    const secondCard = within(cardOf(second.container))
+    expect(secondCard.getByText(copy.status.potentiallyEligible)).toBeVisible()
+    expect(secondCard.queryByText(copy.status.notEligible))
+      .not.toBeInTheDocument()
+  })
+
+  it('keeps Potentially eligible when a match also has an optional needs_verification rule', () => {
+    const copy = DICTIONARIES.en.match
+    const { container } = renderCard(
+      makeResult({
+        outcome: 'matches',
+        rule_results: [
+          rule({ rule_id: 1, status: 'satisfied', is_mandatory: true }),
+          rule({
+            rule_id: 2,
+            status: 'needs_verification',
+            is_mandatory: false,
+          }),
+        ],
+      }),
+    )
+    const card = within(cardOf(container))
+
+    expect(card.getByText(copy.status.potentiallyEligible)).toBeVisible()
+    expect(card.queryByText(copy.status.moreInformationNeeded))
+      .not.toBeInTheDocument()
+    expect(card.queryByText(copy.ruleStatus.needs_verification))
+      .not.toBeInTheDocument()
+  })
+
+  it('uses More information needed for unknown with no missing answers or rules', () => {
+    const copy = DICTIONARIES.en.match
+    const { container } = renderCard(
+      makeResult({
+        outcome: 'unknown',
+        rule_results: [],
+        rules_checked: 0,
+        unanswered_question_codes: [],
+      }),
+    )
+    const card = within(cardOf(container))
+
+    expect(card.getByText(copy.status.moreInformationNeeded)).toBeVisible()
+    expect(card.queryByText(copy.status.potentiallyEligible))
+      .not.toBeInTheDocument()
+  })
+
+  it('falls back to More information needed for an unrecognized outcome', () => {
+    const copy = DICTIONARIES.en.match
+    const { container } = renderCard(
+      makeResult({
+        outcome: 'not_a_real_outcome' as MatchResult['outcome'],
+      }),
+    )
+    const card = within(cardOf(container))
+
+    expect(card.getByText(copy.status.moreInformationNeeded)).toBeVisible()
+    expect(card.queryByText(copy.status.potentiallyEligible))
+      .not.toBeInTheDocument()
+    expect(card.queryByText(copy.status.notEligible)).not.toBeInTheDocument()
+  })
+
+  it.each(LANGUAGE_CODES)(
+    'uses the %s dictionary for every status label and Explore more',
+    (code) => {
+      const copy = DICTIONARIES[code].match
+      const english = DICTIONARIES.en.match
+
+      for (const [outcome, statusKey] of OUTCOME_CASES) {
+        const { container, unmount } = renderCard(
+          makeResult({ outcome }),
+          code,
+        )
+        const card = within(cardOf(container))
+
+        const label = card.getByText(copy.status[statusKey])
+        expect(label).toBeVisible()
+        expect(label).toHaveAttribute(
+          'data-copy-key',
+          `match.status.${statusKey}`,
+        )
+        expect(card.getByRole('link', { name: copy.exploreMore }))
+          .toBeVisible()
+
+        if (code !== 'en') {
+          expect(copy.status[statusKey]).not.toBe(english.status[statusKey])
+          expect(copy.exploreMore).not.toBe(english.exploreMore)
+          expect(card.queryByText(english.status[statusKey]))
+            .not.toBeInTheDocument()
+          expect(card.queryByText(english.exploreMore))
+            .not.toBeInTheDocument()
+        }
+
+        unmount()
+      }
+    },
+  )
+
+  it.each(['matches', 'unknown', 'does_not_match'] as const)(
+    'uses the slug route for %s cards when the scheme is mapped',
+    (outcome) => {
+      const copy = DICTIONARIES.en.match
+      const { container } = renderCard(
+        makeResult({
+          program_id: 99,
+          program_name: 'PM-Vidyalaxmi',
+          outcome,
+        }),
+      )
+      const card = within(cardOf(container))
+
+      expect(card.getByRole('link', { name: copy.exploreMore }))
+        .toHaveAttribute('href', '/schemes/pm-vidyalaxmi')
+    },
+  )
+
+  it('falls back to the numeric route when no slug is mapped', () => {
+    const copy = DICTIONARIES.en.match
+    const { container } = renderCard(
+      makeResult({
+        program_id: 7,
+        program_name: 'PMFBY',
+        outcome: 'matches',
+      }),
+    )
+    const card = within(cardOf(container))
+
+    expect(card.getByRole('link', { name: copy.exploreMore }))
+      .toHaveAttribute('href', '/schemes/7')
+  })
+})
+
+describe('MatchResultCard card variants and ring state', () => {
+  it('keeps matched cards non-interactive with one Explore more link and no name link', () => {
     const copy = DICTIONARIES.en.match
     const { container } = renderCard(
       makeResult({ program_name: 'PM-KISAN' }),
     )
     const card = cardOf(container)
 
-    const image = card.querySelector('img')
-    expect(image).not.toBeNull()
-    expect(image?.getAttribute('src')).toContain('pm-kisan')
-    expect(image).toHaveAttribute('alt', '')
-    expect(image).toHaveClass('match-card__image')
-    expect(
-      Number(image?.getAttribute('width')) /
-        Number(image?.getAttribute('height')),
-    ).toBeCloseTo(3 / 4)
-
-    const name = within(card).getByRole('heading', {
-      level: 4,
-      name: 'PM-KISAN',
-    })
-    expect(name.id).not.toBe('')
-    expect(within(name).queryByRole('link')).not.toBeInTheDocument()
-    expect(within(card).getAllByText('Draft · not verified')).toHaveLength(1)
-    expect(within(card).getAllByRole('note')).toHaveLength(1)
-
-    const explore = within(card).getByRole('button', {
-      name: copy.explore,
-    })
-    expect(explore).toHaveAttribute('aria-expanded', 'false')
-    expect(explore).toHaveAttribute('aria-describedby', name.id)
-    expect(explore).toHaveAccessibleDescription('PM-KISAN')
-
-    const details = detailsFor(card, explore)
-    expect(details).toHaveAttribute('hidden')
-    expect(within(card).getByText('Match with recorded draft rules'))
-      .not.toBeVisible()
-    expect(within(card).queryByRole('button', { name: copy.readMore }))
-      .not.toBeInTheDocument()
-    expect(
-      within(card).queryByRole('link', { name: copy.exploreScheme }),
-    ).not.toBeInTheDocument()
-    expect(within(card).getAllByRole('button')).toHaveLength(1)
-    expect(card).toHaveClass('card-3d')
+    expect(card).toHaveClass('match-card--matched')
     expect(card).not.toHaveClass('card-3d--interactive')
+    expect(within(card).getByRole('heading', { level: 4, name: 'PM-KISAN' }))
+      .toBeInTheDocument()
+    expect(within(card).getAllByRole('link')).toHaveLength(1)
+    expect(within(card).getByRole('link', { name: copy.exploreMore }))
+      .toHaveAttribute('href', '/schemes/pm-kisan')
   })
 
-  it('opens all details with every rule in display order and the full scheme link', async () => {
-    const user = userEvent.setup()
-    const copy = DICTIONARIES.en.match
-    const { container } = renderCard(
-      makeResult({
-        rules_checked: 4,
-        reason: 'Checked 4 recorded draft rules.',
-        rule_results: [
-          rule({
-            rule_id: 1,
-            description: 'Not relevant rule.',
-            status: 'not_applicable',
-            is_mandatory: true,
-          }),
-          rule({
-            rule_id: 2,
-            description: 'Satisfied rule.',
-            status: 'satisfied',
-            is_mandatory: true,
-          }),
-          rule({
-            rule_id: 3,
-            description: 'Unsatisfied exclusion rule.',
-            status: 'not_satisfied',
-            is_exclusion: true,
-          }),
-          rule({
-            rule_id: 4,
-            description: 'Needs checking rule.',
-            status: 'needs_verification',
-          }),
-        ],
-      }),
-    )
-    const card = cardOf(container)
-    const explore = within(card).getByRole('button', { name: copy.explore })
-    await user.click(explore)
-
-    expect(explore).toHaveAttribute('aria-expanded', 'true')
-    const details = detailsFor(card, explore)
-    expect(details).not.toHaveAttribute('hidden')
-    expect(within(details).getByText('Match with recorded draft rules'))
-      .toBeVisible()
-    expect(within(details).getByText('Checked 4 recorded draft rules.'))
-      .toBeVisible()
-
-    const items = within(details).getAllByRole('listitem')
-    expect(
-      items.map(
-        (item) => item.querySelector('.match-rule__description')?.textContent,
-      ),
-    ).toEqual([
-      'Satisfied rule.',
-      'Unsatisfied exclusion rule.',
-      'Needs checking rule.',
-      'Not relevant rule.',
-    ])
-    expect(items[0]).toHaveTextContent(copy.ruleStatus.satisfied)
-    expect(items[1]).toHaveTextContent(copy.ruleStatus.not_satisfied)
-    expect(items[2]).toHaveTextContent(copy.ruleStatus.needs_verification)
-    expect(items[3]).toHaveTextContent(copy.ruleStatus.not_applicable)
-    expect(items[3]).toHaveClass('match-rule--muted')
-    expect(within(details).getAllByText(copy.tags.mandatory)).toHaveLength(2)
-    expect(within(details).getAllByText(copy.tags.exclusion)).toHaveLength(1)
-
-    expect(within(details).getAllByText(copy.cardNote)).toHaveLength(1)
-    const cardText = card.textContent ?? ''
-    expect(cardText.split(copy.cardNote).length - 1).toBe(1)
-    expect(within(details).getByRole('link', { name: copy.viewSchemePage }))
-      .toHaveAttribute('href', '/schemes/1')
-    expect(within(card).getAllByText('Draft · not verified')).toHaveLength(1)
-    expect(within(card).getAllByRole('button')).toHaveLength(1)
-
-    await user.click(explore)
-    expect(explore).toHaveAttribute('aria-expanded', 'false')
-    expect(details).toHaveAttribute('hidden')
-  })
-
-  const API_REASON_WITH_CAVEAT =
-    'Checked 2 recorded draft rules. All applicable mandatory rules were satisfied. Other official conditions are not checked here.'
-
-  it('shows the not-checked note exactly once when open and the API reason repeats it', async () => {
-    const user = userEvent.setup()
-    const copy = DICTIONARIES.en.match
-    const { container } = renderCard(
-      makeResult({ reason: API_REASON_WITH_CAVEAT }),
-    )
-    const card = cardOf(container)
-    await user.click(
-      within(card).getByRole('button', { name: copy.explore }),
-    )
-
-    const text = card.textContent ?? ''
-    expect(text.split(copy.cardNote).length - 1).toBe(1)
-  })
-
-  it.each(LANGUAGE_CODES)(
-    'uses %s copy for Explore and the open details',
-    async (code) => {
-      const user = userEvent.setup()
-      const copy = DICTIONARIES[code].match
+  it.each(['unknown', 'does_not_match'] as const)(
+    'keeps the linked name and image on %s cards',
+    (outcome) => {
+      const copy = DICTIONARIES.en.match
       const { container } = renderCard(
-        makeResult({ reason: API_REASON_WITH_CAVEAT }),
-        code,
+        makeResult({
+          program_id: 99,
+          program_name: 'PM-Vidyalaxmi',
+          outcome,
+        }),
       )
       const card = cardOf(container)
-      const explore = within(card).getByRole('button', {
-        name: copy.explore,
-      })
-      await user.click(explore)
-      const details = detailsFor(card, explore)
+      const cardWithin = within(card)
 
-      expect(within(details).getByText(copy.cardNote)).toBeVisible()
-      expect(within(details).getByRole('link', { name: copy.viewSchemePage }))
-        .toHaveAttribute('href', '/schemes/1')
-      expect(within(details).getAllByText(copy.ruleStatus.satisfied))
-        .toHaveLength(2)
-
-      const text = card.textContent ?? ''
-      expect(text.split(copy.cardNote).length - 1).toBe(1)
-      if (code !== 'en') {
-        expect(text).not.toContain(DICTIONARIES.en.match.cardNote)
-        expect(copy.explore).not.toBe(DICTIONARIES.en.match.explore)
-        expect(copy.viewSchemePage).not.toBe(
-          DICTIONARIES.en.match.viewSchemePage,
-        )
-      }
+      expect(card).toHaveClass('card-3d--interactive')
+      expect(card).not.toHaveClass('match-card--matched')
+      expect(card.querySelector('img')).not.toBeNull()
+      expect(cardWithin.getByRole('link', { name: 'PM-Vidyalaxmi' }))
+        .toHaveAttribute('href', '/schemes/pm-vidyalaxmi')
+      expect(cardWithin.getByRole('link', { name: copy.exploreMore }))
+        .toHaveAttribute('href', '/schemes/pm-vidyalaxmi')
     },
   )
 
-  it('keeps each card open state independent', async () => {
-    const user = userEvent.setup()
-    const copy = DICTIONARIES.en.match
-    render(
-      <>
-        <MatchResultCard
-          result={makeResult({ program_id: 1 })}
-          copy={copy}
-        />
-        <MatchResultCard
-          result={makeResult({
-            program_id: 2,
-            program_name: 'Other Scheme',
-            rule_results: [
-              rule({ rule_id: 3, description: 'Other first rule.' }),
-              rule({ rule_id: 4, description: 'Other second rule.' }),
-            ],
-          })}
-          copy={copy}
-        />
-      </>,
-    )
-
-    const cards = screen.getAllByRole('article')
-    const firstExplore = within(cards[0]).getByRole('button', {
-      name: copy.explore,
-    })
-    const secondExplore = within(cards[1]).getByRole('button', {
-      name: copy.explore,
-    })
-    await user.click(firstExplore)
-
-    expect(firstExplore).toHaveAttribute('aria-expanded', 'true')
-    expect(detailsFor(cards[0], firstExplore)).not.toHaveAttribute('hidden')
-    expect(secondExplore).toHaveAttribute('aria-expanded', 'false')
-    expect(detailsFor(cards[1], secondExplore)).toHaveAttribute('hidden')
-  })
-
-  it('still offers Explore when a matched scheme has no recorded rules', async () => {
-    const user = userEvent.setup()
-    const copy = DICTIONARIES.en.match
-    const { container } = renderCard(
-      makeResult({ rule_results: [], rules_checked: 0 }),
-    )
-    const card = cardOf(container)
-    const explore = within(card).getByRole('button', { name: copy.explore })
-    await user.click(explore)
-
-    expect(explore).toHaveAttribute('aria-expanded', 'true')
-    expect(within(detailsFor(card, explore)).getByText(copy.cardNote))
-      .toBeVisible()
-    expect(within(detailsFor(card, explore))
-      .getByRole('link', { name: copy.viewSchemePage }))
-      .toHaveAttribute('href', '/schemes/1')
-  })
-
   it.each(['ring', 'settle', 'restoring'] as const)(
-    'keeps Explore disabled and unfocusable during the %s phase',
+    'keeps Explore more disabled and out of the tab order during the %s phase',
     async (phase) => {
       const user = userEvent.setup()
       const copy = DICTIONARIES.en.match
       const { container } = render(
         <MatchResultCard
-          result={makeResult()}
+          result={makeResult({ program_name: 'PM-KISAN' })}
           copy={copy}
           ring={{
             index: 0,
-            total: 3,
+            total: 1,
             phase,
             extra: false,
             reducedMotion: false,
           }}
         />,
       )
-      const card = cardOf(container)
-      const explore = within(card).getByRole('button', {
-        name: copy.explore,
+      const cta = within(cardOf(container)).getByRole('link', {
+        name: copy.exploreMore,
       })
 
-      expect(explore).toBeDisabled()
-      explore.focus()
-      expect(explore).not.toHaveFocus()
-      await user.click(explore)
-      expect(explore).toHaveAttribute('aria-expanded', 'false')
-      expect(detailsFor(card, explore)).toHaveAttribute('hidden')
+      expect(cta).toHaveAttribute('aria-disabled', 'true')
+      expect(cta).toHaveAttribute('tabindex', '-1')
+      await user.click(cta)
+      expect(window.location.pathname).toBe('/')
     },
   )
 
-  it('enables Explore once the ring is done and opens from the restored card', async () => {
+  it('enables Explore more once the ring is done', async () => {
     const user = userEvent.setup()
     const copy = DICTIONARIES.en.match
     const { container } = render(
       <MatchResultCard
-        result={makeResult()}
+        result={makeResult({ program_name: 'PM-KISAN' })}
         copy={copy}
         ring={{
           index: 0,
-          total: 3,
+          total: 1,
           phase: 'done',
           extra: false,
           reducedMotion: false,
         }}
       />,
     )
-    const card = cardOf(container)
-    const explore = within(card).getByRole('button', { name: copy.explore })
+    const cta = within(cardOf(container)).getByRole('link', {
+      name: copy.exploreMore,
+    })
 
-    expect(explore).toBeEnabled()
-    await user.click(explore)
-    expect(explore).toHaveAttribute('aria-expanded', 'true')
-    const details = detailsFor(card, explore)
-    expect(details).not.toHaveAttribute('hidden')
-    expect(within(details).getByText('Match with recorded draft rules'))
-      .toBeVisible()
+    expect(cta).not.toHaveAttribute('aria-disabled')
+    expect(cta).not.toHaveAttribute('tabindex')
+    await user.click(cta)
+    expect(window.location.pathname).toBe('/schemes/pm-kisan')
   })
-})
 
-describe('MatchResultCard non-matching and unknown cards', () => {
-  it.each(['unknown', 'does_not_match'] as const)(
-    'keeps the linked name, always-visible note and Read more for %s cards',
-    async (outcome) => {
-      const user = userEvent.setup()
-      const copy = DICTIONARIES.en.match
-      const { container } = renderCard(makeResult({ outcome }))
-      const card = cardOf(container)
+  it('adds the stagger class and capped --enter-index only when given an index', () => {
+    const copy = DICTIONARIES.en.match
+    const plain = renderCard()
+    expect(cardOf(plain.container)).not.toHaveClass('match-card--enter')
+    expect(
+      cardOf(plain.container).style.getPropertyValue('--enter-index'),
+    ).toBe('')
+    plain.unmount()
 
-      expect(card).toHaveClass('card-3d')
-      expect(card).toHaveClass('card-3d--interactive')
-      expect(within(card).getByRole('link', { name: 'Test Scheme' }))
-        .toHaveAttribute('href', '/schemes/1')
-      expect(within(card).getByText('Draft · not verified'))
-        .toBeInTheDocument()
-      expect(within(card).getByText(copy.cardNote)).toBeVisible()
-      expect(within(card).getByText('First recorded rule.')).toBeVisible()
-      expect(within(card).queryByText('Second recorded rule.'))
-        .not.toBeInTheDocument()
-      expect(within(card).queryByRole('button', { name: copy.explore }))
-        .not.toBeInTheDocument()
-      expect(
-        within(card).queryByRole('link', { name: copy.viewSchemePage }),
-      ).not.toBeInTheDocument()
+    const { container } = render(
+      <MatchResultCard result={makeResult()} copy={copy} enterIndex={3} />,
+    )
+    const card = cardOf(container)
+    expect(card).toHaveClass('match-card--enter')
+    expect(card.style.getPropertyValue('--enter-index')).toBe('3')
 
-      const toggle = within(card).getByRole('button', {
-        name: copy.readMore,
-      })
-      expect(toggle).toHaveAttribute('aria-expanded', 'false')
-      expect(toggle).toHaveAttribute('aria-controls', 'match-card-rules-1')
-      expect(container.querySelector('#match-card-rules-1'))
-        .toBeInTheDocument()
+    const capped = render(
+      <MatchResultCard result={makeResult()} copy={copy} enterIndex={99} />,
+    )
+    expect(
+      cardOf(capped.container).style.getPropertyValue('--enter-index'),
+    ).toBe('8')
+  })
 
-      await user.click(toggle)
-      expect(within(card).getByText('Second recorded rule.'))
-        .toBeInTheDocument()
-      expect(
-        within(card).getByRole('button', { name: copy.showLess }),
-      ).toHaveAttribute('aria-expanded', 'true')
-
-      await user.click(
-        within(card).getByRole('button', { name: copy.showLess }),
-      )
-      expect(within(card).queryByText('Second recorded rule.'))
-        .not.toBeInTheDocument()
-      expect(
-        within(card).getByRole('button', { name: copy.readMore }),
-      ).toHaveAttribute('aria-expanded', 'false')
-    },
-  )
-
-  it('keeps the outcome label and reason visible on non-matching cards', () => {
-    const { container } = renderCard(
-      makeResult({ outcome: 'does_not_match' }),
+  it('keeps the ring --i and --n variables alongside --enter-index', () => {
+    const { container } = render(
+      <MatchResultCard
+        result={makeResult({ program_name: 'PM-KISAN' })}
+        copy={DICTIONARIES.en.match}
+        enterIndex={2}
+        ring={{
+          index: 1,
+          total: 4,
+          phase: 'ring',
+          extra: false,
+          reducedMotion: false,
+        }}
+      />,
     )
     const card = cardOf(container)
 
-    expect(within(card).getByText('Match with recorded draft rules'))
-      .toBeVisible()
-    expect(within(card).getByText('Checked 2 recorded draft rules.'))
-      .toBeVisible()
+    expect(card.style.getPropertyValue('--i')).toBe('1')
+    expect(card.style.getPropertyValue('--n')).toBe('4')
+    expect(card.style.getPropertyValue('--enter-index')).toBe('2')
   })
-
-  it('shows no Read more toggle when an unknown card has one rule or none', () => {
-    const copy = DICTIONARIES.en.match
-    const oneRule = renderCard(
-      makeResult({
-        outcome: 'unknown',
-        rule_results: [rule({ rule_id: 1, description: 'Only rule.' })],
-      }),
-    )
-
-    expect(within(cardOf(oneRule.container)).getByText('Only rule.'))
-      .toBeInTheDocument()
-    expect(
-      within(cardOf(oneRule.container)).queryByRole('button', {
-        name: copy.readMore,
-      }),
-    ).not.toBeInTheDocument()
-    oneRule.unmount()
-
-    const noRules = renderCard(
-      makeResult({
-        outcome: 'unknown',
-        rule_results: [],
-        rules_checked: 0,
-      }),
-    )
-    expect(
-      within(cardOf(noRules.container)).queryByRole('button', {
-        name: copy.readMore,
-      }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('toggles Read more independently on unknown cards', async () => {
-    const user = userEvent.setup()
-    const copy = DICTIONARIES.en.match
-    render(
-      <>
-        <MatchResultCard
-          result={makeResult({ program_id: 1, outcome: 'unknown' })}
-          copy={copy}
-        />
-        <MatchResultCard
-          result={makeResult({
-            program_id: 2,
-            outcome: 'unknown',
-            program_name: 'Other Scheme',
-            rule_results: [
-              rule({ rule_id: 3, description: 'Other first rule.' }),
-              rule({ rule_id: 4, description: 'Other second rule.' }),
-            ],
-          })}
-          copy={copy}
-        />
-      </>,
-    )
-
-    const cards = screen.getAllByRole('article')
-    await user.click(
-      within(cards[0]).getByRole('button', {
-        name: copy.readMore,
-      }),
-    )
-
-    expect(
-      within(cards[0]).getByText('Second recorded rule.'),
-    ).toBeInTheDocument()
-    expect(
-      within(cards[1]).queryByText('Other second rule.'),
-    ).not.toBeInTheDocument()
-    expect(
-      within(cards[1]).getByRole('button', {
-        name: copy.readMore,
-      }),
-    ).toHaveAttribute('aria-expanded', 'false')
-  })
-
 })

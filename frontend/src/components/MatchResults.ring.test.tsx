@@ -223,28 +223,29 @@ describe('MatchResults ring intro', () => {
     expect(root(container)).toHaveClass('match-results--settling')
   })
 
-  it('keeps Explore disabled and unfocusable until the ring intro finishes', () => {
+  it('keeps Explore more disabled and out of the tab order until the ring intro finishes', () => {
     const { container } = renderResults(responseWithMatches(3))
 
     const explores = matchCards().map((card) =>
-      within(card).getByRole('button', { name: MATCH_COPY.explore }),
+      within(card).getByRole('link', { name: MATCH_COPY.exploreMore }),
     )
     for (const explore of explores) {
-      expect(explore).toBeDisabled()
-      explore.focus()
-      expect(explore).not.toHaveFocus()
+      expect(explore).toHaveAttribute('aria-disabled', 'true')
+      expect(explore).toHaveAttribute('tabindex', '-1')
     }
 
     settleByTimer()
     for (const explore of explores) {
-      expect(explore).toBeDisabled()
+      expect(explore).toHaveAttribute('aria-disabled', 'true')
+      expect(explore).toHaveAttribute('tabindex', '-1')
     }
 
     act(() => {
       fireEvent.transitionEnd(stage(container))
     })
     for (const explore of explores) {
-      expect(explore).toBeDisabled()
+      expect(explore).toHaveAttribute('aria-disabled', 'true')
+      expect(explore).toHaveAttribute('tabindex', '-1')
     }
 
     act(() => {
@@ -252,11 +253,12 @@ describe('MatchResults ring intro', () => {
     })
     expect(root(container)).toHaveClass('match-results--done')
     for (const explore of explores) {
-      expect(explore).toBeEnabled()
+      expect(explore).not.toHaveAttribute('aria-disabled')
+      expect(explore).not.toHaveAttribute('tabindex')
     }
   })
 
-  it('opens a restored card without reactivating the ring', () => {
+  it('settles the restored card and shows its status label without reactivating the ring', () => {
     const { container } = renderResults(responseWithMatches(2))
 
     settleByTimer()
@@ -268,20 +270,24 @@ describe('MatchResults ring intro', () => {
     })
 
     const card = matchCards()[0]
-    const explore = within(card).getByRole('button', {
-      name: MATCH_COPY.explore,
+    const explore = within(card).getByRole('link', {
+      name: MATCH_COPY.exploreMore,
     })
-    expect(explore).toBeEnabled()
+    expect(explore).not.toHaveAttribute('aria-disabled')
+    expect(explore).toHaveAttribute('href', '/schemes/1')
 
-    fireEvent.click(explore)
-
-    expect(explore).toHaveAttribute('aria-expanded', 'true')
+    expect(card.querySelector('img')).not.toBeNull()
     expect(
-      within(card).getByText('Match with recorded draft rules'),
+      within(card).getByText(MATCH_COPY.status.potentiallyEligible),
     ).toBeVisible()
     expect(
-      within(card).getByRole('link', { name: MATCH_COPY.viewSchemePage }),
-    ).toHaveAttribute('href', '/schemes/1')
+      within(card).queryByText('Match with recorded draft rules'),
+    ).not.toBeInTheDocument()
+    expect(
+      within(card).queryByText('Checked 1 recorded draft rule(s).'),
+    ).not.toBeInTheDocument()
+    expect(within(card).queryByText(MATCH_COPY.cardNote))
+      .not.toBeInTheDocument()
     expect(root(container)).toHaveClass('match-results--done')
     expect(root(container)).not.toHaveClass('match-results--ring')
     expect(stage(container)).not.toHaveClass('match-group__stage--active')
@@ -443,6 +449,60 @@ describe('MatchResults ring intro', () => {
     })
   })
 
+  it('staggers every result card in order with a capped --enter-index', () => {
+    const mixed: MatchResponse = {
+      disclaimer: 'Draft comparison only.',
+      results: [
+        matchResult(1),
+        matchResult(2),
+        matchResult(3),
+        makeResult({
+          program_id: 4,
+          program_name: 'Unknown Program',
+          outcome: 'unknown',
+        }),
+        makeResult({
+          program_id: 5,
+          program_name: 'No Match Program',
+          outcome: 'does_not_match',
+        }),
+      ],
+    }
+    const { container } = renderResults(mixed)
+    const cards = Array.from(
+      container.querySelectorAll<HTMLElement>('.match-card'),
+    )
+
+    expect(cards).toHaveLength(5)
+    cards.slice(0, 4).forEach((card, index) => {
+      expect(card).toHaveClass('match-card--enter')
+      expect(card.style.getPropertyValue('--enter-index')).toBe(String(index))
+    })
+    // The hidden non-matching list waits to stagger until it is revealed.
+    expect(cards[4]).not.toHaveClass('match-card--enter')
+    expect(cards[4]?.style.getPropertyValue('--enter-index')).toBe('')
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${MATCH_COPY.showNonMatching} (1)`,
+      }),
+    )
+    expect(cards[4]).toHaveClass('match-card--enter')
+    expect(cards[4]?.style.getPropertyValue('--enter-index')).toBe('0')
+  })
+
+  it('caps the whole stagger at about 600ms (8 steps plus the 220ms animation)', () => {
+    const { container } = renderResults(responseWithMatches(14))
+    const cards = Array.from(
+      container.querySelectorAll<HTMLElement>('.match-card'),
+    )
+
+    expect(cards).toHaveLength(14)
+    expect(cards[7]?.style.getPropertyValue('--enter-index')).toBe('7')
+    expect(cards[8]?.style.getPropertyValue('--enter-index')).toBe('8')
+    expect(cards[13]?.style.getPropertyValue('--enter-index')).toBe('8')
+  })
+
   it('does not build a ring when reduced motion is requested', () => {
     stubReducedMotion(true)
     const { container } = renderResults(responseWithMatches(3))
@@ -455,6 +515,13 @@ describe('MatchResults ring intro', () => {
     matchCards().forEach((card) => {
       expect(card).not.toHaveClass('match-card--ring')
       expect(card).toHaveClass('match-card--fade')
+    })
+
+    Array.from(
+      container.querySelectorAll<HTMLElement>('.match-card'),
+    ).forEach((card) => {
+      expect(card).not.toHaveClass('match-card--enter')
+      expect(card.style.getPropertyValue('--enter-index')).toBe('')
     })
   })
 })

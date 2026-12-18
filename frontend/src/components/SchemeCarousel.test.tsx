@@ -205,6 +205,66 @@ describe('SchemeCarousel', () => {
     expect(screen.getAllByRole('figure', { name: 'Scheme 01' })).toHaveLength(1)
   })
 
+  it('renders Explore more links on primary cards only and keeps duplicate CTAs inert', () => {
+    const cards = makeCards(4).map((card) => ({
+      ...card,
+      to: `/schemes/${card.id}`,
+      ctaLabel: 'Explore more',
+    }))
+    const { container } = render(
+      <SchemeCarousel {...baseProps} cards={cards} />,
+    )
+
+    const links = screen.getAllByRole('link', { name: 'Explore more' })
+    expect(links).toHaveLength(4)
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      cards.map((card) => card.to),
+    )
+
+    const duplicates = container.querySelectorAll<HTMLElement>(
+      '.scheme-slide[data-duplicate="true"]',
+    )
+    expect(duplicates).toHaveLength(4)
+    for (const node of duplicates) {
+      expect(node.querySelectorAll('button, a, [tabindex]')).toHaveLength(0)
+      const cta = node.querySelector('.scheme-slide__cta')
+      expect(cta).not.toBeNull()
+      expect(cta?.tagName).toBe('SPAN')
+      expect(cta).toHaveClass('scheme-slide__cta--static')
+      expect(cta).toHaveAttribute('aria-hidden', 'true')
+      expect(cta).toHaveTextContent('Explore more')
+    }
+    expect(screen.getAllByRole('figure', { name: 'Scheme 01' })).toHaveLength(1)
+  })
+
+  it('omits Explore more until both a route and a label are provided', () => {
+    const cards = makeCards(2)
+    const { rerender } = render(
+      <SchemeCarousel
+        {...baseProps}
+        cards={cards.map((card, index) => ({
+          ...card,
+          to: `/schemes/${card.id}`,
+          ctaLabel: index === 0 ? 'Explore more' : undefined,
+        }))}
+      />,
+    )
+
+    expect(screen.getAllByRole('link', { name: 'Explore more' })).toHaveLength(1)
+
+    rerender(
+      <SchemeCarousel
+        {...baseProps}
+        cards={cards.map((card) => ({
+          ...card,
+          to: undefined,
+          ctaLabel: 'Explore more',
+        }))}
+      />,
+    )
+    expect(screen.queryAllByRole('link')).toHaveLength(0)
+  })
+
   it('renders a named figure, not a button, when onSelect is absent', () => {
     render(<SchemeCarousel {...baseProps} cards={makeCards(1)} />)
 

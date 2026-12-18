@@ -131,7 +131,7 @@ describe('SchemesPage', () => {
     ])
   })
 
-  it('shows name, category, level, state, summary and the Draft badge', async () => {
+  it('shows only the image, scheme name and localized Explore more link', async () => {
     installFetch({
       programs: (code) =>
         Promise.resolve(
@@ -152,14 +152,38 @@ describe('SchemesPage', () => {
     render(<SchemesPage />)
 
     expect(await screen.findByText('PM-Vidyalaxmi')).toBeInTheDocument()
-    expect(screen.getByText('Education')).toBeInTheDocument()
-    expect(screen.getByText('Central government')).toBeInTheDocument()
-    expect(screen.getByText('State: KA')).toBeInTheDocument()
-    expect(screen.getByText('A loan scheme for students.')).toBeInTheDocument()
-    expect(screen.getByText('Draft · not verified')).toBeInTheDocument()
+    const card = within(sectionFor('STUDENT'))
+      .getByRole('heading', { level: 3, name: 'PM-Vidyalaxmi' })
+      .closest('article')
+    expect(card).not.toBeNull()
+    const cardWithin = within(card as HTMLElement)
+
+    const image = (card as HTMLElement).querySelector('img')
+    expect(image).not.toBeNull()
+    expect(image).toHaveAttribute('alt', '')
+    expect(image?.getAttribute('src')).toContain('pm-vidyalaxmi')
     expect(
-      screen.getByLabelText('Status: draft, not verified'),
-    ).toBeInTheDocument()
+      Number(image?.getAttribute('width')) /
+        Number(image?.getAttribute('height')),
+    ).toBeCloseTo(3 / 4)
+    expect(cardWithin.getByRole('link', { name: 'Explore more' }))
+      .toHaveAttribute('href', '/schemes/pm-vidyalaxmi')
+
+    expect(cardWithin.queryAllByRole('button')).toHaveLength(0)
+    expect(cardWithin.queryByText('Education')).not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Central government'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('State: KA')).not.toBeInTheDocument()
+    expect(cardWithin.queryByText('A loan scheme for students.'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Draft · not verified'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByLabelText('Status: draft, not verified'))
+      .not.toBeInTheDocument()
+    for (const label of Object.values(MATCH_COPY.status)) {
+      expect(cardWithin.queryByText(label), label).not.toBeInTheDocument()
+    }
+    expect(cardWithin.queryByText(/read more/i)).not.toBeInTheDocument()
   })
 
   it('renders nothing for absent optional fields', async () => {
@@ -180,7 +204,7 @@ describe('SchemesPage', () => {
     expect(screen.queryByText(/null|undefined/i)).not.toBeInTheDocument()
   })
 
-  it('shows the API status unchanged for non-draft programs', async () => {
+  it('keeps the numeric route and hides API status for unmapped programs', async () => {
     installFetch({
       programs: (code) =>
         Promise.resolve(
@@ -199,8 +223,17 @@ describe('SchemesPage', () => {
     })
     render(<SchemesPage />)
 
-    expect(await screen.findByText('published')).toBeInTheDocument()
-    expect(screen.getByLabelText('Status: published')).toBeInTheDocument()
+    expect(await screen.findByText('Published Scheme')).toBeInTheDocument()
+    const card = within(sectionFor('STUDENT'))
+      .getByRole('heading', { level: 3, name: 'Published Scheme' })
+      .closest('article')
+    expect(card).not.toBeNull()
+    const cardWithin = within(card as HTMLElement)
+    expect(cardWithin.getByRole('link', { name: 'Explore more' }))
+      .toHaveAttribute('href', '/schemes/12')
+    expect(cardWithin.queryByText('published')).not.toBeInTheDocument()
+    expect(cardWithin.queryByLabelText('Status: published'))
+      .not.toBeInTheDocument()
   })
 
   it('shows a loading state per section', async () => {

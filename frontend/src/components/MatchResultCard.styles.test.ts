@@ -76,18 +76,36 @@ describe('matched result card styles', () => {
     }
   })
 
-  it('wraps fixed-width matched cards and aligns each row to the top', () => {
-    const list = ruleBody('.match-group--matches .match-group__list')
-    const item = ruleBody('.match-group--matches .match-group__item')
-    const card = ruleBody('.match-card--matched')
+  it('stretches all result cards to equal heights and pins buttons to the bottom', () => {
+    const list = ruleBody('.match-group__list')
+    const matchedList = ruleBody('.match-group--matches .match-group__list')
+    const matchedCard = ruleBody('.match-card--matched')
+    const footer = ruleBody('.match-card__footer')
 
-    expect(list).toMatch(/display:\s*flex/)
-    expect(list).toMatch(/flex-wrap:\s*wrap/)
-    expect(list).toMatch(/align-items:\s*flex-start/)
-    expect(item).toMatch(/flex:\s*0 1 var\(--match-card-width\)/)
-    expect(item).toMatch(/max-width:\s*var\(--match-card-width\)/)
-    expect(card).toMatch(/max-width:\s*var\(--match-card-width\)/)
-    expect(card).toMatch(/height:\s*auto/)
+    expect(list).toMatch(/display:\s*grid/)
+    expect(list).toMatch(/grid-auto-rows:\s*1fr/)
+    expect(matchedList).toMatch(/display:\s*grid/)
+    expect(matchedList).toMatch(
+      /grid-template-columns:\s*repeat\(auto-fill,\s*var\(--match-card-width\)\)/,
+    )
+    expect(matchedList).toMatch(/grid-auto-rows:\s*1fr/)
+    expect(matchedList).toMatch(/align-items:\s*stretch/)
+    expect(matchedCard).toMatch(/max-width:\s*var\(--match-card-width\)/)
+    expect(matchedCard).toMatch(/height:\s*100%/)
+    expect(footer).toMatch(/margin-top:\s*auto/)
+  })
+
+  it('reserves label space and styles each outcome label for contrast', () => {
+    const status = ruleBody('.match-card__status')
+    expect(status).toMatch(/min-height:\s*[\d.]+rem/)
+    expect(status).toMatch(/line-height:\s*[\d.]+(rem|px)/)
+
+    expect(ruleBody('.match-card__status--potentially-eligible'))
+      .toMatch(/color:\s*var\(--match-green-accent-strong\)/)
+    expect(ruleBody('.match-card__status--not-eligible'))
+      .toMatch(/color:\s*var\(--color-muted\)/)
+    expect(ruleBody('.match-card__status--more-information-needed'))
+      .toMatch(/color:\s*var\(--color-draft-text\)/)
   })
 
   it('uses one full-width column, a capped image and a 44px Explore at 480px', () => {
@@ -98,7 +116,10 @@ describe('matched result card styles', () => {
     const body = mobile ?? ''
 
     expect(body).toMatch(
-      /\.match-group--matches \.match-group__item\s*\{[^}]*flex-basis:\s*100%/,
+      /\.match-group--matches \.match-group__list\s*\{[^}]*grid-template-columns:\s*1fr/,
+    )
+    expect(body).toMatch(
+      /\.match-card--matched\s*\{[^}]*max-width:\s*none/,
     )
     // Settled matched images bleed to the card edges, stay 3:4 and cap at 360px.
     expect(body).toMatch(
@@ -110,20 +131,30 @@ describe('matched result card styles', () => {
     expect(body).toMatch(
       /\.match-group--matches \.match-card--matched:not\(\.match-card--ring\) \.match-card__image\s*\{[^}]*max-height:\s*var\(--match-card-image-max-height\)/,
     )
-    expect(body).toMatch(
-      /\.match-group--matches \.match-card__explore--centered\s*\{[^}]*min-height:\s*44px/,
-    )
+    const cta = ruleBody('.match-card__explore')
+    expect(cta).toMatch(/min-height:\s*44px/)
   })
 
-  it('keeps the closed details panel hidden', () => {
-    expect(ruleBody('.match-card__details[hidden]')).toMatch(/display:\s*none/)
+  it('removes the old result detail, rule and expander styles', () => {
+    expect(matchCss).not.toMatch(
+      /\.match-card__(details|outcome|reason|note|rules|rules-title)\b/,
+    )
+    expect(matchCss).not.toMatch(/\.match-rule\b/)
+    expect(matchCss).not.toMatch(
+      /match-card__read-more|match-card__view-scheme/,
+    )
   })
 
   it('leaves disabled Explore without hover feedback or lift', () => {
+    const disabled = ruleBody(
+      ".match-card--matched .match-card__explore[aria-disabled='true']",
+    )
     const disabledHover = ruleBody(
-      '.match-card--matched .match-card__explore:disabled:hover',
+      ".match-card--matched .match-card__explore[aria-disabled='true']:hover",
     )
 
+    expect(disabled).toMatch(/box-shadow:\s*none/)
+    expect(disabled).toMatch(/transform:\s*none/)
     expect(disabledHover).toMatch(/transform:\s*none/)
     expect(disabledHover).toMatch(/box-shadow:\s*none/)
     expect(matchCss).not.toMatch(
@@ -138,5 +169,62 @@ describe('matched result card styles', () => {
     expect(reduced).toBeDefined()
     expect(reduced ?? '').toMatch(/transition:\s*none/)
     expect(reduced ?? '').toMatch(/animation:\s*none/)
+  })
+
+  it('staggers the entrance with --enter-index without changing layout or ring transform', () => {
+    const enter = ruleBody('.match-card--enter')
+    expect(enter).toMatch(/animation:\s*match-card-enter\s+220ms/)
+    expect(enter).toMatch(
+      /animation-delay:\s*calc\(var\(--enter-index,\s*0\)\s*\*\s*50ms\)/,
+    )
+    expect(enter).not.toMatch(/transform:/)
+
+    const keyframes =
+      /@keyframes match-card-enter\s*\{([\s\S]*?)\n\}/.exec(matchCss)?.[1] ??
+      ''
+    expect(keyframes).toMatch(/opacity:\s*0/)
+    expect(keyframes).toMatch(/translate:\s*0 10px/)
+    expect(keyframes).toMatch(/opacity:\s*1/)
+    expect(keyframes).toMatch(/translate:\s*0 0/)
+    expect(keyframes).not.toMatch(
+      /transform|width|height|margin|padding|top:|left:|right:|bottom:/,
+    )
+  })
+
+  it('disables the staggered entrance under reduced motion', () => {
+    const reduced = mediaBodies('prefers-reduced-motion: reduce')
+    expect(
+      reduced.some((body) =>
+        /\.match-card--enter\s*\{[^}]*animation:\s*none/.test(body),
+      ),
+    ).toBe(true)
+    expect(
+      reduced.some((body) =>
+        /\.match-card--enter\s*\{[^}]*translate:\s*none/.test(body),
+      ),
+    ).toBe(true)
+  })
+
+  it('fades the searching overlay out over the revealed results', () => {
+    const overlay = ruleBody('.search-overlay')
+    const leaving = ruleBody('.search-overlay--leaving')
+    expect(overlay).toMatch(/animation:\s*search-overlay-in\s+180ms/)
+    expect(leaving).toMatch(/animation:\s*search-overlay-out\s+180ms/)
+    expect(leaving).toMatch(/pointer-events:\s*none/)
+
+    const keyframes =
+      /@keyframes search-overlay-out\s*\{([\s\S]*?)\n\}/.exec(matchCss)?.[1] ??
+      ''
+    expect(keyframes).toMatch(/from\s*\{[^}]*opacity:\s*1/)
+    expect(keyframes).toMatch(/to\s*\{[^}]*opacity:\s*0/)
+  })
+
+  it('disables the overlay exit animation under reduced motion', () => {
+    const reduced = mediaBodies('prefers-reduced-motion: reduce')
+    expect(
+      reduced.some((body) =>
+        /\.search-overlay--leaving\s*\{[^}]*animation:\s*none/.test(body),
+      ),
+    ).toBe(true)
   })
 })

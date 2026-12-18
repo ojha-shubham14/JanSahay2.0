@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CategoryGroup } from '../api/types'
+import { DICTIONARIES } from '../i18n/dictionary'
 import { LanguageProvider } from '../i18n/LanguageProvider'
 import { useSearchFlow } from '../state/searchFlowContext'
 import { SearchFlowProvider } from '../state/SearchFlowProvider'
@@ -205,6 +206,19 @@ describe('LandingPage', () => {
       expect(screen.getAllByRole('figure', { name })).toHaveLength(1)
     }
 
+    const exploreLinks = screen.getAllByRole('link', { name: 'Explore more' })
+    expect(exploreLinks).toHaveLength(5)
+    expect(exploreLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '/schemes/pm-kisan',
+      '/schemes/pm-mudra-yojana',
+      '/schemes/pm-vidyalaxmi',
+      '/schemes/pm-svanidhi',
+      '/schemes/pm-vishwakarma',
+    ])
+    for (const label of Object.values(DICTIONARIES.en.match.status)) {
+      expect(screen.queryByText(label), label).not.toBeInTheDocument()
+    }
+
     const duplicates = container.querySelectorAll<HTMLElement>(
       '.scheme-slide[data-duplicate="true"]',
     )
@@ -212,6 +226,10 @@ describe('LandingPage', () => {
     for (const node of duplicates) {
       expect(node).toHaveAttribute('aria-hidden', 'true')
       expect(node).toHaveAttribute('inert')
+      expect(node.querySelectorAll('button, a, [tabindex]')).toHaveLength(0)
+      expect(node.querySelectorAll('.scheme-slide__cta--static')).toHaveLength(
+        1,
+      )
     }
 
     expect(
@@ -234,6 +252,14 @@ describe('LandingPage', () => {
     expect(
       screen.getByRole('figure', { name: 'PM-KISAN' }),
     ).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('link', {
+        name: DICTIONARIES.hi.match.exploreMore,
+      }),
+    ).toHaveLength(5)
+    expect(
+      screen.queryByRole('link', { name: 'Explore more' }),
+    ).not.toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'आप क्या खोजना चाहते हैं?' }),
     ).toBeInTheDocument()

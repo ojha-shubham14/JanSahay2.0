@@ -1,13 +1,10 @@
-import { useState } from 'react'
 import type { CSSProperties } from 'react'
 
-import type { MatchResult } from '../api/types'
-import { getSchemeImage } from '../data/schemeImages'
+import type { MatchOutcome, MatchResult } from '../api/types'
+import { getSchemeImage, SCHEME_SLUG_BY_NAME } from '../data/schemeImages'
 import type { MatchCopy } from '../pages/matchCopy'
-import { withoutApiReasonCaveat } from '../pages/matchCopy'
 
 import { Link } from './Link'
-import { StatusBadge } from './StatusBadge'
 
 export type RingCardPhase = 'ring' | 'settle' | 'restoring' | 'done'
 
@@ -26,67 +23,50 @@ interface MatchResultCardProps {
   result: MatchResult
   copy: MatchCopy
   ring?: MatchResultRing
+  /** Position in the staggered entrance; undefined when motion is off. */
+  enterIndex?: number
 }
 
-function statusLabel(status: string, copy: MatchCopy): string {
-  return (
-    copy.ruleStatus[status as keyof MatchCopy['ruleStatus']] ?? status
-  )
+interface OutcomeStatus {
+  key: keyof MatchCopy['status']
+  copyKey: string
+  modifier: string
+}
+
+function schemeHref(result: MatchResult): string {
+  const slug = SCHEME_SLUG_BY_NAME[result.program_name]
+  if (typeof slug === 'string') {
+    return `/schemes/${slug}`
+  }
+  return `/schemes/${result.program_id}`
 }
 
 /**
- * Applicable rules keep their API order first; not-applicable rules follow,
- * muted, so the meaningful comparisons stay easy to scan.
+ * Map the API outcome to one of the three labels. Only `result.outcome` is
+ * read; unknown or unrecognised values fall back to "More information
+ * needed", never to an eligible label.
  */
-function rulesForDisplay(result: MatchResult) {
-  const applicable = result.rule_results.filter(
-    (rule) => rule.status !== 'not_applicable',
-  )
-  const notRelevant = result.rule_results.filter(
-    (rule) => rule.status === 'not_applicable',
-  )
-  return [...applicable, ...notRelevant]
-}
-
-function RuleItems({
-  rules,
-  copy,
-}: {
-  rules: MatchResult['rule_results']
-  copy: MatchCopy
-}) {
-  return (
-    <>
-      {rules.map((rule) => {
-        const notRelevant = rule.status === 'not_applicable'
-        return (
-          <li
-            key={rule.rule_id}
-            className={`match-rule${
-              notRelevant ? ' match-rule--muted' : ''
-            }`}
-          >
-            <p className="match-rule__description">{rule.description}</p>
-            <p className="match-rule__status">
-              {statusLabel(rule.status, copy)}
-            </p>
-            {(rule.is_mandatory || rule.is_exclusion) && (
-              <p className="match-rule__tags">
-                {rule.is_mandatory && (
-                  <span className="tag">{copy.tags.mandatory}</span>
-                )}
-                {rule.is_exclusion && (
-                  <span className="tag tag--exclusion">
-                    {copy.tags.exclusion}
-                  </span>
-                )}
-              </p>
-            )}
-          </li>
-        )
-      })}
-    </>
-  )
+function statusForOutcome(outcome: MatchOutcome): OutcomeStatus {
+  switch (outcome) {
+    case 'matches':
+      return {
+        key: 'potentiallyEligible',
+        copyKey: 'match.status.potentiallyEligible',
+        modifier: 'potentially-eligible',
+      }
+    case 'does_not_match':
+      return {
+        key: 'notEligible',
+        copyKey: 'match.status.notEligible',
+        modifier: 'not-eligible',
+      }
+    default:
+      return {
+        key: 'moreInformationNeeded',
+        copyKey: 'match.status.moreInformationNeeded',
+        modifier: 'more-information-needed',
+      }
+  }
 }
 
 function ringClassName(ring: MatchResultRing | undefined): string {
@@ -107,144 +87,80 @@ function ringClassName(ring: MatchResultRing | undefined): string {
   return ''
 }
 
-function ringStyle(
+/**
+ * Highest stagger step. 8 × 50ms delay plus the 220ms animation caps the
+ * whole entrance at about 620ms.
+ */
+const MAX_ENTER_INDEX = 8
+
+function cardStyle(
   ring: MatchResultRing | undefined,
+  enterIndex: number | undefined,
 ): CSSProperties | undefined {
-  if (ring === undefined || ring.extra) {
-    return undefined
+  const style: Record<string, string | number> = {}
+  if (ring !== undefined && !ring.extra) {
+    style['--i'] = ring.index
+    style['--n'] = ring.total
   }
-  return { '--i': ring.index, '--n': ring.total } as CSSProperties
+  if (enterIndex !== undefined) {
+    style['--enter-index'] = Math.min(enterIndex, MAX_ENTER_INDEX)
+  }
+  return Object.keys(style).length > 0
+    ? (style as CSSProperties)
+    : undefined
 }
 
-export function MatchResultCard({ result, copy, ring }: MatchResultCardProps) {
-  const [expanded, setExpanded] = useState(false)
-  const [exploreOpen, setExploreOpen] = useState(false)
-  const rules = rulesForDisplay(result)
-  const rulesId = `match-card-rules-${result.program_id}`
-  const nameId = `match-card-name-${result.program_id}`
-  const detailsId = `match-card-details-${result.program_id}`
-  const hasHiddenRules = rules.length > 1
-  const visibleRules = expanded ? rules : rules.slice(0, 1)
-  const displayReason = withoutApiReasonCaveat(result.reason)
+export function MatchResultCard({
+  result,
+  copy,
+  ring,
+  enterIndex,
+}: MatchResultCardProps) {
   const isMatched = result.outcome === 'matches'
-
-  if (isMatched) {
-    const exploreDisabled = ring !== undefined && ring.phase !== 'done'
-    return (
-      <article
-        className={`match-card card-3d match-card--matched${ringClassName(
-          ring,
-        )}`}
-        style={ringStyle(ring)}
-      >
-        <img
-          className="match-card__image"
-          src={getSchemeImage(result.program_name)}
-          alt=""
-          width={300}
-          height={400}
-        />
-        <header className="match-card__header">
-          <h4 id={nameId} className="match-card__name">
-            {result.program_name}
-          </h4>
-          <StatusBadge status={result.program_status} />
-        </header>
-        <button
-          type="button"
-          className="button match-card__explore match-card__explore--centered"
-          aria-expanded={exploreOpen}
-          aria-controls={detailsId}
-          aria-describedby={nameId}
-          disabled={exploreDisabled}
-          onClick={() => setExploreOpen((current) => !current)}
-        >
-          {copy.explore}
-        </button>
-
-        <div
-          id={detailsId}
-          className="match-card__details"
-          hidden={!exploreOpen}
-        >
-          <p className="match-card__outcome">{result.outcome_label}</p>
-          {displayReason !== '' && (
-            <p className="match-card__reason">{displayReason}</p>
-          )}
-          <p className="match-card__note">{copy.cardNote}</p>
-
-          {result.rule_results.length > 0 && (
-            <section className="match-card__rules">
-              <h5 className="match-card__rules-title">
-                {copy.rulesHeading}
-              </h5>
-              <ul className="match-rule-list">
-                <RuleItems rules={rules} copy={copy} />
-              </ul>
-            </section>
-          )}
-
-          <div className="match-card__details-footer">
-            <Link
-              to={`/schemes/${result.program_id}`}
-              className="button match-card__view-scheme"
-            >
-              {copy.viewSchemePage}
-            </Link>
-          </div>
-        </div>
-      </article>
-    )
-  }
+  const href = schemeHref(result)
+  const ctaDisabled = isMatched && ring !== undefined && ring.phase !== 'done'
+  const status = statusForOutcome(result.outcome)
+  const enterClass = enterIndex === undefined ? '' : ' match-card--enter'
 
   return (
     <article
-      className={`match-card card-3d card-3d--interactive${ringClassName(
-        ring,
-      )}`}
-      style={ringStyle(ring)}
+      className={`match-card card-3d ${
+        isMatched ? 'match-card--matched' : 'card-3d--interactive'
+      }${ringClassName(ring)}${enterClass}`}
+      style={cardStyle(ring, enterIndex)}
     >
+      <img
+        className="match-card__image"
+        src={getSchemeImage(result.program_name)}
+        alt=""
+        width={300}
+        height={400}
+      />
       <header className="match-card__header">
         <h4 className="match-card__name">
-          <Link
-            to={`/schemes/${result.program_id}`}
-            className="match-card__link"
-          >
-            {result.program_name}
-          </Link>
+          {isMatched ? (
+            result.program_name
+          ) : (
+            <Link to={href} className="match-card__link">
+              {result.program_name}
+            </Link>
+          )}
         </h4>
-        <StatusBadge status={result.program_status} />
       </header>
-
-      <p className="match-card__outcome">{result.outcome_label}</p>
-      {displayReason !== '' && (
-        <p className="match-card__reason">{displayReason}</p>
-      )}
-      <p className="match-card__note">{copy.cardNote}</p>
-
-      {result.rule_results.length > 0 && (
-        <section className="match-card__rules">
-          <h5 className="match-card__rules-title">
-            {copy.rulesHeading}
-          </h5>
-          <ul id={rulesId} className="match-rule-list">
-            <RuleItems rules={visibleRules} copy={copy} />
-          </ul>
-        </section>
-      )}
-
+      <p
+        className={`match-card__status match-card__status--${status.modifier}`}
+        data-copy-key={status.copyKey}
+      >
+        {copy.status[status.key]}
+      </p>
       <div className="match-card__footer">
-        {hasHiddenRules && (
-          <button
-            type="button"
-            className="button button--secondary match-card__read-more"
-            aria-expanded={expanded}
-            aria-controls={rulesId}
-            onClick={() => setExpanded((current) => !current)}
-          >
-            {expanded ? copy.showLess : copy.readMore}
-          </button>
-        )}
+        <Link
+          to={href}
+          className="button match-card__explore"
+          disabled={ctaDisabled}
+        >
+          {copy.exploreMore}
+        </Link>
       </div>
     </article>
   )

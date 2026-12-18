@@ -9,6 +9,8 @@ interface LinkProps {
   target?: string
   /** Mark the link that points at the page currently shown. */
   ariaCurrent?: 'page'
+  /** Keep the link in the accessibility tree but block navigation/focus. */
+  disabled?: boolean
 }
 
 /**
@@ -16,9 +18,20 @@ interface LinkProps {
  * gesture (modifier keys, middle click, target="_blank") is left to the
  * browser so open-in-new-tab and copy-link keep working.
  */
-export function Link({ to, children, className, target, ariaCurrent }: LinkProps) {
+export function Link({
+  to,
+  children,
+  className,
+  target,
+  ariaCurrent,
+  disabled = false,
+}: LinkProps) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented) {
+      return
+    }
+    if (disabled) {
+      event.preventDefault()
       return
     }
     if (event.button !== 0) {
@@ -40,6 +53,8 @@ export function Link({ to, children, className, target, ariaCurrent }: LinkProps
       className={className}
       target={target}
       aria-current={ariaCurrent}
+      aria-disabled={disabled ? 'true' : undefined}
+      tabIndex={disabled ? -1 : undefined}
       onClick={handleClick}
     >
       {children}
