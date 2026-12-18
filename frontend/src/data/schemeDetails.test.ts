@@ -47,6 +47,7 @@ describe('schemeDetails', () => {
       applySteps: [
         {
           title: 'Register',
+          inPdf: true,
           steps: [
             '1. Open pmvidyalaxmi.co.in.',
             '2. Click Login, then Student Login, then Create an Account.',
@@ -57,6 +58,7 @@ describe('schemeDetails', () => {
         },
         {
           title: 'Apply for the loan',
+          inPdf: true,
           steps: [
             '1. Log in with your email, password and OTP.',
             '2. Click Apply for Education Loan.',
@@ -187,6 +189,20 @@ describe('schemeDetails', () => {
     )
     expect(detail?.documents.every((entry) => typeof entry === 'string')).toBe(
       true,
+    )
+  })
+
+  it('marks only Register and Apply for the loan for the PDF', () => {
+    const detail = getSchemeDetail('pm-vidyalaxmi')
+
+    expect(detail?.applySteps.map((group) => [group.title, group.inPdf])).toEqual(
+      [
+        ['Register', true],
+        ['Apply for the loan', true],
+        ['Track your application', undefined],
+        ['Claim interest help (after the loan is paid out)', undefined],
+        ['Complaints and help', undefined],
+      ],
     )
   })
 })

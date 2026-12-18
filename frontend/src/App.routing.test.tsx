@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -103,6 +103,16 @@ function installFetch() {
   return fetchMock
 }
 
+function findGuide(): Promise<HTMLElement> {
+  return waitFor(() => {
+    const element = document.querySelector<HTMLElement>('.scheme-guide')
+    if (element === null) {
+      throw new Error('Scheme guide not found')
+    }
+    return element
+  })
+}
+
 beforeEach(() => {
   window.history.replaceState({}, '', '/')
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -183,8 +193,9 @@ describe('App routing', () => {
     await user.click(cardLink)
 
     expect(window.location.pathname).toBe('/schemes/pm-vidyalaxmi')
+    const guide = await findGuide()
     expect(
-      await screen.findByRole('heading', {
+      within(guide).getByRole('heading', {
         level: 1,
         name: 'PM-Vidyalaxmi',
       }),
@@ -208,14 +219,17 @@ describe('App routing', () => {
     const fetchMock = installFetch()
     render(<App />)
 
+    const guide = await findGuide()
     expect(
-      await screen.findByRole('heading', {
+      within(guide).getByRole('heading', {
         level: 1,
         name: 'PM-Vidyalaxmi',
       }),
     ).toBeInTheDocument()
     expect(
-      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
+      within(guide)
+        .getAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent),
     ).toEqual([
       'What is this scheme?',
       'What you get',

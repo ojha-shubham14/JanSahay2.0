@@ -55,14 +55,20 @@ function ItemList({ items }: { items: readonly string[] }) {
   )
 }
 
+function splitDocuments(documents: readonly SchemeDocument[]) {
+  return {
+    plain: documents.filter(
+      (entry): entry is string => typeof entry === 'string',
+    ),
+    groups: documents.filter(
+      (entry): entry is Exclude<SchemeDocument, string> =>
+        typeof entry !== 'string',
+    ),
+  }
+}
+
 function DocumentItems({ documents }: { documents: readonly SchemeDocument[] }) {
-  const plain = documents.filter(
-    (entry): entry is string => typeof entry === 'string',
-  )
-  const groups = documents.filter(
-    (entry): entry is Exclude<SchemeDocument, string> =>
-      typeof entry !== 'string',
-  )
+  const { plain, groups } = splitDocuments(documents)
 
   return (
     <>
@@ -71,6 +77,34 @@ function DocumentItems({ documents }: { documents: readonly SchemeDocument[] }) 
         <div key={`${index}-${group.title}`} className="scheme-guide__group">
           <h3>{group.title}</h3>
           <ItemList items={group.items} />
+        </div>
+      ))}
+    </>
+  )
+}
+
+function PrintList({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="scheme-print__list">
+      {items.map((item, index) => (
+        <li key={`${index}-${item}`} className="scheme-print__step">
+          {item}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function PrintDocuments({ documents }: { documents: readonly SchemeDocument[] }) {
+  const { plain, groups } = splitDocuments(documents)
+
+  return (
+    <>
+      {plain.length > 0 && <PrintList items={plain} />}
+      {groups.map((group, index) => (
+        <div key={`${index}-${group.title}`} className="scheme-print__group">
+          <h3>{group.title}</h3>
+          <PrintList items={group.items} />
         </div>
       ))}
     </>
@@ -90,6 +124,15 @@ export function SchemeGuide({ detail }: { detail: SchemeDetail }) {
     <div className="scheme-guide">
       <header className="scheme-guide__header">
         <h1 className="scheme-guide__title">{detail.name}</h1>
+        <button
+          type="button"
+          className="button scheme-guide__download"
+          onClick={() => {
+            window.print()
+          }}
+        >
+          Download PDF
+        </button>
       </header>
 
       <div className="scheme-guide__sections">
@@ -204,6 +247,52 @@ export function SchemeGuide({ detail }: { detail: SchemeDetail }) {
   )
 }
 
+export function SchemePrintGuide({ detail }: { detail: SchemeDetail }) {
+  const pdfApplyGroups = detail.applySteps.filter(
+    (group) => group.inPdf === true,
+  )
+  const firstSource = detail.sources[0]
+
+  return (
+    <article className="scheme-print">
+      <h1 className="scheme-print__title">{detail.name}</h1>
+
+      <section className="scheme-print__section">
+        <h2>Eligibility</h2>
+        <PrintList items={detail.eligibility} />
+      </section>
+
+      <section className="scheme-print__section">
+        <h2>Documents needed</h2>
+        <PrintDocuments documents={detail.documents} />
+      </section>
+
+      {pdfApplyGroups.length > 0 && (
+        <section className="scheme-print__section">
+          <h2>How to apply</h2>
+          {pdfApplyGroups.map((group, index) => (
+            <div
+              key={`${index}-${group.title}`}
+              className="scheme-print__group"
+            >
+              <h3>{group.title}</h3>
+              <PrintList items={group.steps} />
+            </div>
+          ))}
+        </section>
+      )}
+
+      <footer className="scheme-print__footer">
+        {firstSource !== undefined && (
+          <p className="scheme-print__source">{firstSource.url}</p>
+        )}
+        <p>Last checked: {detail.lastChecked}</p>
+        <p>Full details on the portal</p>
+      </footer>
+    </article>
+  )
+}
+
 export function SchemeSlugDetailPage({ slug }: { slug: string }) {
   const { dict } = useLanguageOrDefault()
   const detail = getSchemeDetail(slug)
@@ -215,6 +304,7 @@ export function SchemeSlugDetailPage({ slug }: { slug: string }) {
           {dict.match.back}
         </Link>
         <SchemeGuide detail={detail} />
+        <SchemePrintGuide detail={detail} />
       </div>
     )
   }

@@ -8,6 +8,8 @@ export type SchemeDocument = string | SchemeDocumentGroup
 export interface SchemeApplySteps {
   title: string
   steps: string[]
+  /** Include this group in the printable summary. */
+  inPdf?: boolean
 }
 
 export interface SchemeFaq {
@@ -70,6 +72,7 @@ export const SCHEME_DETAILS: Record<string, SchemeDetail> = {
     applySteps: [
       {
         title: 'Register',
+        inPdf: true,
         steps: [
           '1. Open pmvidyalaxmi.co.in.',
           '2. Click Login, then Student Login, then Create an Account.',
@@ -80,6 +83,7 @@ export const SCHEME_DETAILS: Record<string, SchemeDetail> = {
       },
       {
         title: 'Apply for the loan',
+        inPdf: true,
         steps: [
           '1. Log in with your email, password and OTP.',
           '2. Click Apply for Education Loan.',

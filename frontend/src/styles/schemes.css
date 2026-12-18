@@ -479,9 +479,32 @@
    --------------------------------------------------------------- */
 
 .scheme-guide {
+  --scheme-green-pill: #d9f0e2;
+  --scheme-green-pill-hover: #c7e8d4;
+  --scheme-green-pill-active: #b4dfc4;
+  --scheme-green-pill-disabled: #e4f5ea;
+  --scheme-green-line: #b9dec7;
+  --scheme-green-line-strong: #79bf95;
+  --scheme-green-accent: #2f7d55;
+  --scheme-green-accent-strong: #1f6241;
+  --scheme-green-ink: #123525;
+  --scheme-green-muted: #3f6752;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+html[data-theme='dark'] .scheme-guide {
+  --scheme-green-pill: #1a3a29;
+  --scheme-green-pill-hover: #234b35;
+  --scheme-green-pill-active: #2c5b41;
+  --scheme-green-pill-disabled: #163023;
+  --scheme-green-line: #2f523d;
+  --scheme-green-line-strong: #5b9a73;
+  --scheme-green-accent: #9fe0b8;
+  --scheme-green-accent-strong: #c4f0d4;
+  --scheme-green-ink: #e8f7ee;
+  --scheme-green-muted: #b7d6c3;
 }
 
 .scheme-guide__header {
@@ -496,6 +519,37 @@
   font-weight: 400;
   line-height: 43px;
   overflow-wrap: anywhere;
+}
+
+.scheme-guide__download {
+  align-self: flex-start;
+  background: var(--scheme-green-pill);
+  border-color: var(--scheme-green-line-strong);
+  color: var(--scheme-green-ink);
+}
+
+.scheme-guide__download:hover:not(:disabled) {
+  background: var(--scheme-green-pill-hover);
+  border-color: var(--scheme-green-accent);
+}
+
+.scheme-guide__download:active:not(:disabled) {
+  background: var(--scheme-green-pill-active);
+  border-color: var(--scheme-green-accent-strong);
+}
+
+.scheme-guide__download:disabled {
+  background: var(--scheme-green-pill-disabled);
+  border-color: var(--scheme-green-line);
+  color: var(--scheme-green-muted);
+  transform: none;
+}
+
+.scheme-guide__download:disabled:hover,
+.scheme-guide__download:disabled:active {
+  background: var(--scheme-green-pill-disabled);
+  border-color: var(--scheme-green-line);
+  transform: none;
 }
 
 .scheme-guide__sections {
@@ -652,10 +706,17 @@
   }
 }
 
+/* The print-only summary stays out of the on-screen layout. */
+.scheme-print {
+  display: none;
+}
+
 /*
- * Print only the loaded scheme. The app header, the back link and the PDF
- * panel are screen-only; source links gain their URL as plain text.
- * A printed page is always white with dark ink, whatever the screen theme.
+ * Print only the loaded scheme. The app header, the back link, the on-screen
+ * guide and the PDF panel are screen-only; source links in the API detail page
+ * gain their URL as plain text, while the slug print block prints its own
+ * footer URL. A printed page is always white with dark ink, whatever the
+ * screen theme.
  */
 @media print {
   html,
@@ -668,7 +729,11 @@
   .back-link,
   .back-button,
   .scheme-actions,
-  .scheme-pdf-panel {
+  .scheme-pdf-panel,
+  .scheme-guide,
+  .scheme-guide__header,
+  .scheme-guide__sections,
+  .scheme-guide__download {
     display: none !important;
   }
 
@@ -679,6 +744,66 @@
   .page {
     width: 100%;
     padding: 0;
+  }
+
+  .scheme-print {
+    display: block;
+  }
+
+  .scheme-print__title {
+    margin: 0 0 18pt;
+    font-size: 22pt;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .scheme-print__section {
+    margin-top: 16pt;
+  }
+
+  .scheme-print__section h2 {
+    margin: 0 0 6pt;
+    font-size: 14pt;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .scheme-print__group {
+    margin-top: 10pt;
+    break-inside: avoid;
+  }
+
+  .scheme-print__group h3 {
+    margin: 0 0 4pt;
+    font-size: 11pt;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .scheme-print__list {
+    margin: 0;
+    padding-left: 18pt;
+    line-height: 1.5;
+  }
+
+  .scheme-print__step {
+    break-inside: avoid;
+  }
+
+  .scheme-print__footer {
+    margin-top: 18pt;
+    padding-top: 8pt;
+    border-top: 1px solid #d1d5db;
+    break-inside: avoid;
+  }
+
+  .scheme-print__footer p {
+    margin: 0 0 4pt;
+  }
+
+  .scheme-print__source {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .scheme-detail,
@@ -693,7 +818,7 @@
     word-break: break-word;
   }
 
-  .scheme-detail a[href]::after {
+  .scheme-detail__content a[href]::after {
     content: ' (' attr(href) ')';
     overflow-wrap: anywhere;
     word-break: break-word;
