@@ -148,6 +148,22 @@ describe('MatchPage searching overlay', () => {
 
     advance(1)
     await flush()
+    expect(resultsHeading()).toBeInTheDocument()
+    // The results are already mounted and interactive while the overlay fades.
+    const leaving = document.querySelector('.search-overlay--leaving')
+    expect(leaving).not.toBeNull()
+    expect(leaving).toHaveTextContent(MATCH_COPY.searchingMessage)
+    expect(document.querySelector('.match__content')).not.toHaveAttribute('inert')
+    expect(document.querySelector('.match__content')).not.toHaveAttribute(
+      'aria-hidden',
+    )
+
+    advance(179)
+    await flush()
+    expect(searchingStatus()).not.toBeNull()
+
+    advance(1)
+    await flush()
     expect(searchingStatus()).toBeNull()
     expect(resultsHeading()).toBeInTheDocument()
     expect(window.location.href).toBe(hrefBefore)
@@ -178,6 +194,12 @@ describe('MatchPage searching overlay', () => {
       await Promise.resolve()
     })
 
+    expect(searchingStatus()).not.toBeNull()
+    expect(resultsHeading()).toBeInTheDocument()
+    expect(document.querySelector('.search-overlay--leaving')).not.toBeNull()
+
+    advance(180)
+    await flush()
     expect(searchingStatus()).toBeNull()
     expect(resultsHeading()).toBeInTheDocument()
   })
@@ -190,6 +212,7 @@ describe('MatchPage searching overlay', () => {
     await clickSeeResults()
 
     expect(searchingStatus()).toBeNull()
+    expect(document.querySelector('.search-overlay--leaving')).toBeNull()
     expect(
       screen.getByText(
         'Could not reach the server. Check that the backend is running.',
@@ -214,6 +237,7 @@ describe('MatchPage searching overlay', () => {
     await flush()
     expect(searchingStatus()).toBeNull()
     expect(resultsHeading()).toBeInTheDocument()
+    expect(document.querySelector('.search-overlay--leaving')).toBeNull()
   })
 
   it('ignores repeat submits while the overlay is showing', async () => {

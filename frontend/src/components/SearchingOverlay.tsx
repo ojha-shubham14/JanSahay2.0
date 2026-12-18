@@ -3,6 +3,8 @@ import type { KeyboardEvent } from 'react'
 
 interface SearchingOverlayProps {
   message: string
+  /** Fade the layer out while the results underneath take over. */
+  leaving?: boolean
 }
 
 /**
@@ -10,7 +12,10 @@ interface SearchingOverlayProps {
  * is visible and keeps Tab inside itself; the page behind it is marked inert
  * by the caller. The animation is CSS-only.
  */
-export function SearchingOverlay({ message }: SearchingOverlayProps) {
+export function SearchingOverlay({
+  message,
+  leaving = false,
+}: SearchingOverlayProps) {
   const overlayRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -32,7 +37,9 @@ export function SearchingOverlay({ message }: SearchingOverlayProps) {
 
   return (
     <div
-      className="search-overlay"
+      className={`search-overlay${
+        leaving ? ' search-overlay--leaving' : ''
+      }`}
       role="status"
       aria-live="polite"
       aria-atomic="true"

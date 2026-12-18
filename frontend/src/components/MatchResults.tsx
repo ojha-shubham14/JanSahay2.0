@@ -206,7 +206,11 @@ export function MatchResults({
     }
   }, [phase, finish])
 
-  function renderGroup(outcome: MatchOutcome, group: MatchResult[]) {
+  function renderGroup(
+    outcome: MatchOutcome,
+    group: MatchResult[],
+    startIndex = 0,
+  ) {
     if (group.length === 0) {
       return null
     }
@@ -221,9 +225,15 @@ export function MatchResults({
           {copy.outcomeGroups[outcome]}
         </h3>
         <ul className="match-group__list">
-          {group.map((result) => (
+          {group.map((result, index) => (
             <li key={result.program_id} className="match-group__item">
-              <MatchResultCard result={result} copy={copy} />
+              <MatchResultCard
+                result={result}
+                copy={copy}
+                enterIndex={
+                  reducedMotion ? undefined : startIndex + index
+                }
+              />
             </li>
           ))}
         </ul>
@@ -279,6 +289,7 @@ export function MatchResults({
                   <MatchResultCard
                     result={result}
                     copy={copy}
+                    enterIndex={reducedMotion ? undefined : index}
                     ring={{
                       index,
                       total: ringTotal,
@@ -308,6 +319,9 @@ export function MatchResults({
                 <MatchResultCard
                   result={result}
                   copy={copy}
+                  enterIndex={
+                    reducedMotion ? undefined : RING_MAX + offset
+                  }
                   ring={{
                     index: RING_MAX + offset,
                     total: ringTotal,
@@ -345,6 +359,8 @@ export function MatchResults({
       >
         {copy.resultsHeading}
       </h2>
+
+      <p className="match-results__subnote">{copy.resultsNote}</p>
 
       <p className="match-results__live" role="status" aria-live="polite">
         {phase === 'done' ? copy.resultsReady : ''}
@@ -393,7 +409,7 @@ export function MatchResults({
       )}
 
       {renderMatches()}
-      {renderGroup('unknown', unknown)}
+      {renderGroup('unknown', unknown, matches.length)}
 
       {nonMatching.length > 0 && (
         <button
@@ -421,9 +437,15 @@ export function MatchResults({
             id="match-nonmatching-list"
             className="match-group__list match-results__reveal"
           >
-            {nonMatching.map((result) => (
+            {nonMatching.map((result, index) => (
               <li key={result.program_id} className="match-group__item">
-                <MatchResultCard result={result} copy={copy} />
+                <MatchResultCard
+                  result={result}
+                  copy={copy}
+                  enterIndex={
+                    reducedMotion || !nonMatchingOpen ? undefined : index
+                  }
+                />
               </li>
             ))}
           </ul>

@@ -17,7 +17,11 @@ import type {
 import { SearchFlowContext } from '../state/searchFlowContext'
 
 import { MatchPage } from './MatchPage'
-import { MATCH_COPY, findForbiddenWords } from './matchCopy'
+import {
+  MATCH_COPY,
+  findForbiddenWords,
+  findForbiddenWordsInElement,
+} from './matchCopy'
 
 const ageQuestion: Question = {
   id: 1,
@@ -595,32 +599,38 @@ describe('MatchPage results', () => {
       .closest('article')
     expect(card).not.toBeNull()
     const cardWithin = within(card as HTMLElement)
-    const explore = cardWithin.getByRole('button', {
-      name: MATCH_COPY.explore,
+    const explore = cardWithin.getByRole('link', {
+      name: MATCH_COPY.exploreMore,
     })
-    await waitFor(() => expect(explore).toBeEnabled())
-    await user.click(explore)
+    await waitFor(() => expect(explore).not.toHaveAttribute('aria-disabled'))
+    expect(explore).toHaveAttribute('href', '/schemes/1')
+    expect(explore).not.toHaveAttribute('aria-expanded')
 
-    expect(explore).toHaveAttribute('aria-expanded', 'true')
-    expect(cardWithin.getByText('Match with recorded draft rules'))
-      .toBeVisible()
-    expect(cardWithin.getByText('Checked 1 recorded draft rule(s).'))
-      .toBeVisible()
-    expect(cardWithin.getByText('Draft · not verified')).toBeVisible()
-    expect(cardWithin.getAllByText(MATCH_COPY.tags.mandatory)).toHaveLength(2)
+    expect(card?.querySelector('img')).not.toBeNull()
+    expect(
+      cardWithin.getAllByText(MATCH_COPY.status.potentiallyEligible),
+    ).toHaveLength(1)
+    expect(cardWithin.queryByText('Match with recorded draft rules'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Checked 1 recorded draft rule(s).'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Draft · not verified'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText(MATCH_COPY.cardNote))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText(MATCH_COPY.rulesHeading))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Recorded satisfied condition.'))
+      .not.toBeInTheDocument()
+    expect(cardWithin.queryByText('Recorded not-relevant condition.'))
+      .not.toBeInTheDocument()
     expect(
       cardWithin.queryByRole('link', { name: 'Match Program' }),
     ).not.toBeInTheDocument()
-    expect(
-      cardWithin.getByRole('link', { name: MATCH_COPY.viewSchemePage }),
-    ).toHaveAttribute('href', '/schemes/1')
-
-    const ruleItems = cardWithin.getAllByRole('listitem')
-    expect(ruleItems[0]).toHaveTextContent(MATCH_COPY.ruleStatus.satisfied)
-    expect(ruleItems[1]).toHaveTextContent(
-      MATCH_COPY.ruleStatus.not_applicable,
-    )
-    expect(ruleItems[1]).toHaveClass('match-rule--muted')
+    expect(cardWithin.getAllByRole('link', { name: MATCH_COPY.exploreMore }))
+      .toHaveLength(1)
+    expect(cardWithin.queryAllByRole('button')).toHaveLength(0)
+    expect(cardWithin.queryAllByRole('listitem')).toHaveLength(0)
   })
 
   it('shows the API disclaimer before the groups', async () => {
@@ -697,7 +707,7 @@ describe('MatchPage results', () => {
     expect(screen.getByLabelText(ageQuestion.label)).toHaveFocus()
   })
 
-  it('shows rules whose DB description contains a forbidden word verbatim', async () => {
+  it('does not show recorded rule descriptions on result cards', async () => {
     installFetch({
       match: () =>
         Promise.resolve(
@@ -729,10 +739,15 @@ describe('MatchPage results', () => {
     await submit()
 
     expect(
-      await screen.findByText(
+      await screen.findByText(MATCH_COPY.status.potentiallyEligible),
+    ).toBeVisible()
+    expect(
+      screen.queryByText(
         'The applicant is eligible under this recorded condition.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText(MATCH_COPY.rulesHeading))
+      .not.toBeInTheDocument()
   })
 
   it('shows a note when an answered question affects no rule', async () => {
@@ -812,7 +827,7 @@ describe('MatchPage results', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('opens the full scheme link from matched cards only', async () => {
+  it('shows the right status label and Explore more for matched, unknown and non-matching cards', async () => {
     installFetch({
       match: () =>
         Promise.resolve(
@@ -828,11 +843,13 @@ describe('MatchPage results', () => {
                 program_id: 2,
                 program_name: 'Unknown Program',
                 outcome: 'unknown',
+                outcome_label: 'Not enough information',
               }),
               makeResult({
                 program_id: 3,
                 program_name: 'No Match Program',
                 outcome: 'does_not_match',
+                outcome_label: 'Does not match recorded draft rules',
               }),
             ],
           }),
@@ -856,33 +873,47 @@ describe('MatchPage results', () => {
         name: MATCH_COPY.exploreScheme,
       }),
     ).not.toBeInTheDocument()
-    const explore = within(matches).getByRole('button', {
-      name: MATCH_COPY.explore,
-    })
-    await waitFor(() => {
-      fireEvent.pointerDown(document.body)
-      expect(explore).toBeEnabled()
-    })
-    await user.click(explore)
     expect(
-      within(matches).getByRole('link', {
-        name: MATCH_COPY.viewSchemePage,
-      }),
-    ).toHaveAttribute('href', '/schemes/1')
+      within(matches).queryByRole('button', { name: MATCH_COPY.explore }),
+    ).not.toBeInTheDocument()
+    const explore = within(matches).getByRole('link', {
+      name: MATCH_COPY.exploreMore,
+    })
+    fireEvent.pointerDown(document.body)
+    await waitFor(
+      () => expect(explore).not.toHaveAttribute('aria-disabled'),
+      { timeout: 2000 },
+    )
+    expect(explore).toHaveAttribute('href', '/schemes/1')
+    expect(matches.querySelector('img')).not.toBeNull()
+    expect(
+      within(matches).getByText(MATCH_COPY.status.potentiallyEligible),
+    ).toBeVisible()
+    expect(within(matches).queryByText('Match with recorded draft rules'))
+      .not.toBeInTheDocument()
 
     const unknownCard = screen
       .getByRole('heading', { level: 4, name: 'Unknown Program' })
       .closest('article')
     expect(unknownCard).not.toBeNull()
+    const unknown = within(unknownCard as HTMLElement)
     expect(
-      within(unknownCard as HTMLElement).queryByRole('button', {
-        name: MATCH_COPY.explore,
-      }),
+      unknown.getByRole('link', { name: 'Unknown Program' }),
+    ).toHaveAttribute('href', '/schemes/2')
+    expect(
+      unknown.getByRole('link', { name: MATCH_COPY.exploreMore }),
+    ).toHaveAttribute('href', '/schemes/2')
+    expect(
+      unknown.getByText(MATCH_COPY.status.moreInformationNeeded),
+    ).toBeVisible()
+    expect(unknownCard?.querySelector('img')).not.toBeNull()
+    expect(unknown.queryByText('Not enough information'))
+      .not.toBeInTheDocument()
+    expect(
+      unknown.queryByRole('button', { name: MATCH_COPY.explore }),
     ).not.toBeInTheDocument()
     expect(
-      within(unknownCard as HTMLElement).queryByRole('link', {
-        name: MATCH_COPY.viewSchemePage,
-      }),
+      unknown.queryByRole('link', { name: MATCH_COPY.viewSchemePage }),
     ).not.toBeInTheDocument()
 
     await user.click(
@@ -894,15 +925,23 @@ describe('MatchPage results', () => {
       .getByRole('heading', { level: 4, name: 'No Match Program' })
       .closest('article')
     expect(noMatchCard).not.toBeNull()
+    const noMatch = within(noMatchCard as HTMLElement)
     expect(
-      within(noMatchCard as HTMLElement).queryByRole('button', {
-        name: MATCH_COPY.explore,
-      }),
+      noMatch.getByRole('link', { name: 'No Match Program' }),
+    ).toHaveAttribute('href', '/schemes/3')
+    expect(
+      noMatch.getByRole('link', { name: MATCH_COPY.exploreMore }),
+    ).toHaveAttribute('href', '/schemes/3')
+    expect(noMatch.getByText(MATCH_COPY.status.notEligible)).toBeVisible()
+    expect(noMatchCard?.querySelector('img')).not.toBeNull()
+    expect(
+      noMatch.queryByText('Does not match recorded draft rules'),
     ).not.toBeInTheDocument()
     expect(
-      within(noMatchCard as HTMLElement).queryByRole('link', {
-        name: MATCH_COPY.viewSchemePage,
-      }),
+      noMatch.queryByRole('button', { name: MATCH_COPY.explore }),
+    ).not.toBeInTheDocument()
+    expect(
+      noMatch.queryByRole('link', { name: MATCH_COPY.viewSchemePage }),
     ).not.toBeInTheDocument()
   })
 
@@ -988,8 +1027,8 @@ describe('MatchPage authored text', () => {
     await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading })
 
     const pageText = document.body.textContent ?? ''
-    expect(pageText).toContain('Draft · not verified')
-    expect(findForbiddenWords(pageText)).toEqual([])
+    expect(pageText).toContain(MATCH_COPY.status.potentiallyEligible)
+    expect(findForbiddenWordsInElement(document.body, 'en')).toEqual([])
   })
 })
 

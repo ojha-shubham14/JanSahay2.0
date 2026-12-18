@@ -57,6 +57,46 @@ export const FORBIDDEN_WORDS_BY_LANGUAGE: Record<
 }
 
 /**
+ * Exact dictionary keys allowed to contain forbidden roots, and the roots
+ * allowed under each key. Only the two status labels with a hedge or
+ * negation qualify. A different key, a near-miss key, or a label without its
+ * hedge/negation marker still fails.
+ */
+export const FORBIDDEN_WORDS_ALLOWLIST: Record<string, readonly string[]> = {
+  'match.status.potentiallyEligible': [
+    'eligible',
+    'पात्र',
+    'ಅರ್ಹ',
+    'தகுதி',
+    'అర్హ',
+  ],
+  'match.status.notEligible': [
+    'eligible',
+    'पात्र',
+    'ಅರ್ಹ',
+    'தகுதி',
+    'అర్హ',
+  ],
+}
+
+/**
+ * Per-language words that mark a label as hedged ("possibly") or negated
+ * ("not"). An allowlisted label must contain at least one of these.
+ */
+export const HEDGE_OR_NEGATION_WORDS: Record<LanguageCode, readonly string[]> =
+  {
+    en: ['potentially', 'possibly', 'may', 'might', 'not'],
+    hi: ['संभावित', 'हो सकता', 'हो सकती', 'नहीं'],
+    kn: ['ಸಂಭಾವ್ಯವಾಗಿ', 'ಇರಬಹುದು', 'ಅಲ್ಲ', 'ರಲ್ಲ', 'ಇಲ್ಲ'],
+    ta: ['இருக்கலாம்', 'வாய்ப்பு', 'இல்லை', 'அல்ல'],
+    te: ['ఉండవచ్చు', 'అవకాశం', 'లేదు', 'కాదు'],
+  }
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
  * Return the forbidden words found in one string, ignoring the exact badge
  * text. Used by the copy tests; not part of the UI.
  */
@@ -68,23 +108,89 @@ export function findForbiddenWords(text: string): string[] {
 
 /**
  * The same check for one language: the English list always applies, and a
- * translated language also checks its own root forms. Used by the dictionary
- * tests; not part of the UI.
+ * translated language also checks its own root forms. When an exact
+ * allowlisted dictionary key is passed and the text carries a hedge or
+ * negation marker for that language, only that key's allowed roots are
+ * removed before checking. Used by the copy and dictionary tests; not part of
+ * the UI.
  */
 export function findForbiddenWordsInLanguage(
   text: string,
   code: LanguageCode,
+  key?: string,
 ): string[] {
-  const english = findForbiddenWords(text)
+  let working = text.split(DRAFT_BADGE_TEXT).join('')
+  const lower = working.toLowerCase()
+  const allowed =
+    key !== undefined &&
+    Object.prototype.hasOwnProperty.call(FORBIDDEN_WORDS_ALLOWLIST, key) &&
+    HEDGE_OR_NEGATION_WORDS[code].some((marker) =>
+      lower.includes(marker.toLowerCase()),
+    )
+      ? (FORBIDDEN_WORDS_ALLOWLIST[key] ?? [])
+      : []
+
+  for (const word of allowed) {
+    working = working.replace(new RegExp(escapeRegExp(word), 'gi'), '')
+  }
+
+  const workingLower = working.toLowerCase()
+  const english = FORBIDDEN_WORDS.filter((word) =>
+    workingLower.includes(word),
+  )
   if (code === 'en') {
     return english
   }
 
-  const withoutBadge = text.split(DRAFT_BADGE_TEXT).join('').toLowerCase()
   const local = FORBIDDEN_WORDS_BY_LANGUAGE[code].filter((word) =>
-    withoutBadge.includes(word.toLowerCase()),
+    workingLower.includes(word.toLowerCase()),
   )
   return [...english, ...local]
+}
+
+/**
+ * Check all rendered text under one element. Elements marked with
+ * `data-copy-key` are checked under that exact dictionary key (so the two
+ * hedged or negated status labels are allowed only in their own slot); all
+ * other text is checked without a key. Used by page tests; not part of the
+ * UI.
+ */
+export function findForbiddenWordsInElement(
+  root: HTMLElement,
+  code: LanguageCode,
+): string[] {
+  const found = new Set<string>()
+  const keyed = [
+    ...(root.hasAttribute('data-copy-key') ? [root] : []),
+    ...Array.from(root.querySelectorAll<HTMLElement>('[data-copy-key]')),
+  ]
+  const clone = root.cloneNode(true) as HTMLElement
+  const cloneKeyed = clone.hasAttribute('data-copy-key')
+    ? [
+        clone,
+        ...Array.from(clone.querySelectorAll<HTMLElement>('[data-copy-key]')),
+      ]
+    : Array.from(clone.querySelectorAll<HTMLElement>('[data-copy-key]'))
+
+  keyed.forEach((element, index) => {
+    const text = element.textContent ?? ''
+    const key = element.getAttribute('data-copy-key') ?? undefined
+    for (const word of findForbiddenWordsInLanguage(text, code, key)) {
+      found.add(word)
+    }
+    const target = cloneKeyed[index]
+    if (target !== undefined) {
+      target.textContent = ''
+    }
+  })
+
+  for (const word of findForbiddenWordsInLanguage(
+    clone.textContent ?? '',
+    code,
+  )) {
+    found.add(word)
+  }
+  return [...found]
 }
 
 /**
@@ -120,6 +226,7 @@ export interface MatchCopy {
   noQuestionsHere: string
   filterUnavailable: string
   resultsHeading: string
+  resultsNote: string
   resultsReady: string
   changeAnswers: string
   unansweredHeading: string
@@ -128,6 +235,7 @@ export interface MatchCopy {
   noMatches: string
   exploreScheme: string
   explore: string
+  exploreMore: string
   viewSchemePage: string
   showNonMatching: string
   hideNonMatching: string
@@ -139,6 +247,11 @@ export interface MatchCopy {
     matches: string
     unknown: string
     does_not_match: string
+  }
+  status: {
+    potentiallyEligible: string
+    notEligible: string
+    moreInformationNeeded: string
   }
   ruleStatus: {
     satisfied: string
@@ -192,6 +305,8 @@ export const matchStrings: MatchCopy = {
   filterUnavailable:
     'The category filter could not be applied, so all recorded draft programs are shown.',
   resultsHeading: 'Results',
+  resultsNote:
+    "Based on your answers. Check each scheme's page for the full conditions.",
   resultsReady: 'Results are ready.',
   changeAnswers: 'Change answers',
   unansweredHeading: 'Answer these to get a clearer result',
@@ -200,6 +315,7 @@ export const matchStrings: MatchCopy = {
   noMatches: 'No schemes match the recorded draft rules yet.',
   exploreScheme: 'Explore Scheme',
   explore: 'Explore',
+  exploreMore: 'Explore more',
   viewSchemePage: 'View full scheme page',
   showNonMatching: "See schemes that don't match",
   hideNonMatching: "Hide schemes that don't match",
@@ -211,6 +327,11 @@ export const matchStrings: MatchCopy = {
     matches: 'Matches with recorded draft rules',
     unknown: 'Not enough information',
     does_not_match: 'Does not match recorded draft rules',
+  },
+  status: {
+    potentiallyEligible: 'Potentially eligible',
+    notEligible: 'Not eligible',
+    moreInformationNeeded: 'More information needed',
   },
   ruleStatus: {
     satisfied: 'Satisfied',

@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   FORBIDDEN_WORDS,
+  FORBIDDEN_WORDS_ALLOWLIST,
   FORBIDDEN_WORDS_BY_LANGUAGE,
+  HEDGE_OR_NEGATION_WORDS,
   MATCH_COPY,
   findForbiddenWordsInLanguage,
   matchStrings,
@@ -22,16 +24,6 @@ function textEntries(value: unknown, prefix = ''): Array<[string, string]> {
     return Object.entries(value).flatMap(([key, entry]) =>
       textEntries(entry, prefix === '' ? key : `${prefix}.${key}`),
     )
-  }
-  return []
-}
-
-function stringsOf(value: unknown): string[] {
-  if (typeof value === 'string') {
-    return [value]
-  }
-  if (typeof value === 'object' && value !== null) {
-    return Object.values(value).flatMap(stringsOf)
   }
   return []
 }
@@ -75,11 +67,143 @@ describe('translated match copy', () => {
 
   it('uses no forbidden program words in any language', () => {
     for (const code of LANGUAGE_CODES) {
-      for (const text of stringsOf(DICTIONARIES[code])) {
+      for (const [path, text] of textEntries(DICTIONARIES[code])) {
         expect(
-          findForbiddenWordsInLanguage(text, code),
-          `${code}: ${text}`,
+          findForbiddenWordsInLanguage(text, code, path),
+          `${code}.${path}: ${text}`,
         ).toEqual([])
+      }
+    }
+  })
+
+  it('allowlists only the exact hedged or negated status keys', () => {
+    expect(Object.keys(FORBIDDEN_WORDS_ALLOWLIST).sort()).toEqual([
+      'match.status.notEligible',
+      'match.status.potentiallyEligible',
+    ])
+
+    const allForbidden = new Set(
+      [
+        ...FORBIDDEN_WORDS,
+        ...Object.values(FORBIDDEN_WORDS_BY_LANGUAGE).flat(),
+      ].map((word) => word.toLowerCase()),
+    )
+    for (const [key, words] of Object.entries(FORBIDDEN_WORDS_ALLOWLIST)) {
+      expect(words.length, key).toBeGreaterThan(0)
+      for (const word of words) {
+        expect(allForbidden.has(word.toLowerCase()), `${key}: ${word}`)
+          .toBe(true)
+      }
+    }
+
+    for (const code of LANGUAGE_CODES) {
+      for (const key of Object.keys(FORBIDDEN_WORDS_ALLOWLIST)) {
+        const text = entryAt(DICTIONARIES[code], key)
+        expect(typeof text, `${code}.${key}`).toBe('string')
+        expect(
+          findForbiddenWordsInLanguage(text as string, code, key),
+          `${code}.${key}`,
+        ).toEqual([])
+      }
+    }
+  })
+
+  it('keeps every allowlisted label hedged or negated in every language', () => {
+    for (const code of LANGUAGE_CODES) {
+      const markers = HEDGE_OR_NEGATION_WORDS[code]
+      expect(markers.length, code).toBeGreaterThan(0)
+
+      for (const key of Object.keys(FORBIDDEN_WORDS_ALLOWLIST)) {
+        const text = (entryAt(DICTIONARIES[code], key) as string).toLowerCase()
+        expect(
+          markers.some((marker) => text.includes(marker.toLowerCase())),
+          `${code}.${key}: ${text}`,
+        ).toBe(true)
+      }
+    }
+  })
+
+  it('still fails the same label under any other key or without a key', () => {
+    const label = DICTIONARIES.en.match.status.potentiallyEligible
+    expect(label).toContain('eligible')
+    expect(findForbiddenWordsInLanguage(label, 'en')).toContain('eligible')
+    expect(
+      findForbiddenWordsInLanguage(label, 'en', 'match.exploreMore'),
+    ).toContain('eligible')
+    expect(
+      findForbiddenWordsInLanguage(
+        label,
+        'en',
+        'match.status.moreInformationNeeded',
+      ),
+    ).toContain('eligible')
+    expect(
+      findForbiddenWordsInLanguage(
+        label,
+        'en',
+        'match.status.potentiallyEligible.extra',
+      ),
+    ).toContain('eligible')
+  })
+
+  it('rejects a bare forbidden root even under an allowlisted key', () => {
+    expect(
+      findForbiddenWordsInLanguage(
+        'Eligible',
+        'en',
+        'match.status.potentiallyEligible',
+      ),
+    ).toContain('eligible')
+    expect(
+      findForbiddenWordsInLanguage(
+        'Not approved',
+        'en',
+        'match.status.notEligible',
+      ),
+    ).toContain('approved')
+
+    for (const code of LANGUAGE_CODES) {
+      if (code === 'en') {
+        continue
+      }
+      for (const root of FORBIDDEN_WORDS_BY_LANGUAGE[code]) {
+        expect(
+          findForbiddenWordsInLanguage(root, code, 'match.status.notEligible'),
+          `${code}: ${root}`,
+        ).toContain(root)
+      }
+    }
+  })
+
+  it('defines the three status labels and results note in every language', () => {
+    expect(DICTIONARIES.en.match.status).toEqual({
+      potentiallyEligible: 'Potentially eligible',
+      notEligible: 'Not eligible',
+      moreInformationNeeded: 'More information needed',
+    })
+    expect(DICTIONARIES.en.match.resultsNote).toBe(
+      "Based on your answers. Check each scheme's page for the full conditions.",
+    )
+
+    for (const code of LANGUAGE_CODES) {
+      const { status, resultsNote } = DICTIONARIES[code].match
+
+      for (const key of [
+        'potentiallyEligible',
+        'notEligible',
+        'moreInformationNeeded',
+      ] as const) {
+        expect(status[key].trim(), `${code}.status.${key}`).not.toBe('')
+        if (code !== 'en') {
+          expect(status[key], `${code}.status.${key}`).not.toBe(
+            DICTIONARIES.en.match.status[key],
+          )
+        }
+      }
+
+      expect(resultsNote.trim(), `${code}.resultsNote`).not.toBe('')
+      if (code !== 'en') {
+        expect(resultsNote, code).not.toBe(DICTIONARIES.en.match.resultsNote)
       }
     }
   })
@@ -151,7 +275,15 @@ describe('translated match copy', () => {
       const end = source.indexOf('\n}', start)
       const lines = source.slice(start, end).split('\n')
 
-      for (const key of ['explore', 'viewSchemePage']) {
+      for (const key of [
+        'explore',
+        'exploreMore',
+        'viewSchemePage',
+        'resultsNote',
+        'potentiallyEligible',
+        'notEligible',
+        'moreInformationNeeded',
+      ]) {
         const index = lines.findIndex((line) =>
           line.trimStart().startsWith(`${key}:`),
         )

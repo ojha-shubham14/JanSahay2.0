@@ -284,6 +284,9 @@ const hi: Dictionary = {
     filterUnavailable:
       'श्रेणी फ़िल्टर लागू नहीं हो सका, इसलिए सभी दर्ज ड्राफ़्ट कार्यक्रम दिखाए जा रहे हैं।',
     resultsHeading: 'परिणाम',
+    // TODO: translate — draft translation, needs native review.
+    resultsNote:
+      'आपके उत्तरों के आधार पर। पूरी शर्तें हर योजना के पृष्ठ पर देखें।',
     resultsReady: 'परिणाम तैयार हैं।',
     changeAnswers: 'उत्तर बदलें',
     unansweredHeading: 'स्पष्ट परिणाम के लिए इनका उत्तर दें',
@@ -293,6 +296,8 @@ const hi: Dictionary = {
     exploreScheme: 'योजना देखें',
     // TODO: translate — draft translation, needs native review.
     explore: 'देखें',
+    // TODO: translate — draft translation, needs native review.
+    exploreMore: 'और देखें',
     // TODO: translate — draft translation, needs native review.
     viewSchemePage: 'पूरा योजना पृष्ठ देखें',
     showNonMatching: 'मेल न खाने वाली योजनाएँ देखें',
@@ -305,6 +310,14 @@ const hi: Dictionary = {
       matches: 'दर्ज ड्राफ़्ट नियमों से मेल खाते कार्यक्रम',
       unknown: 'पर्याप्त जानकारी नहीं',
       does_not_match: 'दर्ज ड्राफ़्ट नियमों से मेल नहीं खाते कार्यक्रम',
+    },
+    status: {
+      // TODO: translate — draft translation, needs native review.
+      potentiallyEligible: 'संभावित रूप से पात्र',
+      // TODO: translate — draft translation, needs native review.
+      notEligible: 'पात्र नहीं',
+      // TODO: translate — draft translation, needs native review.
+      moreInformationNeeded: 'अधिक जानकारी चाहिए',
     },
     ruleStatus: {
       satisfied: 'शर्त पूरी हुई',
@@ -443,6 +456,9 @@ const kn: Dictionary = {
     filterUnavailable:
       'ವರ್ಗ ಫಿಲ್ಟರ್ ಅನ್ನು ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಎಲ್ಲಾ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
     resultsHeading: 'ಫಲಿತಾಂಶಗಳು',
+    // TODO: translate — draft translation, needs native review.
+    resultsNote:
+      'ನಿಮ್ಮ ಉತ್ತರಗಳ ಆಧಾರದ ಮೇಲೆ. ಪೂರ್ಣ ಷರತ್ತುಗಳಿಗಾಗಿ ಪ್ರತಿ ಯೋಜನೆಯ ಪುಟವನ್ನು ನೋಡಿ.',
     resultsReady: 'ಫಲಿತಾಂಶಗಳು ಸಿದ್ಧವಾಗಿವೆ.',
     changeAnswers: 'ಉತ್ತರಗಳನ್ನು ಬದಲಿಸಿ',
     unansweredHeading: 'ಸ್ಪಷ್ಟ ಫಲಿತಾಂಶಕ್ಕಾಗಿ ಇವುಗಳಿಗೆ ಉತ್ತರಿಸಿ',
@@ -453,6 +469,8 @@ const kn: Dictionary = {
     exploreScheme: 'ಯೋಜನೆ ನೋಡಿ',
     // TODO: translate — draft translation, needs native review.
     explore: 'ನೋಡಿ',
+    // TODO: translate — draft translation, needs native review.
+    exploreMore: 'ಇನ್ನಷ್ಟು ನೋಡಿ',
     // TODO: translate — draft translation, needs native review.
     viewSchemePage: 'ಪೂರ್ಣ ಯೋಜನೆ ಪುಟವನ್ನು ನೋಡಿ',
     showNonMatching: 'ಹೊಂದದ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ',
@@ -465,6 +483,14 @@ const kn: Dictionary = {
       matches: 'ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವ ಕಾರ್ಯಕ್ರಮಗಳು',
       unknown: 'ಸಾಕಷ್ಟು ಮಾಹಿತಿ ಇಲ್ಲ',
       does_not_match: 'ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದದ ಕಾರ್ಯಕ್ರಮಗಳು',
+    },
+    status: {
+      // TODO: translate — draft translation, needs native review.
+      potentiallyEligible: 'ಸಂಭಾವ್ಯವಾಗಿ ಅರ್ಹ',
+      // TODO: translate — draft translation, needs native review.
+      notEligible: 'ಅರ್ಹರಲ್ಲ',
+      // TODO: translate — draft translation, needs native review.
+      moreInformationNeeded: 'ಹೆಚ್ಚಿನ ಮಾಹಿತಿ ಬೇಕು',
     },
     ruleStatus: {
       satisfied: 'ಷರತ್ತು ಪೂರೈಸಿದೆ',
@@ -603,6 +629,9 @@ const ta: Dictionary = {
     filterUnavailable:
       'வகை வடிகட்டியைப் பயன்படுத்த முடியவில்லை, எனவே பதிவு செய்யப்பட்ட அனைத்து வரைவுத் திட்டங்களும் காட்டப்படுகின்றன.',
     resultsHeading: 'முடிவுகள்',
+    // TODO: translate — draft translation, needs native review.
+    resultsNote:
+      'உங்கள் பதில்களின் அடிப்படையில். முழு நிபந்தனைகளுக்கு ஒவ்வொரு திட்டத்தின் பக்கத்தையும் பார்க்கவும்.',
     resultsReady: 'முடிவுகள் தயாராக உள்ளன.',
     changeAnswers: 'பதில்களை மாற்று',
     unansweredHeading: 'தெளிவான முடிவுக்கு இவற்றுக்குப் பதிலளிக்கவும்',
@@ -612,6 +641,8 @@ const ta: Dictionary = {
     exploreScheme: 'திட்டத்தைப் பார்க்கவும்',
     // TODO: translate — draft translation, needs native review.
     explore: 'பார்க்கவும்',
+    // TODO: translate — draft translation, needs native review.
+    exploreMore: 'மேலும் பார்க்கவும்',
     // TODO: translate — draft translation, needs native review.
     viewSchemePage: 'முழு திட்டப் பக்கத்தைப் பார்க்கவும்',
     showNonMatching: 'பொருந்தாத திட்டங்களைப் பார்க்கவும்',
@@ -624,6 +655,14 @@ const ta: Dictionary = {
       matches: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் பொருந்தும் திட்டங்கள்',
       unknown: 'போதுமான தகவல் இல்லை',
       does_not_match: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் பொருந்தாத திட்டங்கள்',
+    },
+    status: {
+      // TODO: translate — draft translation, needs native review.
+      potentiallyEligible: 'தகுதியுடையவராக இருக்கலாம்',
+      // TODO: translate — draft translation, needs native review.
+      notEligible: 'தகுதி இல்லை',
+      // TODO: translate — draft translation, needs native review.
+      moreInformationNeeded: 'மேலும் தகவல் தேவை',
     },
     ruleStatus: {
       satisfied: 'நிபந்தனை நிறைவேறியது',
@@ -762,6 +801,9 @@ const te: Dictionary = {
     filterUnavailable:
       'వర్గ ఫిల్టర్ వర్తించలేకపోయింది, కాబట్టి నమోదు చేసిన అన్ని డ్రాఫ్ట్ కార్యక్రమాలు చూపబడుతున్నాయి.',
     resultsHeading: 'ఫలితాలు',
+    // TODO: translate — draft translation, needs native review.
+    resultsNote:
+      'మీ సమాధానాల ఆధారంగా. పూర్తి షరతుల కోసం ప్రతి పథకం పేజీని చూడండి.',
     resultsReady: 'ఫలితాలు సిద్ధంగా ఉన్నాయి.',
     changeAnswers: 'సమాధానాలు మార్చండి',
     unansweredHeading: 'స్పష్టమైన ఫలితం కోసం వీటికి సమాధానం ఇవ్వండి',
@@ -771,6 +813,8 @@ const te: Dictionary = {
     exploreScheme: 'పథకాన్ని చూడండి',
     // TODO: translate — draft translation, needs native review.
     explore: 'చూడండి',
+    // TODO: translate — draft translation, needs native review.
+    exploreMore: 'మరింత చూడండి',
     // TODO: translate — draft translation, needs native review.
     viewSchemePage: 'పూర్తి పథకం పేజీని చూడండి',
     showNonMatching: 'సరిపోలని పథకాలను చూడండి',
@@ -783,6 +827,14 @@ const te: Dictionary = {
       matches: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో సరిపోలే కార్యక్రమాలు',
       unknown: 'సరిపడా సమాచారం లేదు',
       does_not_match: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో సరిపోలని కార్యక్రమాలు',
+    },
+    status: {
+      // TODO: translate — draft translation, needs native review.
+      potentiallyEligible: 'అర్హత ఉండవచ్చు',
+      // TODO: translate — draft translation, needs native review.
+      notEligible: 'అర్హత లేదు',
+      // TODO: translate — draft translation, needs native review.
+      moreInformationNeeded: 'మరింత సమాచారం అవసరం',
     },
     ruleStatus: {
       satisfied: 'షరతు నెరవేరింది',

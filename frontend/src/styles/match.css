@@ -223,6 +223,13 @@ html[data-theme='dark'] .match-results {
   outline-offset: 3px;
 }
 
+.match-results__subnote {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
 .match-results__disclaimer {
   margin: 0;
   padding: var(--space-4);
@@ -298,6 +305,7 @@ html[data-theme='dark'] .match-results {
 .match-group__list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -354,21 +362,40 @@ html[data-theme='dark'] .match-results {
   text-decoration: underline;
 }
 
+.match-card__status {
+  margin: 0;
+  min-height: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.match-card__status--potentially-eligible {
+  color: var(--match-green-accent-strong);
+}
+
+.match-card__status--not-eligible {
+  color: var(--color-muted);
+}
+
+.match-card__status--more-information-needed {
+  color: var(--color-draft-text);
+}
+
 .match-card__explore {
   display: inline-flex;
   align-items: center;
+  align-self: center;
   justify-content: center;
-  align-self: flex-start;
+  min-height: 44px;
   max-width: 100%;
   border-radius: var(--radius-pill);
   text-align: center;
   text-decoration: none;
 }
 
-/*
- * The footer holds Read more directly above Explore Scheme and is pinned
- * to the bottom of the card, so every card in a row lines up its actions.
- */
+/* The footer pins the single Explore more CTA to the bottom of the card. */
 .match-card__footer {
   display: flex;
   flex-direction: column;
@@ -378,72 +405,51 @@ html[data-theme='dark'] .match-results {
   padding-top: var(--space-2);
 }
 
-.match-card__read-more {
-  align-self: center;
-  min-height: 44px;
-  max-width: 100%;
-  border-radius: var(--radius-pill);
-  text-align: center;
+/*
+ * Staggered entrance for result cards. Only opacity and the independent
+ * translate property animate, so the ring card's transform is untouched and
+ * the card's box never changes size or shifts the layout.
+ */
+.match-card--enter {
+  animation: match-card-enter 220ms ease-out both;
+  animation-delay: calc(var(--enter-index, 0) * 50ms);
 }
 
-.match-card__explore--centered {
-  align-self: center;
-  margin-inline: auto;
-  min-height: 44px;
-}
+@keyframes match-card-enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
 
-.match-card__details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-line);
-}
-
-.match-card__details[hidden] {
-  display: none;
-}
-
-.match-card__details-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
-.match-card__view-scheme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  min-height: 44px;
-  border-radius: var(--radius-pill);
-  text-align: center;
-  text-decoration: none;
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 /*
- * Matched cards use a fixed-width, wrapping grid so opening one card never
- * stretches its neighbours. The soft green palette is scoped to .match-results
- * and only painted on .match-card--matched.
+ * Matched cards use a fixed-width grid so every result card has the same
+ * width and height and its button lines up with the others. The soft green
+ * palette is scoped to .match-results and only painted on .match-card--matched.
  */
 .match-group--matches .match-group__list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--match-card-width));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   justify-content: flex-start;
 }
 
 .match-group--matches .match-group__item {
-  flex: 0 1 var(--match-card-width);
+  min-width: 0;
   max-width: var(--match-card-width);
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .match-card--matched {
   max-width: var(--match-card-width);
-  height: auto;
-  align-self: flex-start;
+  height: 100%;
+  align-self: stretch;
   background: var(--match-green-card);
   border-color: var(--match-green-line);
   box-shadow: var(--match-green-shadow);
@@ -459,156 +465,62 @@ html[data-theme='dark'] .match-results {
   background: var(--match-green-card-tint);
 }
 
-.match-card--matched .match-card__reason,
-.match-card--matched .match-card__note,
-.match-card--matched .match-card__rules-title {
-  color: var(--match-green-muted);
-}
-
-.match-card--matched .match-card__details,
-.match-card--matched .match-card__rules {
-  border-top-color: var(--match-green-line);
-}
-
-.match-card--matched .match-rule {
-  border-left-color: var(--match-green-line-strong);
-}
-
-.match-card--matched .match-rule--muted {
-  border-left-color: var(--match-green-line);
-  color: var(--match-green-muted);
-}
-
-.match-card--matched .tag {
-  background: var(--match-green-card-tint);
-  color: var(--match-green-muted);
-}
-
-.match-card--matched .tag--exclusion {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
-
-.match-card--matched .match-card__explore,
-.match-card--matched .match-card__view-scheme {
+.match-card--matched .match-card__explore {
   min-height: 44px;
   background: var(--match-green-pill);
   border-color: var(--match-green-line-strong);
   color: var(--match-green-ink);
 }
 
-.match-card--matched .match-card__explore:hover:not(:disabled),
-.match-card--matched .match-card__view-scheme:hover {
+.match-card--matched .match-card__explore:hover:not([aria-disabled='true']) {
   background: var(--match-green-pill-hover);
   border-color: var(--match-green-accent);
 }
 
-.match-card--matched .match-card__explore:active:not(:disabled),
-.match-card--matched .match-card__view-scheme:active {
+.match-card--matched .match-card__explore:active:not([aria-disabled='true']) {
   background: var(--match-green-pill-active);
   border-color: var(--match-green-accent-strong);
 }
 
-.match-card--matched .match-card__explore:disabled {
+.match-card--matched .match-card__explore[aria-disabled='true'] {
   background: var(--match-green-pill-disabled);
   border-color: var(--match-green-line);
   color: var(--match-green-muted);
   box-shadow: none;
+  cursor: not-allowed;
   transform: none;
 }
 
-.match-card--matched .match-card__explore:disabled:hover {
+.match-card--matched .match-card__explore[aria-disabled='true']:hover {
   background: var(--match-green-pill-disabled);
   border-color: var(--match-green-line);
   box-shadow: none;
   transform: none;
 }
 
-#match-group-matches ~ .match-group__stage .match-card--matched .match-card__outcome,
-#match-group-matches ~ .match-group__list .match-card--matched .match-card__outcome {
-  color: var(--match-green-ink);
+.match-card--matched .match-card__explore[aria-disabled='true']:active {
+  background: var(--match-green-pill-disabled);
+  border-color: var(--match-green-line);
+  box-shadow: none;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .match-card--matched,
-  .match-card--matched .match-card__explore,
-  .match-card--matched .match-card__view-scheme {
+  .match-card--matched .match-card__explore {
     transition: none;
     animation: none;
+  }
+
+  .match-card--enter {
+    animation: none;
+    translate: none;
+    opacity: 1;
   }
 
   .match-card--matched:hover {
     transform: none;
   }
-}
-
-.match-card__outcome {
-  margin: 0;
-  font-weight: 600;
-  font-size: 1rem;
-}
-
-.match-card__reason {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 0.875rem;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-
-.match-card__rules {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-line);
-}
-
-.match-card__rules-title {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--color-muted);
-}
-
-.match-rule-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.match-rule {
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--color-line-strong);
-}
-
-.match-rule--muted {
-  border-left-color: var(--color-line);
-  opacity: 1;
-  color: var(--color-muted);
-}
-
-.match-rule__description {
-  margin: 0 0 var(--space-1);
-  font-size: 0.875rem;
-}
-
-.match-rule__status {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.match-rule__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: var(--space-1) 0 0;
 }
 
 .button--secondary {
@@ -630,18 +542,6 @@ html[data-theme='dark'] .match-results {
   color: var(--color-accent-pastel-ink);
 }
 
-#match-group-matches ~ .match-group__list .match-card__outcome {
-  color: var(--color-ink);
-}
-
-#match-group-unknown ~ .match-group__list .match-card__outcome {
-  color: var(--color-draft-text);
-}
-
-#match-group-does_not_match ~ .match-group__list .match-card__outcome {
-  color: var(--color-muted);
-}
-
 @media (max-width: 480px) {
   .match-form__fields,
   .match-group__list {
@@ -649,8 +549,15 @@ html[data-theme='dark'] .match-results {
     gap: var(--space-3);
   }
 
+  .match-group--matches .match-group__list {
+    grid-template-columns: 1fr;
+  }
+
   .match-group--matches .match-group__item {
-    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .match-card--matched {
     max-width: none;
   }
 
@@ -664,10 +571,6 @@ html[data-theme='dark'] .match-results {
     border-bottom: 1px solid var(--match-green-line);
     border-radius: calc(var(--radius-card) - 1px)
       calc(var(--radius-card) - 1px) 0 0;
-  }
-
-  .match-group--matches .match-card__explore--centered {
-    min-height: 44px;
   }
 }
 
@@ -817,6 +720,12 @@ html[data-theme='dark'] .match-results {
   animation: search-overlay-in 180ms ease-out;
 }
 
+/* Results mount underneath while the layer fades out, so nothing snaps. */
+.search-overlay--leaving {
+  pointer-events: none;
+  animation: search-overlay-out 180ms ease-in both;
+}
+
 @supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
   .search-overlay {
     background-color: color-mix(in srgb, var(--color-page) 72%, transparent);
@@ -886,6 +795,15 @@ html[data-theme='dark'] .match-results {
   }
 }
 
+@keyframes search-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes search-ring {
   0% {
     transform: scale(0.45);
@@ -913,6 +831,11 @@ html[data-theme='dark'] .match-results {
 @media (prefers-reduced-motion: reduce) {
   .search-overlay {
     animation: search-overlay-in 160ms ease-out;
+  }
+
+  .search-overlay--leaving {
+    animation: none;
+    opacity: 0;
   }
 
   .search-overlay__ring,

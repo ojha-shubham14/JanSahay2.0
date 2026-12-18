@@ -11,6 +11,7 @@ import { useLanguage } from './i18n/languageContext'
 import { LandingPage } from './pages/LandingPage'
 import { MatchPage } from './pages/MatchPage'
 import { SchemeDetailPage } from './pages/SchemeDetailPage'
+import { SchemeSlugDetailPage } from './pages/SchemeSlugDetailPage'
 import { SchemesPage } from './pages/SchemesPage'
 import { SearchFlowProvider } from './state/SearchFlowProvider'
 import { ThemeProvider } from './theme/ThemeProvider'
@@ -41,9 +42,13 @@ function AppShell() {
   let content
   if (schemeMatch !== null) {
     const rawId = schemeMatch[1]
-    content = (
-      <SchemeDetailPage key={rawId} programId={parseProgramId(rawId)} />
-    )
+    const programId = parseProgramId(rawId)
+    content =
+      programId !== null ? (
+        <SchemeDetailPage key={rawId} programId={programId} />
+      ) : (
+        <SchemeSlugDetailPage key={rawId} slug={rawId} />
+      )
   } else if (path === '/match' || path === '/match/') {
     content = <MatchPage />
   } else if (path === '/schemes' || path === '/schemes/') {

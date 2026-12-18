@@ -5,31 +5,34 @@ import {
   FORBIDDEN_WORDS,
   MATCH_COPY,
   findForbiddenWords,
+  findForbiddenWordsInLanguage,
 } from './matchCopy'
 
-function collectStrings(value: unknown): string[] {
+function textEntries(value: unknown, prefix = ''): Array<[string, string]> {
   if (typeof value === 'string') {
-    return [value]
-  }
-  if (Array.isArray(value)) {
-    return value.flatMap(collectStrings)
+    return [[prefix, value]]
   }
   if (typeof value === 'object' && value !== null) {
-    return Object.values(value).flatMap(collectStrings)
+    return Object.entries(value).flatMap(([key, entry]) =>
+      textEntries(entry, prefix === '' ? key : `${prefix}.${key}`),
+    )
   }
   return []
 }
 
 describe('match copy', () => {
-  const texts = [...collectStrings(MATCH_COPY), DRAFT_BADGE_TEXT]
-
   it('keeps the exact approved draft badge text', () => {
     expect(DRAFT_BADGE_TEXT).toBe('Draft · not verified')
   })
 
-  it('uses none of the forbidden words outside the exact badge text', () => {
-    for (const text of texts) {
-      expect(findForbiddenWords(text)).toEqual([])
+  it('uses none of the forbidden words outside the exact badge and allowlisted keys', () => {
+    expect(findForbiddenWords(DRAFT_BADGE_TEXT)).toEqual([])
+
+    for (const [path, text] of textEntries(MATCH_COPY)) {
+      expect(
+        findForbiddenWordsInLanguage(text, 'en', `match.${path}`),
+        path,
+      ).toEqual([])
     }
   })
 

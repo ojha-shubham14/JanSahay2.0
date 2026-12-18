@@ -87,6 +87,8 @@ export function LandingPage() {
       label: copy.label,
       alt: copy.alt,
       hasBurnedInName: entry.hasBurnedInName,
+      to: `/schemes/${entry.slug}`,
+      ctaLabel: dict.match.exploreMore,
     }
   })
 

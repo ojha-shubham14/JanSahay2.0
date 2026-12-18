@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -103,6 +103,16 @@ function installFetch() {
   return fetchMock
 }
 
+function findGuide(): Promise<HTMLElement> {
+  return waitFor(() => {
+    const element = document.querySelector<HTMLElement>('.scheme-guide')
+    if (element === null) {
+      throw new Error('Scheme guide not found')
+    }
+    return element
+  })
+}
+
 beforeEach(() => {
   window.history.replaceState({}, '', '/')
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -146,18 +156,10 @@ describe('App routing', () => {
     ).toHaveAttribute('href', '/')
   })
 
-  it('opens the detail page from a card link and links back', async () => {
-    window.history.replaceState({}, '', '/schemes')
+  it('keeps the API-backed numeric detail page and its PDF panel at /schemes/10', async () => {
+    window.history.replaceState({}, '', '/schemes/10')
     const fetchMock = installFetch()
-    const user = userEvent.setup()
     render(<App />)
-
-    const cardLink = await screen.findByRole('link', {
-      name: 'PM-Vidyalaxmi',
-    })
-    expect(cardLink).toHaveAttribute('href', '/schemes/10')
-
-    await user.click(cardLink)
 
     expect(
       await screen.findByRole('heading', {
@@ -168,10 +170,98 @@ describe('App routing', () => {
     expect(
       screen.getByRole('link', { name: '← All schemes' }),
     ).toHaveAttribute('href', '/')
+    expect(screen.getByRole('button', { name: 'Save as PDF' }))
+      .toBeInTheDocument()
     expect(
       fetchMock.mock.calls.some(([input]) =>
         String(input).includes('/programs/10'),
       ),
     ).toBe(true)
+  })
+
+  it('opens the slug guide from an Explore more card link and links back', async () => {
+    window.history.replaceState({}, '', '/schemes')
+    const fetchMock = installFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    const cardLink = await screen.findByRole('link', {
+      name: MATCH_COPY.exploreMore,
+    })
+    expect(cardLink).toHaveAttribute('href', '/schemes/pm-vidyalaxmi')
+
+    await user.click(cardLink)
+
+    expect(window.location.pathname).toBe('/schemes/pm-vidyalaxmi')
+    const guide = await findGuide()
+    expect(
+      within(guide).getByRole('heading', {
+        level: 1,
+        name: 'PM-Vidyalaxmi',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'What is this scheme?' }),
+    ).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/schemes',
+    )
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes('/programs/10'),
+      ),
+    ).toBe(false)
+  })
+
+  it('renders the PM-Vidyalaxmi slug guide directly without the programs API', async () => {
+    window.history.replaceState({}, '', '/schemes/pm-vidyalaxmi')
+    const fetchMock = installFetch()
+    render(<App />)
+
+    const guide = await findGuide()
+    expect(
+      within(guide).getByRole('heading', {
+        level: 1,
+        name: 'PM-Vidyalaxmi',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(guide)
+        .getAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent),
+    ).toEqual([
+      'What is this scheme?',
+      'What you get',
+      'Who can apply',
+      'Documents needed',
+      'How to apply',
+      'FAQs',
+      'Sources',
+    ])
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes('/programs'),
+      ),
+    ).toBe(false)
+  })
+
+  it('shows Details coming soon for a registered slug without detail content', async () => {
+    window.history.replaceState({}, '', '/schemes/pm-kisan')
+    const fetchMock = installFetch()
+    render(<App />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Details coming soon' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/schemes',
+    )
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).includes('/programs'),
+      ),
+    ).toBe(false)
   })
 })
