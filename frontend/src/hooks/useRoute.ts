@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { buildScrollKey, createScrollPolicy } from './scrollPolicy'
+
 interface RouteHistoryState {
   sessionId: string
   index: number
@@ -51,11 +53,14 @@ export function shouldNavigateBack(
   )
 }
 
-function currentIndex(): number {
-  const state = window.history.state
+function entryIndex(state: unknown): number {
   return isRouteHistoryState(state) && state.sessionId === SESSION_ID
     ? state.index
     : 0
+}
+
+function currentIndex(): number {
+  return entryIndex(window.history.state)
 }
 
 /**
@@ -66,7 +71,24 @@ function markFirstEntry(): void {
   window.history.replaceState({ sessionId: SESSION_ID, index: 0 }, '')
 }
 
+/**
+ * The browser must not restore scroll by itself: the route policy below owns
+ * every move, including async pages and the match results ring.
+ */
+function configureScrollRestoration(): void {
+  if (
+    typeof window !== 'undefined' &&
+    'scrollRestoration' in window.history
+  ) {
+    window.history.scrollRestoration = 'manual'
+  }
+}
+
+configureScrollRestoration()
 markFirstEntry()
+
+const scrollPolicy = createScrollPolicy()
+let pendingPush = false
 
 /**
  * Minimal History-API router: no dependency, no server configuration beyond
@@ -76,12 +98,39 @@ export function useRoute(): string {
   const [pathname, setPathname] = useState(() => window.location.pathname)
 
   useEffect(() => {
+    const detachScroll = scrollPolicy.attach()
+
+    // A direct load or reload always starts at the top.
+    scrollPolicy.setEntry(buildScrollKey(SESSION_ID, currentIndex()))
+    scrollPolicy.toTop()
+
     const handlePopState = () => {
       setPathname(window.location.pathname)
+      const pushed = pendingPush
+      pendingPush = false
+
+      scrollPolicy.cancelRestore()
+      const index = entryIndex(window.history.state)
+      scrollPolicy.setEntry(buildScrollKey(SESSION_ID, index))
+
+      if (pushed) {
+        scrollPolicy.toTop()
+        return
+      }
+
+      const decision = scrollPolicy.decision(SESSION_ID, index)
+      if (decision.type === 'restore') {
+        scrollPolicy.restore(decision.y)
+        return
+      }
+      scrollPolicy.toTop()
     }
+
     window.addEventListener('popstate', handlePopState)
     return () => {
       window.removeEventListener('popstate', handlePopState)
+      detachScroll()
+      scrollPolicy.cancelRestore()
     }
   }, [])
 
@@ -92,14 +141,18 @@ export function navigate(to: string): void {
   if (window.location.pathname === to) {
     return
   }
-  window.history.pushState(
-    { sessionId: SESSION_ID, index: currentIndex() + 1 },
-    '',
-    to,
-  )
+  scrollPolicy.saveNow()
+  const index = currentIndex() + 1
+  scrollPolicy.truncateOnPush(SESSION_ID, index)
+  window.history.pushState({ sessionId: SESSION_ID, index }, '', to)
   // pushState does not fire popstate; this synthetic event keeps useRoute in
   // step. History traversal fires the real event, so the two never overlap.
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  pendingPush = true
+  try {
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  } finally {
+    pendingPush = false
+  }
 }
 
 /**
@@ -108,6 +161,7 @@ export function navigate(to: string): void {
  */
 export function navigateBack(fallback: string): void {
   if (shouldNavigateBack(window.history.state, SESSION_ID)) {
+    scrollPolicy.saveNow()
     window.history.back()
     return
   }

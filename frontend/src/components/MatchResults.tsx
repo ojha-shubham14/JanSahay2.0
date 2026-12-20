@@ -9,6 +9,7 @@ import type {
 } from '../api/types'
 import { localizeQuestion } from '../i18n/questionTranslations'
 import type { LanguageCode } from '../i18n/types'
+import { isProgrammaticScroll } from '../hooks/scrollPolicy'
 import type { MatchCopy } from '../pages/matchCopy'
 
 import { MatchResultCard } from './MatchResultCard'
@@ -134,8 +135,14 @@ export function MatchResults({
       return
     }
     const list = listRef.current
-    const startScroll = window.scrollY
+    let startScroll = window.scrollY
     const onScroll = () => {
+      if (isProgrammaticScroll()) {
+        // Follow the restored position so a later user scroll still needs
+        // the same 40px of movement to settle the ring.
+        startScroll = window.scrollY
+        return
+      }
       if (Math.abs(window.scrollY - startScroll) > SCROLL_SETTLE_PX) {
         settle()
       }
