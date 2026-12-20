@@ -139,7 +139,7 @@
     background-color var(--transition-ui), box-shadow var(--transition-ui);
 }
 
-.match-field__input:hover {
+.match-field__input:hover:not(:disabled) {
   border-color: var(--color-field-border-hover);
 }
 
@@ -177,7 +177,7 @@
   --match-green-card: #f2fbf5;
   --match-green-card-tint: #e4f5ea;
   --match-green-line: #b9dec7;
-  --match-green-line-strong: #79bf95;
+  --match-green-line-strong: #489667;
   --match-green-ink: #123525;
   --match-green-muted: #3f6752;
   --match-green-accent: #2f7d55;
@@ -195,6 +195,8 @@
   overflow-x: clip;
 }
 
+/* Evening and dark reuse the deeper pastel-green set. */
+html[data-theme='evening'] .match-results,
 html[data-theme='dark'] .match-results {
   --match-green-card: #0f2118;
   --match-green-card-tint: #163023;
@@ -358,7 +360,8 @@ html[data-theme='dark'] .match-results {
   text-decoration: none;
 }
 
-.match-card__link:hover {
+.match-card__link:hover:not([aria-disabled='true']),
+.match-card__link:active:not([aria-disabled='true']) {
   text-decoration: underline;
 }
 

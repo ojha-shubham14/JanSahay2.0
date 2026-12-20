@@ -15,13 +15,18 @@ function escapePattern(value: string): string {
 }
 
 function ruleBody(selector: string): string {
-  const match = new RegExp(`${escapePattern(selector)}\\s*\\{([^}]*)\\}`).exec(
-    matchCss,
-  )
-  if (match === null) {
-    throw new Error(`CSS rule not found: ${selector}`)
+  const cleaned = matchCss.replace(/\/\*[\s\S]*?\*\//g, '')
+  const pattern = /([^{}]+)\{([^{}]*)\}/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(cleaned)) !== null) {
+    const selectors = (match[1] ?? '')
+      .split(',')
+      .map((entry) => entry.trim())
+    if (selectors.includes(selector)) {
+      return match[2] ?? ''
+    }
   }
-  return match[1] ?? ''
+  throw new Error(`CSS rule not found: ${selector}`)
 }
 
 function mediaBodies(query: string): string[] {
@@ -66,13 +71,16 @@ describe('matched result card styles', () => {
     expect(matchCss).not.toMatch(/(^|\n)html\s*\{[^}]*--match-green-/)
   })
 
-  it('re-declares every green token for dark mode on a stronger selector', () => {
+  it('re-declares every green token for evening and dark mode on a stronger selector', () => {
     const light = ruleBody('.match-results')
-    const dark = ruleBody("html[data-theme='dark'] .match-results")
 
-    for (const name of GREEN_TOKENS) {
-      expect(token(dark, name)).not.toBe('')
-      expect(token(dark, name)).not.toBe(token(light, name))
+    for (const theme of ['evening', 'dark']) {
+      const dark = ruleBody(`html[data-theme='${theme}'] .match-results`)
+
+      for (const name of GREEN_TOKENS) {
+        expect(token(dark, name)).not.toBe('')
+        expect(token(dark, name)).not.toBe(token(light, name))
+      }
     }
   })
 

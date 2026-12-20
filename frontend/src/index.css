@@ -1,45 +1,47 @@
 @import "tailwindcss";
 
 @theme static {
-  /* Reference pink page; the carousel band uses the same pink so the two
-     wave SVGs carve the photo edges out of the page colour. */
-  --color-page: #e9c6dd;
-  --color-surface: #ffffff;
-  --color-surface-tint: #f7e4f0;
-  --color-line: #d9b3cb;
-  --color-line-strong: #bd8dab;
-  --color-ink: #0d0628;
-  --color-muted: #514158;
+  /* Light palette. The rose page and ink anchors feed the --color-* tokens
+     below, so evening and dark only need to override the two anchors. */
+  --bg-screen: #FFF0F5;
+  --text-main: #2D1420;
+  --color-page: var(--bg-screen);
+  --color-surface: #FFFFFF;
+  --color-surface-tint: #FCE7EF;
+  --color-line: #D9A7BC;
+  --color-line-strong: #9A4F70;
+  --color-ink: var(--text-main);
+  --color-muted: #6A3C51;
 
   /*
-   * Blue is the accent from the style guide. It is never used to mark an
-   * outcome: matches stay ink, unknown stays amber, non-matches stay muted.
+   * Rose is the accent. It is never used to mark an outcome: matches stay
+   * ink, unknown stays amber, non-matches stay muted.
    */
-  --color-accent: #2563eb;
-  --color-accent-strong: #1d4ed8;
-  --color-accent-active: #1e40af;
-  --color-accent-text: #1e40af;
-  --color-accent-soft: #eff6ff;
-  --color-accent-soft-hover: #dbeafe;
-  --color-accent-soft-active: #bfdbfe;
-  --color-accent-pastel: #dbeafe;
-  --color-accent-pastel-ink: #1e3a8a;
-  --color-on-accent: #ffffff;
+  --color-accent: #C2185B;
+  --color-accent-strong: #D81B60;
+  --color-accent-active: #A3134B;
+  --color-accent-text: #A3134B;
+  --color-accent-soft: #FCE4EC;
+  --color-accent-soft-hover: #F8D4E0;
+  --color-accent-soft-active: #F3BFD2;
+  --color-accent-pastel: #F8D9E5;
+  --color-accent-pastel-ink: #7A0F38;
+  --color-on-accent: #FFFFFF;
 
-  --color-danger: #b42318;
-  --color-danger-soft: #fdf1f0;
-  --color-danger-line: #f1b8b2;
-  --color-draft-bg: #fff4d6;
-  --color-draft-text: #7a4d00;
-  --color-draft-line: #e8c46a;
-  --color-neutral-soft: #f3e4ee;
-  --color-focus: #2563eb;
+  --color-danger: #A61B2B;
+  --color-danger-soft: #FDEBEE;
+  --color-danger-line: #D97985;
+  --color-draft-bg: #FFF4D6;
+  --color-draft-text: #6E4500;
+  --color-draft-line: #C99A2E;
+  --color-neutral-soft: #F7E3EC;
+  --color-focus: #A3134B;
 
-  /* A field border has to be visible on the surface: 3.6:1 on white. */
-  --color-field-border: #7d6b87;
-  --color-field-border-hover: #514158;
-  --color-field-bg: #ffffff;
-  --color-field-bg-disabled: #f3e4ee;
+  /* A field border has to be visible on the surface: 6.1:1 on white. */
+  --color-field-border: #8A506A;
+  --color-field-border-hover: #6A3C51;
+  --color-field-bg: #FFFFFF;
+  --color-field-bg-disabled: #F3E1E9;
 
   --radius-card: 12px;
   --radius-inner: 6px;
@@ -59,7 +61,7 @@
   --shadow-card: var(--shadow-3d);
   --shadow-card-hover: var(--shadow-3d-hover);
   --shadow-focus-gap: 0 0 0 2px var(--color-surface);
-  --transition-ui: 160ms ease;
+  --transition-ui: 250ms ease;
   --lift-hover: translateY(-2px);
 
   --motion-popup-duration: 300ms;
@@ -89,6 +91,7 @@
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.5;
+    transition: background-color var(--transition-ui), color var(--transition-ui);
   }
 
   h1,

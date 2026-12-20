@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 import type { ResolvedTheme, ThemePreference } from './theme'
 
 export interface ThemeContextValue {
-  /** What the user picked: light, dark, or follow the system. */
+  /** What the user picked: light, evening, dark, or follow local time. */
   preference: ThemePreference
   /** What is actually painted right now. */
   resolved: ResolvedTheme

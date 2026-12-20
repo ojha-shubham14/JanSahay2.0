@@ -1,98 +1,78 @@
 /* ---------------------------------------------------------------
-   Two-ball cursor (mounted once by AppShell, on every route).
+   Precision cursor (mounted once by AppShell, on every route).
 
-   Each ball is a fixed element so it can blend with the page; the
-   wrapper only carries the hover flag. JS moves the outer ball with
-   transform only, and the inner dot owns the hover scale transition,
-   so the two never fight over one transform.
+   The dot sits exactly on the pointer; the ring trails it via a rAF
+   lerp in CustomCursor.tsx. Both are fixed layers positioned with
+   transform only. Colours come exclusively from the cursor tokens
+   defined in theme.css, so light, evening and dark follow the theme.
    --------------------------------------------------------------- */
 
 .custom-cursor {
-  /* Scoped tokens, like the carousel band. Never added to @theme. */
-  --cursor-ink: #dcffe8;
-  --cursor-hover-scale: 4;
-}
-
-/*
- * Light mode swaps the difference blend for an opaque deep rose: the
- * difference result turned green over the pastel page. The lead disc stays
- * solid, and the dot multiplies the same rose into a darker centre.
- */
-html[data-theme='light'] .custom-cursor {
-  --cursor-ink: #a83272;
-  --cursor-hover-scale: 2.5;
-}
-
-html[data-theme='light'] .custom-cursor__ball--big {
-  mix-blend-mode: normal;
-}
-
-html[data-theme='light'] .custom-cursor__ball--small {
-  mix-blend-mode: multiply;
-}
-
-.custom-cursor__ball {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 9999;
-  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.custom-cursor[data-visible='false'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.custom-cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border: 1.5px solid var(--cursor-hover);
+  border-radius: 50%;
+  background: var(--cursor-trail);
   pointer-events: none;
   /* Parked off-screen until the first pointermove places it. */
   transform: translate3d(-100px, -100px, 0);
-}
-
-.custom-cursor__ball--big {
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
-}
-
-.custom-cursor__ball--small {
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
+  will-change: transform;
+  scale: 1;
+  transition: scale 180ms ease;
 }
 
 .custom-cursor__dot {
-  display: block;
-  width: 100%;
-  height: 100%;
-  /*
-   * The hover ring is an inset outline. A real border would eat into the
-   * 30px disc and change the dark-mode cursor. Outline colour is still
-   * animatable.
-   */
-  outline: 2px solid transparent;
-  outline-offset: -2px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
   border-radius: 50%;
-  background: var(--cursor-ink);
-  transition:
-    transform 300ms ease,
-    background-color 300ms ease,
-    outline-color 300ms ease;
+  background: var(--cursor-main);
+  pointer-events: none;
+  /* Parked off-screen until the first pointermove places it. */
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
 }
 
-.custom-cursor[data-hover='true'] .custom-cursor__ball--big .custom-cursor__dot {
-  transform: scale(var(--cursor-hover-scale));
-}
-
-/*
- * Light-mode hover becomes a see-through fill with a solid ring, so the
- * button or link under the enlarged disc stays readable. The dot layers own
- * this transition; the fixed balls keep their per-frame transform.
- */
-html[data-theme='light'] .custom-cursor[data-hover='true'] .custom-cursor__ball--big .custom-cursor__dot {
-  outline-color: #a83272;
-  background-color: rgb(168 50 114 / 18%);
+.custom-cursor[data-hover='true'] .custom-cursor__ring {
+  scale: 1.5;
 }
 
 /*
- * Hide the native pointer only where a fine, hovering pointer is certain and
- * only after the component has seen a real move: the body class is added by
- * JS on the first pointermove, never at mount. Text fields keep the caret.
+ * Fallback cursor: one static inline SVG dot (24x24, hotspot 12 12).
+ * Its rose fill matches the light cursor token and will not follow theme
+ * changes; the pale 1.5 stroke keeps it visible on evening and dark pages.
+ * The fallback shows before the script starts; the active body class then
+ * hides native cursors for the custom layers (text fields keep their caret).
+ * Everything here is restricted to fine hovering pointers so touch is
+ * unaffected.
  */
 @media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  body * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.5' fill='%23C2185B' stroke='%23FFF0F5' stroke-width='1.5'/%3E%3C/svg%3E") 12 12, auto;
+  }
+
   body.custom-cursor-active,
   body.custom-cursor-active * {
     cursor: none;
@@ -108,9 +88,11 @@ html[data-theme='light'] .custom-cursor[data-hover='true'] .custom-cursor__ball-
   }
 }
 
-/* The JS gate already skips this; the fallback covers the change race. */
+/* Reduced motion keeps the hover scale but removes its animation; the JS
+   also snaps the ring to the pointer instead of lerping. */
 @media (prefers-reduced-motion: reduce) {
-  .custom-cursor__ball--big .custom-cursor__dot {
+  .custom-cursor__ring,
+  .custom-cursor__dot {
     transition: none;
   }
 }
@@ -118,10 +100,5 @@ html[data-theme='light'] .custom-cursor[data-hover='true'] .custom-cursor__ball-
 @media print {
   .custom-cursor {
     display: none;
-  }
-
-  body.custom-cursor-active,
-  body.custom-cursor-active * {
-    cursor: auto;
   }
 }

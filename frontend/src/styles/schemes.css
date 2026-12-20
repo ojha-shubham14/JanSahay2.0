@@ -200,8 +200,8 @@
   transition: color var(--transition-ui);
 }
 
-.back-link:hover,
-.back-link:active {
+.back-link:hover:not([aria-disabled='true']),
+.back-link:active:not([aria-disabled='true']) {
   color: var(--color-accent-pastel-ink);
   text-decoration: underline;
 }
@@ -224,8 +224,8 @@
   transition: color var(--transition-ui);
 }
 
-.back-button:hover,
-.back-button:active {
+.back-button:hover:not([aria-disabled='true']),
+.back-button:active:not([aria-disabled='true']) {
   color: var(--color-accent-pastel-ink);
   text-decoration: underline;
 }
@@ -454,8 +454,8 @@
   transition: color var(--transition-ui);
 }
 
-.source-list a:hover,
-.source-list a:active {
+.source-list a:hover:not([aria-disabled='true']),
+.source-list a:active:not([aria-disabled='true']) {
   color: var(--color-accent-pastel-ink);
   text-decoration: underline;
 }
@@ -484,7 +484,7 @@
   --scheme-green-pill-active: #b4dfc4;
   --scheme-green-pill-disabled: #e4f5ea;
   --scheme-green-line: #b9dec7;
-  --scheme-green-line-strong: #79bf95;
+  --scheme-green-line-strong: #489667;
   --scheme-green-accent: #2f7d55;
   --scheme-green-accent-strong: #1f6241;
   --scheme-green-ink: #123525;
@@ -494,6 +494,8 @@
   gap: var(--space-5);
 }
 
+/* Evening and dark reuse the deeper pastel-green set. */
+html[data-theme='evening'] .scheme-guide,
 html[data-theme='dark'] .scheme-guide {
   --scheme-green-pill: #1a3a29;
   --scheme-green-pill-hover: #234b35;
@@ -603,7 +605,7 @@ html[data-theme='dark'] .scheme-guide {
   content: '−';
 }
 
-.scheme-guide__toggle:hover {
+.scheme-guide__toggle:hover:not(:disabled) {
   background: var(--color-surface-tint);
 }
 
@@ -682,8 +684,8 @@ html[data-theme='dark'] .scheme-guide {
   transition: color var(--transition-ui);
 }
 
-.scheme-guide__sources a:hover,
-.scheme-guide__sources a:active {
+.scheme-guide__sources a:hover:not([aria-disabled='true']),
+.scheme-guide__sources a:active:not([aria-disabled='true']) {
   color: var(--color-accent-pastel-ink);
   text-decoration: underline;
 }
