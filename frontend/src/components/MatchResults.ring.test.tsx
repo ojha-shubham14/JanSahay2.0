@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { MatchResponse, MatchResult } from '../api/types'
 import { MATCH_COPY } from '../pages/matchCopy'
+import {
+  resetProgrammaticScroll,
+  scrollToInstant,
+} from '../hooks/scrollPolicy'
 
 import { MatchResults } from './MatchResults'
 
@@ -147,6 +151,7 @@ function finishByFallback(): void {
 
 beforeEach(() => {
   vi.useFakeTimers()
+  resetProgrammaticScroll()
   stubReducedMotion(false)
   Object.defineProperty(window, 'scrollY', {
     configurable: true,
@@ -201,6 +206,39 @@ describe('MatchResults ring intro', () => {
     matchCards().forEach((card) => {
       expect(card).toHaveClass('match-card--ring')
     })
+  })
+
+  it('does not settle the ring for a programmatic scroll', () => {
+    const scrollTo = vi
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => {})
+    const { container } = renderResults(responseWithMatches(3))
+
+    act(() => {
+      Object.defineProperty(window, 'scrollY', {
+        configurable: true,
+        writable: true,
+        value: 120,
+      })
+      scrollToInstant(120)
+      fireEvent.scroll(window)
+    })
+
+    expect(scrollTo).toHaveBeenCalledWith(0, 120)
+    expect(root(container)).toHaveClass('match-results--ring')
+    expect(root(container)).not.toHaveClass('match-results--settling')
+
+    // A real user scroll to a different position still settles the ring.
+    act(() => {
+      Object.defineProperty(window, 'scrollY', {
+        configurable: true,
+        writable: true,
+        value: 200,
+      })
+      fireEvent.scroll(window)
+    })
+
+    expect(root(container)).toHaveClass('match-results--settling')
   })
 
   it('settles on pointerdown', () => {

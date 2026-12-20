@@ -128,7 +128,9 @@ describe('SchemeDetailPage', () => {
     await waitFor(() =>
       expect(document.title).toBe('Test Scholarship'),
     )
-    expect(window.scrollTo).toHaveBeenCalled()
+    // Scrolling belongs to the route-level policy now. The page must not move
+    // the viewport on its own, or it would overwrite a restored Back position.
+    expect(window.scrollTo).not.toHaveBeenCalled()
   })
 
   it('omits sections whose API data is empty', async () => {

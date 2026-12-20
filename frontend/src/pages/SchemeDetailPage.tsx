@@ -272,10 +272,6 @@ export function SchemeDetailPage({ programId }: SchemeDetailPageProps) {
   const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
-
-  useEffect(() => {
     if (programId === null) {
       return
     }
