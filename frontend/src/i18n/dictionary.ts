@@ -57,8 +57,15 @@ export interface Dictionary {
   theme: {
     groupLabel: string
     light: string
+    evening: string
     dark: string
-    system: string
+    auto: string
+    /** Accessible names for the inline sun / sunset / moon marks. */
+    logo: {
+      light: string
+      evening: string
+      dark: string
+    }
   }
   menu: {
     menu: string
@@ -101,8 +108,14 @@ const en: Dictionary = {
   theme: {
     groupLabel: 'Theme',
     light: 'Light',
+    evening: 'Evening',
     dark: 'Dark',
-    system: 'System',
+    auto: 'Auto',
+    logo: {
+      light: 'Sun',
+      evening: 'Sunset',
+      dark: 'Moon',
+    },
   },
   menu: {
     menu: 'Menu',
@@ -183,10 +196,24 @@ const hi: Dictionary = {
     hint: 'आप नए सत्र में फिर से चुन सकते हैं।',
   },
   theme: {
+    // TODO: translate - draft translation, needs native review.
     groupLabel: 'थीम',
+    // TODO: translate - draft translation, needs native review.
     light: 'हल्का',
+    // TODO: translate - draft translation, needs native review.
+    evening: 'शाम',
+    // TODO: translate - draft translation, needs native review.
     dark: 'गहरा',
-    system: 'सिस्टम',
+    // TODO: translate - draft translation, needs native review.
+    auto: 'ऑटो',
+    logo: {
+      // TODO: translate - draft translation, needs native review.
+      light: 'सूरज',
+      // TODO: translate - draft translation, needs native review.
+      evening: 'सूर्यास्त',
+      // TODO: translate - draft translation, needs native review.
+      dark: 'चाँद',
+    },
   },
   menu: {
     menu: 'मेन्यू',
@@ -353,10 +380,24 @@ const kn: Dictionary = {
     hint: 'ಹೊಸ ಸೆಷನ್‌ನಲ್ಲಿ ಇದನ್ನು ಮತ್ತೆ ಆಯ್ಕೆಮಾಡಬಹುದು.',
   },
   theme: {
+    // TODO: translate - draft translation, needs native review.
     groupLabel: 'ಥೀಮ್',
+    // TODO: translate - draft translation, needs native review.
     light: 'ತಿಳಿ',
+    // TODO: translate - draft translation, needs native review.
+    evening: 'ಸಂಜೆ',
+    // TODO: translate - draft translation, needs native review.
     dark: 'ಗಾಢ',
-    system: 'ಸಿಸ್ಟಂ',
+    // TODO: translate - draft translation, needs native review.
+    auto: 'ಸ್ವಯಂ',
+    logo: {
+      // TODO: translate - draft translation, needs native review.
+      light: 'ಸೂರ್ಯ',
+      // TODO: translate - draft translation, needs native review.
+      evening: 'ಸೂರ್ಯಾಸ್ತ',
+      // TODO: translate - draft translation, needs native review.
+      dark: 'ಚಂದ್ರ',
+    },
   },
   menu: {
     menu: 'ಮೆನು',
@@ -526,10 +567,24 @@ const ta: Dictionary = {
     hint: 'புதிய அமர்வில் இதை மீண்டும் தேர்ந்தெடுக்கலாம்.',
   },
   theme: {
+    // TODO: translate - draft translation, needs native review.
     groupLabel: 'தோற்றம்',
+    // TODO: translate - draft translation, needs native review.
     light: 'வெளிச்சம்',
+    // TODO: translate - draft translation, needs native review.
+    evening: 'மாலை',
+    // TODO: translate - draft translation, needs native review.
     dark: 'இருள்',
-    system: 'கணினி இயல்பு',
+    // TODO: translate - draft translation, needs native review.
+    auto: 'தானியங்கு',
+    logo: {
+      // TODO: translate - draft translation, needs native review.
+      light: 'சூரியன்',
+      // TODO: translate - draft translation, needs native review.
+      evening: 'சூரிய அஸ்தமனம்',
+      // TODO: translate - draft translation, needs native review.
+      dark: 'நிலா',
+    },
   },
   menu: {
     menu: 'மெனு',
@@ -698,10 +753,24 @@ const te: Dictionary = {
     hint: 'కొత్త సెషన్‌లో దీన్ని మళ్లీ ఎంచుకోవచ్చు.',
   },
   theme: {
+    // TODO: translate - draft translation, needs native review.
     groupLabel: 'థీమ్',
+    // TODO: translate - draft translation, needs native review.
     light: 'లేత',
+    // TODO: translate - draft translation, needs native review.
+    evening: 'సాయంత్రం',
+    // TODO: translate - draft translation, needs native review.
     dark: 'గాఢ',
-    system: 'సిస్టమ్',
+    // TODO: translate - draft translation, needs native review.
+    auto: 'స్వయంచాలకం',
+    logo: {
+      // TODO: translate - draft translation, needs native review.
+      light: 'సూర్యుడు',
+      // TODO: translate - draft translation, needs native review.
+      evening: 'సూర్యాస్తమయం',
+      // TODO: translate - draft translation, needs native review.
+      dark: 'చంద్రుడు',
+    },
   },
   menu: {
     menu: 'మెనూ',

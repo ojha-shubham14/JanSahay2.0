@@ -2,27 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 
 /**
- * Two discs that trail the pointer: a 30 px lead with roughly 0.4 s of lag and
- * a 10 px dot with roughly 0.1 s. The lead grows to 4x over interactive
- * elements. It is decorative, so it only mounts for a hovering fine pointer
- * and never under reduced motion. AppShell renders it once for every route.
+ * Precision cursor: an exact dot plus a ring that trails it with a short rAF
+ * lerp. The native pointer is hidden only after the first real move and only
+ * for hovering fine pointers. Reduced motion snaps the ring instead of
+ * lerping. AppShell mounts this once for the life of every route.
  */
 
-const HOVER_TARGET =
-  'a[href], button:not([disabled]), [role="button"]:not([aria-disabled="true"]), summary'
+const HOVER_QUERY = '(hover: hover)'
+const FINE_QUERY = '(pointer: fine)'
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+const HOVER_TARGET = 'a, button, input, select, textarea, [role="button"]'
 const ACTIVE_CLASS = 'custom-cursor-active'
 
-/**
- * Exponential smoothing constants. 95% of the gap closes in about 3x these
- * values, so the lead settles near 0.4 s and the dot near 0.1 s.
- */
-const BIG_LAG = 0.13
-const SMALL_LAG = 0.033
-
+/** 95% of the ring gap closes in about 3x this value (about 0.36 s). */
+const RING_LAG = 0.12
 /** A longer gap is a stall (hidden tab, breakpoint), not a real 50 ms move. */
 const MAX_STEP = 0.05
-/** Close enough to the pointer to stop the frame loop. */
+/** Close enough to the pointer to snap the ring and stop the frame loop. */
 const SETTLE = 0.1
 /** Parked position before the first move, off the viewport. */
 const PARKED = -100
@@ -42,107 +38,90 @@ function mediaMatches(query: string): boolean {
 function canUseCustomCursor(): boolean {
   // Without matchMedia (jsdom, old embedded browsers) we cannot prove the
   // pointer is a mouse, so the native cursor stays.
+  return mediaMatches(HOVER_QUERY) && mediaMatches(FINE_QUERY)
+}
+
+function prefersReducedMotion(): boolean {
+  return mediaMatches(REDUCED_MOTION_QUERY)
+}
+
+function isDisabled(element: Element): boolean {
   return (
-    mediaMatches('(hover: hover)') &&
-    mediaMatches('(pointer: fine)') &&
-    !mediaMatches(REDUCED_MOTION_QUERY)
+    element.getAttribute('aria-disabled') === 'true' ||
+    element.matches(':disabled')
   )
 }
 
+function hoverTargetFrom(target: EventTarget | null): Element | null {
+  if (!(target instanceof Element)) {
+    return null
+  }
+  const candidate = target.closest(HOVER_TARGET)
+  if (candidate === null || isDisabled(candidate)) {
+    return null
+  }
+  return candidate
+}
+
 export function CustomCursor(): ReactElement | null {
-  const [enabled, setEnabled] = useState(canUseCustomCursor)
+  const [enabled] = useState(canUseCustomCursor)
   const wrapperRef = useRef<HTMLDivElement>(null)
-  const bigRef = useRef<HTMLDivElement>(null)
-  const smallRef = useRef<HTMLDivElement>(null)
-
-  // Reduced motion can be switched on mid-session; the native cursor returns.
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      typeof window.matchMedia !== 'function'
-    ) {
-      return
-    }
-
-    const media = window.matchMedia(REDUCED_MOTION_QUERY)
-    const onChange = () => setEnabled(canUseCustomCursor())
-
-    if (typeof media.addEventListener === 'function') {
-      media.addEventListener('change', onChange)
-      return () => media.removeEventListener('change', onChange)
-    }
-
-    // Safari < 14 only offers the deprecated listener API.
-    media.addListener(onChange)
-    return () => media.removeListener(onChange)
-  }, [])
+  const ringRef = useRef<HTMLDivElement>(null)
+  const dotRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!enabled) {
       return
     }
     const wrapper = wrapperRef.current
-    const big = bigRef.current
-    const small = smallRef.current
-    if (wrapper === null || big === null || small === null) {
+    const ring = ringRef.current
+    const dot = dotRef.current
+    if (wrapper === null || ring === null || dot === null) {
       return
     }
-    // Typed aliases: the null checks above do not narrow inside the closures
-    // below, because they are free to run after this scope ends.
+    // Typed aliases: the null checks above do not narrow inside closures.
     const root: HTMLDivElement = wrapper
-    const lead: HTMLDivElement = big
-    const dot: HTMLDivElement = small
+    const ringElement: HTMLDivElement = ring
+    const dotElement: HTMLDivElement = dot
 
     const target: Point = { x: PARKED, y: PARKED }
-    const bigAt: Point = { x: PARKED, y: PARKED }
-    const smallAt: Point = { x: PARKED, y: PARKED }
+    const ringAt: Point = { x: PARKED, y: PARKED }
     let frame = 0
     let last = 0
     let running = false
     let started = false
     let hovering = false
+    let pointerInside = false
 
     // Transform only: no layout reads, no React state per frame.
     function paint(element: HTMLDivElement, point: Point) {
       element.style.transform = `translate3d(${point.x.toFixed(2)}px, ${point.y.toFixed(2)}px, 0)`
     }
 
-    function tick(now: number) {
-      frame = 0
-      if (!running) {
+    function ringSettled(): boolean {
+      return (
+        Math.abs(target.x - ringAt.x) < SETTLE &&
+        Math.abs(target.y - ringAt.y) < SETTLE
+      )
+    }
+
+    function snapRing() {
+      ringAt.x = target.x
+      ringAt.y = target.y
+      paint(ringElement, ringAt)
+    }
+
+    function setVisible() {
+      const visible = started && pointerInside && !document.hidden
+      root.dataset.visible = visible ? 'true' : 'false'
+    }
+
+    function setHover(next: boolean) {
+      if (hovering === next) {
         return
       }
-      if (document.hidden) {
-        running = false
-        return
-      }
-
-      const step = last === 0 ? 1 / 60 : Math.min((now - last) / 1000, MAX_STEP)
-      last = now
-
-      const bigStep = 1 - Math.exp(-step / BIG_LAG)
-      const smallStep = 1 - Math.exp(-step / SMALL_LAG)
-      bigAt.x += (target.x - bigAt.x) * bigStep
-      bigAt.y += (target.y - bigAt.y) * bigStep
-      smallAt.x += (target.x - smallAt.x) * smallStep
-      smallAt.y += (target.y - smallAt.y) * smallStep
-
-      paint(lead, bigAt)
-      paint(dot, smallAt)
-
-      const bigDone =
-        Math.abs(target.x - bigAt.x) < SETTLE &&
-        Math.abs(target.y - bigAt.y) < SETTLE
-      const smallDone =
-        Math.abs(target.x - smallAt.x) < SETTLE &&
-        Math.abs(target.y - smallAt.y) < SETTLE
-
-      if (bigDone && smallDone) {
-        // An idle page should not keep a frame loop awake.
-        running = false
-        return
-      }
-      frame = window.requestAnimationFrame(tick)
+      hovering = next
+      root.dataset.hover = next ? 'true' : 'false'
     }
 
     function stop() {
@@ -153,8 +132,44 @@ export function CustomCursor(): ReactElement | null {
       }
     }
 
+    function tick(now: number) {
+      frame = 0
+      if (!running) {
+        return
+      }
+      if (document.hidden || !pointerInside) {
+        running = false
+        return
+      }
+      if (prefersReducedMotion()) {
+        running = false
+        snapRing()
+        return
+      }
+
+      const step = last === 0 ? 1 / 60 : Math.min((now - last) / 1000, MAX_STEP)
+      last = now
+      const factor = 1 - Math.exp(-step / RING_LAG)
+      ringAt.x += (target.x - ringAt.x) * factor
+      ringAt.y += (target.y - ringAt.y) * factor
+      paint(ringElement, ringAt)
+
+      if (ringSettled()) {
+        snapRing()
+        running = false
+        return
+      }
+      frame = window.requestAnimationFrame(tick)
+    }
+
     function start() {
-      if (running || document.hidden) {
+      if (
+        running ||
+        document.hidden ||
+        !started ||
+        !pointerInside ||
+        prefersReducedMotion()
+      ) {
         return
       }
       running = true
@@ -163,57 +178,109 @@ export function CustomCursor(): ReactElement | null {
     }
 
     function handleMove(event: PointerEvent) {
+      pointerInside = true
       target.x = event.clientX
       target.y = event.clientY
+      paint(dotElement, target)
 
       if (!started) {
         // The first move must not glide in from the parked corner.
         started = true
-        bigAt.x = target.x
-        bigAt.y = target.y
-        smallAt.x = target.x
-        smallAt.y = target.y
-        paint(lead, bigAt)
-        paint(dot, smallAt)
-        // A real pointer is demonstrably present, so the native arrow can go.
+        snapRing()
         document.body.classList.add(ACTIVE_CLASS)
+        setVisible()
+        return
       }
 
+      if (prefersReducedMotion()) {
+        snapRing()
+        setVisible()
+        return
+      }
+
+      setVisible()
       start()
     }
 
     function handleHover(event: PointerEvent) {
-      // pointerout tells us where the pointer is going; pointerover tells us
-      // where it arrived.
-      const node =
-        event.type === 'pointerout' ? event.relatedTarget : event.target
-      const next = node instanceof Element && node.closest(HOVER_TARGET) !== null
-      if (next === hovering) {
+      setHover(hoverTargetFrom(event.target) !== null)
+    }
+
+    function handleLeave() {
+      pointerInside = false
+      setHover(false)
+      stop()
+      setVisible()
+    }
+
+    function handleEnter() {
+      pointerInside = true
+      if (!started) {
+        setVisible()
         return
       }
-      hovering = next
-      root.dataset.hover = next ? 'true' : 'false'
+      setVisible()
+      if (prefersReducedMotion()) {
+        return
+      }
+      start()
     }
 
     function handleVisibility() {
       if (document.hidden) {
         stop()
-      } else if (started) {
+        setHover(false)
+        setVisible()
+        return
+      }
+      setVisible()
+      if (started && pointerInside) {
+        if (prefersReducedMotion()) {
+          snapRing()
+        } else {
+          start()
+        }
+      }
+    }
+
+    function handleReducedChange() {
+      if (prefersReducedMotion()) {
+        stop()
+        snapRing()
+      } else if (started && pointerInside && !document.hidden) {
         start()
       }
     }
 
+    const reducedQuery = window.matchMedia(REDUCED_MOTION_QUERY)
+    if (typeof reducedQuery.addEventListener === 'function') {
+      reducedQuery.addEventListener('change', handleReducedChange)
+    } else {
+      reducedQuery.addListener(handleReducedChange)
+    }
+
     window.addEventListener('pointermove', handleMove, { passive: true })
-    window.addEventListener('pointerover', handleHover, { passive: true })
-    window.addEventListener('pointerout', handleHover, { passive: true })
+    document.addEventListener('pointerover', handleHover, { passive: true })
+    document.addEventListener('mouseleave', handleLeave)
+    document.addEventListener('pointerleave', handleLeave)
+    document.addEventListener('mouseenter', handleEnter)
+    document.addEventListener('pointerenter', handleEnter)
     document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
       stop()
       window.removeEventListener('pointermove', handleMove)
-      window.removeEventListener('pointerover', handleHover)
-      window.removeEventListener('pointerout', handleHover)
+      document.removeEventListener('pointerover', handleHover)
+      document.removeEventListener('mouseleave', handleLeave)
+      document.removeEventListener('pointerleave', handleLeave)
+      document.removeEventListener('mouseenter', handleEnter)
+      document.removeEventListener('pointerenter', handleEnter)
       document.removeEventListener('visibilitychange', handleVisibility)
+      if (typeof reducedQuery.removeEventListener === 'function') {
+        reducedQuery.removeEventListener('change', handleReducedChange)
+      } else {
+        reducedQuery.removeListener(handleReducedChange)
+      }
       document.body.classList.remove(ACTIVE_CLASS)
     }
   }, [enabled])
@@ -228,19 +295,10 @@ export function CustomCursor(): ReactElement | null {
       className="custom-cursor"
       aria-hidden="true"
       data-hover="false"
+      data-visible="false"
     >
-      <div
-        ref={bigRef}
-        className="custom-cursor__ball custom-cursor__ball--big"
-      >
-        <span className="custom-cursor__dot" />
-      </div>
-      <div
-        ref={smallRef}
-        className="custom-cursor__ball custom-cursor__ball--small"
-      >
-        <span className="custom-cursor__dot" />
-      </div>
+      <div ref={ringRef} className="custom-cursor__ring" />
+      <div ref={dotRef} className="custom-cursor__dot" />
     </div>
   )
 }

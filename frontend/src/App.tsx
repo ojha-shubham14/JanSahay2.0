@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
+import { BackButton } from './components/BackButton'
 import { CustomCursor } from './components/CustomCursor'
 import { IntroAnimation } from './components/IntroAnimation'
 import { Header } from './components/Header'
 import { LanguageGate } from './components/LanguageGate'
-import { Link } from './components/Link'
 import { useRoute } from './hooks/useRoute'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { useLanguage } from './i18n/languageContext'
@@ -13,6 +13,7 @@ import { MatchPage } from './pages/MatchPage'
 import { SchemeDetailPage } from './pages/SchemeDetailPage'
 import { SchemeSlugDetailPage } from './pages/SchemeSlugDetailPage'
 import { SchemesPage } from './pages/SchemesPage'
+import { MatchFlowProvider } from './state/MatchFlowProvider'
 import { SearchFlowProvider } from './state/SearchFlowProvider'
 import { ThemeProvider } from './theme/ThemeProvider'
 
@@ -72,9 +73,7 @@ function AppShell() {
       <div className="not-found">
         <h1>Page not found</h1>
         <p>The page you asked for does not exist.</p>
-        <Link to="/" className="back-link">
-          ← All schemes
-        </Link>
+        <BackButton to="/" />
       </div>
     )
   }
@@ -97,7 +96,9 @@ function App() {
     <ThemeProvider>
       <LanguageProvider>
         <SearchFlowProvider>
-          <AppShell />
+          <MatchFlowProvider>
+            <AppShell />
+          </MatchFlowProvider>
         </SearchFlowProvider>
       </LanguageProvider>
     </ThemeProvider>

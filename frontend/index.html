@@ -15,28 +15,33 @@
       // Applies the saved theme before the first paint so no other theme
       // flashes. Mirrors resolveTheme in src/theme/theme.ts.
       (function () {
-        var pref = 'system'
+        var pref = 'auto'
         try {
           var stored = window.localStorage.getItem('jansahay.theme')
-          if (stored === 'light' || stored === 'dark' || stored === 'system') {
+          if (
+            stored === 'light' ||
+            stored === 'evening' ||
+            stored === 'dark' ||
+            stored === 'auto'
+          ) {
             pref = stored
           }
         } catch (error) {
-          // Storage can be blocked: fall back to following the system.
+          // Storage can be blocked: auto is the safe default.
         }
-        var dark = pref === 'dark'
-        try {
-          if (pref === 'system' && typeof window.matchMedia === 'function') {
-            dark = window.matchMedia('(prefers-color-scheme: dark)').matches
-          }
-        } catch (error) {
-          // matchMedia can be missing: light is the safe default.
+        var theme = pref
+        if (pref === 'auto') {
+          var hour = new Date().getHours()
+          theme =
+            hour >= 6 && hour < 17
+              ? 'light'
+              : hour >= 17 && hour < 20
+                ? 'evening'
+                : 'dark'
         }
-        document.documentElement.setAttribute(
-          'data-theme',
-          dark ? 'dark' : 'light',
-        )
-        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', theme)
+        document.documentElement.style.colorScheme =
+          theme === 'light' ? 'light' : 'dark'
       })()
     </script>
   </head>

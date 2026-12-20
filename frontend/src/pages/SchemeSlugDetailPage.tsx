@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 
-import { Link } from '../components/Link'
+import { BackButton } from '../components/BackButton'
 import { getSchemeDetail } from '../data/schemeDetails'
 import type { SchemeDetail, SchemeDocument } from '../data/schemeDetails'
 import { SCHEME_IMAGES } from '../data/schemeImages'
@@ -300,9 +300,7 @@ export function SchemeSlugDetailPage({ slug }: { slug: string }) {
   if (detail !== undefined) {
     return (
       <div className="scheme-detail">
-        <Link to="/schemes" className="back-link">
-          {dict.match.back}
-        </Link>
+        <BackButton to="/schemes" label={dict.match.back} />
         <SchemeGuide detail={detail} />
         <SchemePrintGuide detail={detail} />
       </div>
@@ -312,9 +310,7 @@ export function SchemeSlugDetailPage({ slug }: { slug: string }) {
   if (REGISTERED_SLUGS.has(slug)) {
     return (
       <div className="scheme-detail">
-        <Link to="/schemes" className="back-link">
-          {dict.match.back}
-        </Link>
+        <BackButton to="/schemes" label={dict.match.back} />
         <h1 className="scheme-guide__title">Details coming soon</h1>
       </div>
     )
@@ -322,9 +318,7 @@ export function SchemeSlugDetailPage({ slug }: { slug: string }) {
 
   return (
     <div className="scheme-detail">
-      <Link to="/schemes" className="back-link">
-        {dict.match.back}
-      </Link>
+      <BackButton to="/schemes" label={dict.match.back} />
       <div className="not-found">
         <h1>Scheme not found</h1>
         <p>We could not find that scheme.</p>

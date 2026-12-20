@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { THEME_STORAGE_KEY } from './theme'
+import { THEME_RECHECK_MS, THEME_STORAGE_KEY } from './theme'
 import { ThemeProvider } from './ThemeProvider'
 import { useTheme } from './themeContext'
 
@@ -33,27 +33,9 @@ function renderProvider() {
   )
 }
 
-function stubSystemTheme(initiallyDark: boolean) {
-  const listeners: Array<(event: MediaQueryListEvent) => void> = []
-  const media = {
-    matches: initiallyDark,
-    media: '(prefers-color-scheme: dark)',
-    onchange: null,
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    addEventListener: vi.fn(
-      (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-        listeners.push(listener)
-      },
-    ),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(() => false),
-  }
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn(() => media),
-  )
-  return { listeners, media }
+function freezeTime(hour: number, minute = 0) {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 0, 1, hour, minute))
 }
 
 beforeEach(() => {
@@ -61,6 +43,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   window.localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.style.colorScheme = ''
@@ -69,16 +52,29 @@ afterEach(() => {
 })
 
 describe('ThemeProvider', () => {
-  it('does not write a preference when it mounts', () => {
+  it('does not write a preference when it mounts and uses auto', () => {
+    freezeTime(10)
     renderProvider()
 
     expect(window.localStorage.length).toBe(0)
-    expect(screen.getByTestId('preference')).toHaveTextContent('system')
+    expect(screen.getByTestId('preference')).toHaveTextContent('auto')
     expect(screen.getByTestId('resolved')).toHaveTextContent('light')
     expect(document.documentElement.dataset.theme).toBe('light')
+    expect(document.documentElement.style.colorScheme).toBe('light')
+  })
+
+  it('resolves auto to evening with a dark color-scheme', () => {
+    freezeTime(18)
+    renderProvider()
+
+    expect(screen.getByTestId('preference')).toHaveTextContent('auto')
+    expect(screen.getByTestId('resolved')).toHaveTextContent('evening')
+    expect(document.documentElement.dataset.theme).toBe('evening')
+    expect(document.documentElement.style.colorScheme).toBe('dark')
   })
 
   it('applies a stored preference on the first render', () => {
+    freezeTime(10)
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark')
 
     renderProvider()
@@ -90,6 +86,7 @@ describe('ThemeProvider', () => {
   })
 
   it('writes only the theme key when a preference is chosen', async () => {
+    freezeTime(10)
     const user = userEvent.setup()
     renderProvider()
 
@@ -100,30 +97,33 @@ describe('ThemeProvider', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
-  it('follows live OS changes while the preference is system', () => {
-    const { listeners, media } = stubSystemTheme(false)
+  it('re-checks the clock for auto every minute', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    vi.setSystemTime(new Date(2026, 0, 1, 16, 59, 30))
     renderProvider()
 
     expect(screen.getByTestId('resolved')).toHaveTextContent('light')
 
     act(() => {
-      media.matches = true
-      listeners[0]({ matches: true } as MediaQueryListEvent)
+      vi.advanceTimersByTime(THEME_RECHECK_MS)
     })
 
-    expect(screen.getByTestId('resolved')).toHaveTextContent('dark')
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(window.localStorage.length).toBe(0)
+    expect(screen.getByTestId('resolved')).toHaveTextContent('evening')
+    expect(document.documentElement.dataset.theme).toBe('evening')
   })
 
-  it('uses the OS setting on mount when the preference is system', () => {
-    stubSystemTheme(true)
-
+  it('stops re-checking after a manual preference replaces auto', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    vi.setSystemTime(new Date(2026, 0, 1, 16, 59, 30))
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark')
     renderProvider()
 
-    expect(screen.getByTestId('preference')).toHaveTextContent('system')
+    act(() => {
+      vi.advanceTimersByTime(THEME_RECHECK_MS * 5)
+    })
+
+    expect(screen.getByTestId('preference')).toHaveTextContent('dark')
     expect(screen.getByTestId('resolved')).toHaveTextContent('dark')
     expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(window.localStorage.length).toBe(0)
   })
 })

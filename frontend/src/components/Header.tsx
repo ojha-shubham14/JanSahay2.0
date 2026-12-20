@@ -5,6 +5,7 @@ import { useLanguageOrDefault } from '../i18n/languageContext'
 import { MainMenu } from './MainMenu'
 import { SettingsPanel } from './SettingsPanel'
 import { Link } from './Link'
+import { ThemeLogo } from './ThemeLogo'
 import { MenuIcon, SettingsIcon } from './icons'
 
 type HeaderPanel = 'menu' | 'settings'
@@ -120,7 +121,8 @@ export function Header({ path }: HeaderProps) {
       )}
 
       <Link to="/" className="app-header__wordmark">
-        JanSahay
+        <ThemeLogo />
+        <span>JanSahay</span>
       </Link>
 
       <button

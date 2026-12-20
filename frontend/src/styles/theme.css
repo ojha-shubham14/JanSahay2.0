@@ -1,43 +1,105 @@
 /* ---------------------------------------------------------------
-   Theme: dark palette overrides and the header switcher.
+   Theme palettes and the header switcher.
 
    This file is imported after index.css, and its rules are unlayered,
    so they win over the declarations Tailwind emits from @theme.
+   Light lives in index.css; evening and dark override the same token
+   names here, so every component follows the palette without extra
+   component-level rules.
    --------------------------------------------------------------- */
 
+:root {
+  /* Step 2b cursor colours; declared now so both steps share one source. */
+  --cursor-main: #C2185B;
+  --cursor-hover: #D81B60;
+  --cursor-trail: rgba(244, 143, 177, 0.45);
+}
+
+html[data-theme='evening'] {
+  --bg-screen: #2B1B2E;
+  --text-main: #FBE9F0;
+  --color-page: var(--bg-screen);
+  --color-ink: var(--text-main);
+  --color-surface: #3A243D;
+  --color-surface-tint: #452B48;
+  --color-line: #6E4A68;
+  --color-line-strong: #B07BA6;
+  --color-muted: #D8B8C7;
+
+  --color-accent: #FF7597;
+  --color-accent-strong: #FF94B2;
+  --color-accent-active: #FFB3C6;
+  --color-accent-text: #FFA3BC;
+  --color-accent-soft: #4D2738;
+  --color-accent-soft-hover: #5E2F43;
+  --color-accent-soft-active: #70374F;
+  --color-accent-pastel: #4D293B;
+  --color-accent-pastel-ink: #FFE0EA;
+  --color-on-accent: #2B1B2E;
+
+  --color-danger: #FF9C9C;
+  --color-danger-soft: #4A2429;
+  --color-danger-line: #9A4E56;
+  --color-draft-bg: #42301A;
+  --color-draft-text: #FFD28A;
+  --color-draft-line: #8A6425;
+  --color-neutral-soft: #422A44;
+  --color-focus: #FF94B2;
+
+  --color-field-border: #A67A9C;
+  --color-field-border-hover: #D8B8C7;
+  --color-field-bg: #352135;
+  --color-field-bg-disabled: #3D263E;
+
+  --shadow-3d-sm: 0 1px 3px rgb(0 0 0 / 35%);
+  --shadow-3d-md: 0 2px 6px rgb(0 0 0 / 40%);
+  --shadow-3d-lg: 0 13px 14px -6px rgb(0 0 0 / 55%);
+  --shadow-3d-hover: 0 1px 3px rgb(0 0 0 / 40%),
+    0 6px 14px rgb(0 0 0 / 45%), 0 18px 24px -8px rgb(0 0 0 / 60%);
+
+  --shadow-card: var(--shadow-3d);
+  --shadow-card-hover: var(--shadow-3d-hover);
+
+  --cursor-main: #FF7597;
+  --cursor-hover: #FF94B2;
+  --cursor-trail: rgba(255, 179, 198, 0.4);
+}
+
 html[data-theme='dark'] {
-  --color-page: #0b0a12;
-  --color-surface: #15121f;
-  --color-surface-tint: #221a2e;
-  --color-line: #302a45;
-  --color-line-strong: #443c63;
-  --color-ink: #f3f5f9;
-  --color-muted: #c3c2d4;
+  --bg-screen: #120D14;
+  --text-main: #F5EDF2;
+  --color-page: var(--bg-screen);
+  --color-ink: var(--text-main);
+  --color-surface: #1D1521;
+  --color-surface-tint: #281B2D;
+  --color-line: #4A3650;
+  --color-line-strong: #8C6A95;
+  --color-muted: #CDB8CB;
 
-  --color-accent: #60a5fa;
-  --color-accent-strong: #93c5fd;
-  --color-accent-active: #bfdbfe;
-  --color-accent-text: #93c5fd;
-  --color-accent-soft: #12233f;
-  --color-accent-soft-hover: #17305a;
-  --color-accent-soft-active: #1d3d73;
-  --color-accent-pastel: #14284a;
-  --color-accent-pastel-ink: #bfdbfe;
-  --color-on-accent: #0b1220;
+  --color-accent: #FF4D8D;
+  --color-accent-strong: #FF80AE;
+  --color-accent-active: #FFB3CB;
+  --color-accent-text: #FF80AE;
+  --color-accent-soft: #3A1727;
+  --color-accent-soft-hover: #4D1E35;
+  --color-accent-soft-active: #612643;
+  --color-accent-pastel: #3A1727;
+  --color-accent-pastel-ink: #FFD9E6;
+  --color-on-accent: #120D14;
 
-  --color-danger: #fca5a5;
-  --color-danger-soft: #2a1716;
-  --color-danger-line: #7f3a34;
-  --color-draft-bg: #2a2110;
-  --color-draft-text: #f5c76b;
-  --color-draft-line: #6b5320;
-  --color-neutral-soft: #1b1726;
-  --color-focus: #93c5fd;
+  --color-danger: #FF9A9A;
+  --color-danger-soft: #3A1A1D;
+  --color-danger-line: #7A3B40;
+  --color-draft-bg: #33270F;
+  --color-draft-text: #FFD08A;
+  --color-draft-line: #6B5220;
+  --color-neutral-soft: #261A2A;
+  --color-focus: #FF80AE;
 
-  --color-field-border: #6b6488;
-  --color-field-border-hover: #a49cc0;
-  --color-field-bg: #141020;
-  --color-field-bg-disabled: #1b1726;
+  --color-field-border: #A886AF;
+  --color-field-border-hover: #CDB8CB;
+  --color-field-bg: #1D1521;
+  --color-field-bg-disabled: #261A2A;
 
   --shadow-3d-sm: 0 1px 3px rgb(0 0 0 / 45%);
   --shadow-3d-md: 0 2px 6px rgb(0 0 0 / 50%);
@@ -47,6 +109,10 @@ html[data-theme='dark'] {
 
   --shadow-card: var(--shadow-3d);
   --shadow-card-hover: var(--shadow-3d-hover);
+
+  --cursor-main: #FF4D8D;
+  --cursor-hover: #FF80AE;
+  --cursor-trail: rgba(255, 153, 190, 0.35);
 }
 
 /* Theme switcher */
@@ -54,6 +120,7 @@ html[data-theme='dark'] {
 .theme-switcher {
   display: inline-flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   padding: 3px;
@@ -63,7 +130,7 @@ html[data-theme='dark'] {
 }
 
 .theme-switcher__option {
-  min-height: 34px;
+  min-height: 44px;
   padding: 4px 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
@@ -79,13 +146,13 @@ html[data-theme='dark'] {
     border-color var(--transition-ui), color var(--transition-ui);
 }
 
-.theme-switcher__option:hover {
+.theme-switcher__option:hover:not(:disabled):not([aria-disabled='true']) {
   border-color: var(--color-line-strong);
   background: var(--color-surface);
   color: var(--color-ink);
 }
 
-.theme-switcher__option:active {
+.theme-switcher__option:active:not(:disabled):not([aria-disabled='true']) {
   background: var(--color-accent-pastel);
   border-color: var(--color-accent-pastel);
   color: var(--color-accent-pastel-ink);
@@ -102,28 +169,34 @@ html[data-theme='dark'] {
   color: var(--color-accent-pastel-ink);
 }
 
-.theme-switcher__option[aria-pressed='true']:hover {
+.theme-switcher__option[aria-pressed='true']:hover:not(:disabled):not([aria-disabled='true']) {
   border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
   color: var(--color-accent-pastel-ink);
 }
 
-.theme-switcher__option[aria-pressed='true']:active {
+.theme-switcher__option[aria-pressed='true']:active:not(:disabled):not([aria-disabled='true']) {
   border-color: var(--color-accent-active);
   background: var(--color-accent-soft-active);
   color: var(--color-accent-pastel-ink);
+}
+
+.theme-switcher__option:disabled,
+.theme-switcher__option[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 @media (max-width: 480px) {
   .theme-switcher {
     gap: 0;
     max-width: 100%;
-    margin-left: auto;
     padding: 2px;
+    flex-wrap: wrap;
   }
 
   .theme-switcher__option {
-    min-height: 30px;
+    min-height: 44px;
     padding: 3px 8px;
     font-size: 0.75rem;
   }
@@ -135,10 +208,18 @@ html[data-theme='dark'] {
  * transition declarations in the three stylesheets.
  */
 @media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    transition: none;
+  }
+
   .button,
   .back-link,
   .back-button,
   .source-list a,
+  .scheme-slide__cta,
+  .scheme-guide__toggle,
+  .scheme-guide__sources a,
   .card-3d,
   .card-3d--interactive,
   .popup,

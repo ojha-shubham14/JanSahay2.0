@@ -3,8 +3,8 @@ import type { ThemePreference } from '../theme/theme'
 import { useTheme } from '../theme/themeContext'
 
 /**
- * Three-way theme control for the global header. It stores the choice only
- * when clicked; mounting it never writes to storage.
+ * Four-way theme control for the global settings panel. It stores the choice
+ * only when clicked; mounting it never writes to storage.
  */
 export function ThemeSwitcher() {
   const { preference, setPreference } = useTheme()
@@ -12,8 +12,9 @@ export function ThemeSwitcher() {
 
   const options: Array<{ value: ThemePreference; label: string }> = [
     { value: 'light', label: dict.theme.light },
+    { value: 'evening', label: dict.theme.evening },
     { value: 'dark', label: dict.theme.dark },
-    { value: 'system', label: dict.theme.system },
+    { value: 'auto', label: dict.theme.auto },
   ]
 
   return (

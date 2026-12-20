@@ -46,6 +46,11 @@ interface MatchResultsProps {
   onChangeAnswers: () => void
   copy: MatchCopy
   language: LanguageCode
+  /**
+   * True when these results were restored after a route change. They render
+   * settled: no ring replay, no stagger and no entrance animation.
+   */
+  settled?: boolean
 }
 
 function labelForCode(
@@ -83,6 +88,7 @@ export function MatchResults({
   onChangeAnswers,
   copy,
   language,
+  settled = false,
 }: MatchResultsProps) {
   const [openFor, setOpenFor] = useState<typeof response | null>(null)
   const nonMatchingOpen = openFor === response
@@ -101,8 +107,9 @@ export function MatchResults({
   const nonMatching = outcomesFor(response.results, 'does_not_match')
 
   const reducedMotion = prefersReducedMotion()
+  const staticPresentation = reducedMotion || settled
   const [phase, setPhase] = useState<RingPhase>(() =>
-    matches.length === 0 || reducedMotion ? 'done' : 'ring',
+    matches.length === 0 || staticPresentation ? 'done' : 'ring',
   )
 
   const stageRef = useRef<HTMLDivElement | null>(null)
@@ -231,7 +238,7 @@ export function MatchResults({
                 result={result}
                 copy={copy}
                 enterIndex={
-                  reducedMotion ? undefined : startIndex + index
+                  staticPresentation ? undefined : startIndex + index
                 }
               />
             </li>
@@ -289,14 +296,20 @@ export function MatchResults({
                   <MatchResultCard
                     result={result}
                     copy={copy}
-                    enterIndex={reducedMotion ? undefined : index}
-                    ring={{
-                      index,
-                      total: ringTotal,
-                      phase,
-                      extra: false,
-                      reducedMotion,
-                    }}
+                    enterIndex={
+                      staticPresentation ? undefined : index
+                    }
+                    ring={
+                      settled
+                        ? undefined
+                        : {
+                            index,
+                            total: ringTotal,
+                            phase,
+                            extra: false,
+                            reducedMotion,
+                          }
+                    }
                   />
                 </li>
               ))}
@@ -320,15 +333,19 @@ export function MatchResults({
                   result={result}
                   copy={copy}
                   enterIndex={
-                    reducedMotion ? undefined : RING_MAX + offset
+                    staticPresentation ? undefined : RING_MAX + offset
                   }
-                  ring={{
-                    index: RING_MAX + offset,
-                    total: ringTotal,
-                    phase,
-                    extra: true,
-                    reducedMotion,
-                  }}
+                  ring={
+                    settled
+                      ? undefined
+                      : {
+                          index: RING_MAX + offset,
+                          total: ringTotal,
+                          phase,
+                          extra: true,
+                          reducedMotion,
+                        }
+                  }
                 />
               </li>
             ))}
@@ -443,7 +460,9 @@ export function MatchResults({
                   result={result}
                   copy={copy}
                   enterIndex={
-                    reducedMotion || !nonMatchingOpen ? undefined : index
+                    staticPresentation || !nonMatchingOpen
+                      ? undefined
+                      : index
                   }
                 />
               </li>

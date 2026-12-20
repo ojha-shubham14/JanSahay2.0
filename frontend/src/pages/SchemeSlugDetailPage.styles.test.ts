@@ -117,6 +117,9 @@ describe('/schemes/{slug} print styles', () => {
       /--scheme-green-pill:\s*#d9f0e2/,
     )
     expect(
+      declarationFor(screenCss, "html[data-theme='evening'] .scheme-guide"),
+    ).toMatch(/--scheme-green-pill:\s*#1a3a29/)
+    expect(
       declarationFor(screenCss, "html[data-theme='dark'] .scheme-guide"),
     ).toMatch(/--scheme-green-pill:\s*#1a3a29/)
     expect(declarationFor(screenCss, '.scheme-guide__download')).toMatch(

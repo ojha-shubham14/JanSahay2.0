@@ -125,13 +125,13 @@
     background-color var(--transition-ui), color var(--transition-ui);
 }
 
-.gate__option:hover {
+.gate__option:hover:not(:disabled) {
   border-color: var(--color-accent);
   background: var(--color-accent-pastel);
   color: var(--color-accent-pastel-ink);
 }
 
-.gate__option:active {
+.gate__option:active:not(:disabled) {
   border-color: var(--color-accent-active);
   background: var(--color-accent-pastel);
   color: var(--color-accent-pastel-ink);
@@ -289,7 +289,7 @@
     background-color var(--transition-ui), box-shadow var(--transition-ui);
 }
 
-.landing__select:hover {
+.landing__select:hover:not(:disabled) {
   border-color: var(--color-field-border-hover);
 }
 
@@ -331,10 +331,11 @@
 /* Featured scheme carousel — reference pink band, curved photo edges. */
 
 .scheme-carousel {
-  /* Scoped band tokens. Never added to the global @theme in index.css. */
-  --carousel-pink: #e9c6dd;
-  --carousel-ink: #0d0628;
-  --carousel-light: #eed9e7;
+  /* Scoped band tokens follow the active palette, so evening and dark need
+     no separate override. Never added to the global @theme in index.css. */
+  --carousel-pink: var(--color-page);
+  --carousel-ink: var(--color-ink);
+  --carousel-light: var(--color-surface-tint);
   --band-unit: min(1vw, 20px);
   /* One place for the marquee speed: one full loop of the duplicated set. */
   --scheme-marquee-duration: 45s;
@@ -538,13 +539,13 @@
     border-color var(--transition-ui), color var(--transition-ui);
 }
 
-.scheme-slide__cta:hover {
+.scheme-slide__cta:hover:not([aria-disabled='true']) {
   border-color: var(--color-accent);
   background: var(--color-surface-tint);
   color: var(--color-accent-text);
 }
 
-.scheme-slide__cta:active {
+.scheme-slide__cta:active:not([aria-disabled='true']) {
   border-color: var(--color-accent-active);
   background: var(--color-accent-pastel);
   color: var(--color-accent-pastel-ink);
@@ -661,13 +662,6 @@
 
 [data-motion='reduced'] .scheme-slide {
   scroll-snap-align: center;
-}
-
-/* Dark theme: specificity-safe overrides of the scoped band tokens only. */
-html[data-theme='dark'] .scheme-carousel {
-  --carousel-pink: #14101e;
-  --carousel-ink: #f3f5f9;
-  --carousel-light: #14101e;
 }
 
 @media (max-width: 480px) {

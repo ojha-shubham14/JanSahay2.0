@@ -104,7 +104,7 @@ function installFetch() {
 
 /**
  * jsdom has no media queries. The cursor claims a fine, hovering mouse and no
- * reduced motion; the theme provider sees a light system preference.
+ * reduced motion.
  */
 function stubMedia() {
   vi.stubGlobal(
@@ -122,7 +122,7 @@ function stubMedia() {
   )
 }
 
-/** Frames never run here; the first pointermove snaps the balls synchronously. */
+/** Frames never run here; the first pointermove snaps the parts synchronously. */
 function stubFrames() {
   vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1))
   vi.stubGlobal('cancelAnimationFrame', vi.fn())
@@ -153,25 +153,27 @@ function cursorElement(): HTMLElement {
   return node
 }
 
-function ballTransform(node: HTMLElement, kind: 'big' | 'small'): string {
-  const ball = node.querySelector(`.custom-cursor__ball--${kind}`)
-  if (!(ball instanceof HTMLElement)) {
-    throw new Error(`the ${kind} ball is missing`)
+function partTransform(node: HTMLElement, kind: 'ring' | 'dot'): string {
+  const element = node.querySelector(`.custom-cursor__${kind}`)
+  if (!(element instanceof HTMLElement)) {
+    throw new Error(`the ${kind} is missing`)
   }
-  return ball.style.transform
+  return element.style.transform
 }
 
 function expectCursorPersisted(
   node: HTMLElement,
-  bigTransform: string,
-  smallTransform: string,
+  ringTransform: string,
+  dotTransform: string,
 ) {
   const current = cursorElement()
   expect(current).toBe(node)
-  expect(document.querySelectorAll('.custom-cursor__ball')).toHaveLength(2)
+  expect(document.querySelectorAll('.custom-cursor__ring')).toHaveLength(1)
+  expect(document.querySelectorAll('.custom-cursor__dot')).toHaveLength(1)
   expect(document.body).toHaveClass('custom-cursor-active')
-  expect(ballTransform(current, 'big')).toBe(bigTransform)
-  expect(ballTransform(current, 'small')).toBe(smallTransform)
+  expect(current).toHaveAttribute('data-visible', 'true')
+  expect(partTransform(current, 'ring')).toBe(ringTransform)
+  expect(partTransform(current, 'dot')).toBe(dotTransform)
 }
 
 beforeEach(() => {
@@ -200,8 +202,7 @@ afterEach(() => {
 })
 
 describe('App custom cursor', () => {
-  it('keeps one cursor node, transform and body class across the route sequence', async () => {
-    const user = userEvent.setup()
+  it('keeps one cursor node, transforms and body class across routes and themes', async () => {
     const { container } = render(<App />)
 
     await screen.findByRole('link', { name: 'Find schemes for me' })
@@ -210,38 +211,42 @@ describe('App custom cursor', () => {
     expect(container.querySelector('main.page')?.firstElementChild).toBe(initial)
 
     movePointer(120, 80)
-    const big = ballTransform(initial, 'big')
-    const small = ballTransform(initial, 'small')
-    expect(big).toBe('translate3d(120.00px, 80.00px, 0)')
-    expect(small).toBe('translate3d(120.00px, 80.00px, 0)')
+    const ring = partTransform(initial, 'ring')
+    const dot = partTransform(initial, 'dot')
+    expect(ring).toBe('translate3d(120.00px, 80.00px, 0)')
+    expect(dot).toBe('translate3d(120.00px, 80.00px, 0)')
     expect(document.body).toHaveClass('custom-cursor-active')
 
     navigateTo('/')
     await screen.findByRole('heading', {
       name: 'What do you want to search for?',
     })
-    expectCursorPersisted(initial, big, small)
+    expectCursorPersisted(initial, ring, dot)
 
     navigateTo('/match')
     await screen.findByLabelText('What is your age?')
-    expectCursorPersisted(initial, big, small)
+    expectCursorPersisted(initial, ring, dot)
 
     navigateTo('/schemes/10')
     await screen.findByRole('heading', { level: 1, name: 'PM-Vidyalaxmi' })
-    expectCursorPersisted(initial, big, small)
+    expectCursorPersisted(initial, ring, dot)
 
     navigateTo('/missing')
     await screen.findByRole('heading', { name: 'Page not found' })
-    expectCursorPersisted(initial, big, small)
+    expectCursorPersisted(initial, ring, dot)
 
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
-    await user.click(screen.getByRole('button', { name: 'Light' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }))
     expect(document.documentElement.dataset.theme).toBe('light')
-    expectCursorPersisted(initial, big, small)
+    expectCursorPersisted(initial, ring, dot)
 
-    await user.click(screen.getByRole('button', { name: 'Dark' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Evening' }))
+    expect(document.documentElement.dataset.theme).toBe('evening')
+    expectCursorPersisted(initial, ring, dot)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }))
     expect(document.documentElement.dataset.theme).toBe('dark')
-    expectCursorPersisted(initial, big, small)
+    expectCursorPersisted(initial, ring, dot)
   })
 
   it('mounts once from the intro through the gate to the landing page', async () => {
@@ -263,6 +268,7 @@ describe('App custom cursor', () => {
       name: 'What do you want to search for?',
     })
     expect(cursorElement()).toBe(initial)
-    expect(document.querySelectorAll('.custom-cursor__ball')).toHaveLength(2)
+    expect(document.querySelectorAll('.custom-cursor__ring')).toHaveLength(1)
+    expect(document.querySelectorAll('.custom-cursor__dot')).toHaveLength(1)
   })
 })
