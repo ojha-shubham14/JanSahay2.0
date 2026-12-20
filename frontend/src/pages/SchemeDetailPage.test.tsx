@@ -88,7 +88,7 @@ describe('SchemeDetailPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading scheme…')
     expect(
       screen.getByRole('link', { name: '← All schemes' }),
-    ).toHaveAttribute('href', '/')
+    ).toHaveAttribute('href', '/schemes')
   })
 
   it('renders the scheme, draft badge, description and details', async () => {

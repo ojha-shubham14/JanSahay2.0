@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,6 +9,7 @@ import type {
   ProgramListItem,
   Question,
 } from './api/types'
+import { navigate } from './hooks/useRoute'
 import { MATCH_COPY } from './pages/matchCopy'
 
 const groups: CategoryGroup[] = [
@@ -153,7 +154,7 @@ describe('App routing', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: MATCH_COPY.backToSchemes }),
-    ).toHaveAttribute('href', '/')
+    ).toHaveAttribute('href', '/schemes')
   })
 
   it('keeps the API-backed numeric detail page and its PDF panel at /schemes/10', async () => {
@@ -169,7 +170,7 @@ describe('App routing', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: '← All schemes' }),
-    ).toHaveAttribute('href', '/')
+    ).toHaveAttribute('href', '/schemes')
     expect(screen.getByRole('button', { name: 'Save as PDF' }))
       .toBeInTheDocument()
     expect(
@@ -263,5 +264,102 @@ describe('App routing', () => {
         String(input).includes('/programs'),
       ),
     ).toBe(false)
+  })
+
+  it.each([
+    ['/match', MATCH_COPY.backToSchemes, '/schemes'],
+    ['/schemes/10', '← All schemes', '/schemes'],
+    ['/schemes/pm-vidyalaxmi', 'Back', '/schemes'],
+    ['/schemes', 'Back', '/'],
+  ] as const)(
+    'falls back from %s to its own route without in-app history',
+    async (path, label, fallback) => {
+      window.history.replaceState({}, '', path)
+      installFetch()
+      const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+      const user = userEvent.setup()
+      render(<App />)
+
+      await user.click(await screen.findByRole('link', { name: label }))
+
+      expect(back).not.toHaveBeenCalled()
+      expect(window.location.pathname).toBe(fallback)
+    },
+  )
+
+  it('returns through in-app history without pushing a new entry', async () => {
+    window.history.replaceState({}, '', '/')
+    installFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    act(() => {
+      navigate('/schemes')
+    })
+    act(() => {
+      navigate('/match')
+    })
+
+    const back = await screen.findByRole('link', {
+      name: MATCH_COPY.backToSchemes,
+    })
+    const push = vi.spyOn(window.history, 'pushState')
+    const entries = window.history.length
+
+    await user.click(back)
+
+    await waitFor(() => expect(window.location.pathname).toBe('/schemes'))
+    expect(push).not.toHaveBeenCalled()
+    expect(window.history.length).toBe(entries)
+  })
+
+  it('returns from an in-app slug guide to /schemes', async () => {
+    window.history.replaceState({}, '', '/schemes')
+    installFetch()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(
+      await screen.findByRole('link', { name: MATCH_COPY.exploreMore }),
+    )
+    await findGuide()
+
+    const push = vi.spyOn(window.history, 'pushState')
+    await user.click(screen.getByRole('link', { name: 'Back' }))
+
+    await waitFor(() => expect(window.location.pathname).toBe('/schemes'))
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('offers the shared Back control on the not-found page', async () => {
+    window.history.replaceState({}, '', '/missing')
+    installFetch()
+    render(<App />)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Page not found' }),
+    ).toBeInTheDocument()
+    const back = screen.getByRole('link', { name: 'Back' })
+    expect(back).toHaveAttribute('href', '/')
+    expect(back).toHaveClass('back-button')
+  })
+
+  it('uses the fallback when the current entry predates this page load', async () => {
+    window.history.replaceState(
+      { sessionId: 'previous-page-load', index: 4 },
+      '',
+      '/match',
+    )
+    installFetch()
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(
+      await screen.findByRole('link', { name: MATCH_COPY.backToSchemes }),
+    )
+
+    expect(back).not.toHaveBeenCalled()
+    expect(window.location.pathname).toBe('/schemes')
   })
 })

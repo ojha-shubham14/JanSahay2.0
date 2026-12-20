@@ -7,7 +7,7 @@ import type {
   ProgramDetail,
   ProgramSource,
 } from '../api/types'
-import { Link } from '../components/Link'
+import { BackButton } from '../components/BackButton'
 import { StatusBadge } from '../components/StatusBadge'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 
@@ -325,9 +325,7 @@ export function SchemeDetailPage({ programId }: SchemeDetailPageProps) {
 
   return (
     <div className="scheme-detail">
-      <Link to="/" className="back-link">
-        ← All schemes
-      </Link>
+      <BackButton to="/schemes" label="← All schemes" />
 
       {state.status === 'loading' && (
         <p className="schemes__note" role="status">

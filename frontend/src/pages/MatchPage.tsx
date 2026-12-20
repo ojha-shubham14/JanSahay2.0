@@ -9,12 +9,15 @@ import {
   postMatch,
   toErrorMessage,
 } from '../api/client'
-import type { MatchResponse, MatchResult, Question } from '../api/types'
-import { Link } from '../components/Link'
+import type { MatchResult, Question } from '../api/types'
+import { BackButton } from '../components/BackButton'
 import { MatchResults } from '../components/MatchResults'
 import { QuestionField } from '../components/QuestionField'
 import { SearchingOverlay } from '../components/SearchingOverlay'
 import { useLanguageOrDefault } from '../i18n/languageContext'
+import { MatchFlowContext } from '../state/matchFlowContext'
+import type { MatchFlowContextValue } from '../state/matchFlowContext'
+import { useMatchFlowStore } from '../state/useMatchFlowStore'
 import { SearchFlowContext } from '../state/searchFlowContext'
 
 import { buildAnswers } from './matchAnswers'
@@ -33,7 +36,6 @@ import {
   stepBefore,
   WIZARD_PAGE_COUNT,
 } from './matchWizard'
-import type { WizardStep } from './matchWizard'
 import { WizardReview } from './WizardReview'
 
 type QuestionsState =
@@ -127,6 +129,24 @@ function collectUnansweredCodes(results: MatchResult[]): string[] {
 }
 
 export function MatchPage() {
+  const flow = useContext(MatchFlowContext)
+  if (flow === null) {
+    return <StandaloneMatchPage />
+  }
+  return <MatchPageBody flow={flow} />
+}
+
+/**
+ * The app always renders MatchPage inside MatchFlowProvider. This fallback
+ * keeps the page renderable on its own with the same in-memory state, so
+ * isolated renders never need storage.
+ */
+function StandaloneMatchPage() {
+  const flow = useMatchFlowStore()
+  return <MatchPageBody flow={flow} />
+}
+
+function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
   // MatchPage is always rendered inside SearchFlowProvider in the app. Reading
   // the context directly keeps the page renderable on its own (no category).
   const searchFlow = useContext(SearchFlowContext)
@@ -137,24 +157,37 @@ export function MatchPage() {
     category === null
       ? null
       : categoryLabel(category.code, category.name, dict.landing.categories)
+  const {
+    draft,
+    setDraft,
+    step,
+    setStep,
+    view,
+    setView,
+    results,
+    setResults,
+    answeredCodes,
+    setAnsweredCodes,
+    filterUnavailable,
+    setFilterUnavailable,
+  } = flow
 
   const [questionsState, setQuestionsState] = useState<QuestionsState>({
     status: 'loading',
   })
   const [reloadToken, setReloadToken] = useState(0)
-  const [draft, setDraft] = useState<Record<string, string>>({})
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitProblem, setSubmitProblem] = useState<SubmitProblem | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [searching, setSearching] = useState(false)
   const [overlayLeaving, setOverlayLeaving] = useState(false)
-  const [view, setView] = useState<'wizard' | 'results'>('wizard')
-  const [step, setStep] = useState<WizardStep>(1)
-  const [filterNote, setFilterNote] = useState<string | null>(null)
-  const [results, setResults] = useState<MatchResponse | null>(null)
-  const [answeredCodes, setAnsweredCodes] = useState<string[]>([])
   const [focusFieldKey, setFocusFieldKey] = useState<string | null>(null)
   const [focusRequest, setFocusRequest] = useState(0)
+  // True only when this mount opened on results retained from earlier. A fresh
+  // submit in this mount plays the normal entrance again.
+  const [restoredResults, setRestoredResults] = useState(
+    () => view === 'results' && results !== null,
+  )
 
   const inFlightRef = useRef(false)
   const requestIdRef = useRef(0)
@@ -331,7 +364,7 @@ export function MatchPage() {
       }
 
       let finalResponse = response
-      let note: string | null = null
+      let filterFailed = false
 
       if (category !== null) {
         try {
@@ -353,7 +386,7 @@ export function MatchPage() {
             return
           }
           if (!isAbortError(error)) {
-            note = copy.filterUnavailable
+            filterFailed = true
           } else {
             setSearching(false)
             setOverlayLeaving(false)
@@ -371,10 +404,11 @@ export function MatchPage() {
       }
 
       setAnsweredCodes(Object.keys(answers))
-      setFilterNote(note)
+      setFilterUnavailable(filterFailed)
       setSearching(false)
       setResults(finalResponse)
       setView('results')
+      setRestoredResults(false)
       if (prefersReducedMotion()) {
         setOverlayLeaving(false)
       } else {
@@ -562,9 +596,7 @@ export function MatchPage() {
         inert={searching ? true : undefined}
         aria-hidden={searching ? true : undefined}
       >
-        <Link to="/" className="back-link">
-          {copy.backToSchemes}
-        </Link>
+        <BackButton to="/schemes" label={copy.backToSchemes} />
 
         <h1 className="match__title">{copy.title}</h1>
 
@@ -597,9 +629,9 @@ export function MatchPage() {
           (view === 'results' && results !== null ? (
             <>
               <p className="match__note">{dict.landing.englishNote}</p>
-              {filterNote !== null && (
+              {filterUnavailable && (
                 <p className="match__note" role="status">
-                  {filterNote}
+                  {copy.filterUnavailable}
                 </p>
               )}
               <MatchResults
@@ -611,6 +643,7 @@ export function MatchPage() {
                 onChangeAnswers={handleChangeAnswers}
                 copy={copy}
                 language={language}
+                settled={restoredResults}
               />
             </>
           ) : (
