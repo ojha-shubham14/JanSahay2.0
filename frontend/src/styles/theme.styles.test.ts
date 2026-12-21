@@ -1,14 +1,73 @@
 /// <reference types="node" />
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
 
+import { build } from 'vite'
 import { describe, expect, it } from 'vitest'
 
+function readTextFile(file: string): string {
+  return readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+}
+
+function readText(...parts: string[]): string {
+  return readTextFile(resolve(process.cwd(), ...parts))
+}
+
 function readCss(...parts: string[]): string {
-  return readFileSync(resolve(process.cwd(), ...parts), 'utf8').replace(
-    /\r\n/g,
-    '\n',
+  return readText(...parts)
+}
+
+function listFiles(directory: string, extensions: readonly string[]): string[] {
+  const files: string[] = []
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const fullPath = join(current, entry.name)
+      if (entry.isDirectory()) {
+        walk(fullPath)
+      } else if (
+        extensions.some((extension) => entry.name.endsWith(extension))
+      ) {
+        files.push(fullPath)
+      }
+    }
+  }
+  walk(resolve(process.cwd(), directory))
+  return files.sort()
+}
+
+function displayPath(file: string): string {
+  return relative(process.cwd(), file).replace(/\\/g, '/')
+}
+
+const GREEN_NAMED_COLOR_PATTERN = new RegExp(
+  '\\b(?:aquamarine|chartreuse|darkgreen|darkolivegreen|darkseagreen|' +
+    'forestgreen|green|greenyellow|lawngreen|lightgreen|lime|limegreen|' +
+    'mediumaquamarine|mediumseagreen|mediumspringgreen|olivedrab|' +
+    'palegreen|seagreen|springgreen|yellowgreen)\\b',
+  'i',
+)
+
+function extractColours(text: string): string[] {
+  const normalized = text.replace(/%23/gi, '#')
+  return (
+    normalized.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi) ?? []
   )
+}
+
+function assertNoGreenVisualValues(name: string, text: string): void {
+  expect(
+    text.match(/--(?:match|scheme)-green-/gi) ?? [],
+    `${name} green token`,
+  ).toEqual([])
+  expect(text.match(/green/gi) ?? [], `${name} mentions green`).toEqual([])
+  expect(
+    text.match(GREEN_NAMED_COLOR_PATTERN) ?? [],
+    `${name} named green colour`,
+  ).toEqual([])
+  const greenColours = extractColours(text).filter((value) =>
+    isGreenColor(value),
+  )
+  expect(greenColours, `${name} green colours`).toEqual([])
 }
 
 const indexCss = readCss('src/index.css')
@@ -87,6 +146,194 @@ function mediaBlock(css: string, query: string): string {
   throw new Error(`Media block is not closed: ${query}`)
 }
 
+function customProperties(body: string): Record<string, string> {
+  const properties: Record<string, string> = {}
+  const pattern = /(--[a-z0-9-]+):\s*([^;]+);/gi
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(body)) !== null) {
+    properties[match[1] ?? ''] = (match[2] ?? '').trim()
+  }
+  return properties
+}
+
+interface Rgb {
+  r: number
+  g: number
+  b: number
+}
+
+function parseRgb(value: string): Rgb | null {
+  const trimmed = value.trim()
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(
+    trimmed,
+  )
+  if (hex !== null) {
+    let digits = hex[1] ?? ''
+    if (digits.length === 3 || digits.length === 4) {
+      digits = digits
+        .slice(0, 3)
+        .split('')
+        .map((channel) => channel + channel)
+        .join('')
+    }
+    return {
+      r: Number.parseInt(digits.slice(0, 2), 16),
+      g: Number.parseInt(digits.slice(2, 4), 16),
+      b: Number.parseInt(digits.slice(4, 6), 16),
+    }
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(trimmed)
+  if (rgb !== null) {
+    return { r: Number(rgb[1]), g: Number(rgb[2]), b: Number(rgb[3]) }
+  }
+  const hsl = /^hsla?\(\s*([\d.]+)(?:deg)?[,\s]+([\d.]+)%[,\s]+([\d.]+)%/i.exec(
+    trimmed,
+  )
+  if (hsl !== null) {
+    const hue = Number(hsl[1])
+    const saturation = Number(hsl[2]) / 100
+    const lightness = Number(hsl[3]) / 100
+    const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation
+    const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1))
+    const offset = lightness - chroma / 2
+    let red: number
+    let green: number
+    let blue: number
+    if (hue < 60) {
+      red = chroma
+      green = x
+      blue = 0
+    } else if (hue < 120) {
+      red = x
+      green = chroma
+      blue = 0
+    } else if (hue < 180) {
+      red = 0
+      green = chroma
+      blue = x
+    } else if (hue < 240) {
+      red = 0
+      green = x
+      blue = chroma
+    } else if (hue < 300) {
+      red = x
+      green = 0
+      blue = chroma
+    } else {
+      red = chroma
+      green = 0
+      blue = x
+    }
+    return {
+      r: (red + offset) * 255,
+      g: (green + offset) * 255,
+      b: (blue + offset) * 255,
+    }
+  }
+  return null
+}
+
+function isGreenColor(value: string): boolean {
+  const color = parseRgb(value)
+  if (color === null) {
+    return false
+  }
+  const red = color.r / 255
+  const green = color.g / 255
+  const blue = color.b / 255
+  const maximum = Math.max(red, green, blue)
+  const minimum = Math.min(red, green, blue)
+  const lightness = (maximum + minimum) / 2
+  const delta = maximum - minimum
+  if (delta === 0) {
+    return false
+  }
+  const saturation = delta / (1 - Math.abs(2 * lightness - 1))
+  if (saturation <= 0.05) {
+    return false
+  }
+  let hue: number
+  if (maximum === red) {
+    hue = 60 * (((green - blue) / delta) % 6)
+  } else if (maximum === green) {
+    hue = 60 * ((blue - red) / delta + 2)
+  } else {
+    hue = 60 * ((red - green) / delta + 4)
+  }
+  if (hue < 0) {
+    hue += 360
+  }
+  return hue >= 70 && hue <= 170
+}
+
+const lightTheme = customProperties(ruleBody(indexCss, '@theme static'))
+const eveningTheme = {
+  ...lightTheme,
+  ...customProperties(ruleBody(themeCss, "html[data-theme='evening']")),
+}
+const darkTheme = {
+  ...lightTheme,
+  ...customProperties(ruleBody(themeCss, "html[data-theme='dark']")),
+}
+const palettes = { light: lightTheme, evening: eveningTheme, dark: darkTheme }
+type ThemeName = keyof typeof palettes
+
+const matchBody = ruleBody(matchCss, '.match-results')
+const guideBody = ruleBody(schemesCss, '.scheme-guide')
+
+function resolveColor(
+  value: string,
+  palette: Record<string, string>,
+  depth = 0,
+): string {
+  if (depth > 10) {
+    throw new Error(`Token reference cycle: ${value}`)
+  }
+  const trimmed = value.trim()
+  const reference = /^var\((--[a-z0-9-]+)\)$/i.exec(trimmed)
+  if (reference !== null) {
+    const name = reference[1] ?? ''
+    const next = palette[name]
+    if (next === undefined) {
+      throw new Error(`Unknown CSS token: ${name}`)
+    }
+    return resolveColor(next, palette, depth + 1)
+  }
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) {
+    return trimmed
+  }
+  throw new Error(`Expected a hex colour or var() reference, got ${value}`)
+}
+
+function themeColor(name: string, theme: ThemeName): string {
+  const value = palettes[theme][name]
+  if (value === undefined) {
+    throw new Error(`Unknown theme token: ${name}`)
+  }
+  return resolveColor(value, palettes[theme])
+}
+
+function scopedColor(body: string, name: string, theme: ThemeName): string {
+  const scope = customProperties(body)
+  const value = scope[name]
+  if (value === undefined) {
+    throw new Error(`Unknown scoped token: ${name}`)
+  }
+  return resolveColor(value, { ...palettes[theme], ...scope })
+}
+
+function scopedRuleColor(
+  css: string,
+  scopeBody: string,
+  selector: string,
+  property: string,
+  theme: ThemeName,
+): string {
+  const scope = customProperties(scopeBody)
+  const value = token(ruleBody(css, selector), property)
+  return resolveColor(value, { ...palettes[theme], ...scope })
+}
+
 describe('theme tokens', () => {
   it('defines the light palette in index.css', () => {
     const root = ruleBody(indexCss, '@theme static')
@@ -153,30 +400,317 @@ describe('theme tokens', () => {
     expect(token(carousel, '--carousel-light')).toBe('var(--color-surface-tint)')
   })
 
-  it('keeps light-theme interactive green pill outlines at 3:1 against the fill', () => {
-    const fill = '#d9f0e2'
-    const outlines = [
+  it('removes every green token, hex and rgb/hsl value from the stylesheets', () => {
+    const stylesheets = listFiles('src', ['.css'])
+    expect(stylesheets.length).toBeGreaterThan(0)
+
+    for (const file of stylesheets) {
+      assertNoGreenVisualValues(displayPath(file), readTextFile(file))
+    }
+  })
+
+  it('removes every green visual value from SVG assets and UI colour definitions', () => {
+    const uiFiles = [
+      ...listFiles('src', ['.css', '.svg', '.ts', '.tsx']).filter(
+        (file) =>
+          !/\.test\.tsx?$/.test(file) &&
+          !displayPath(file).startsWith('src/test/'),
+      ),
+      ...listFiles('public', ['.svg']),
+      resolve(process.cwd(), 'index.html'),
+    ]
+    expect(uiFiles.some((file) => file.endsWith('fallback.svg'))).toBe(true)
+    expect(uiFiles.some((file) => file.endsWith('favicon.svg'))).toBe(true)
+
+    for (const file of uiFiles) {
+      assertNoGreenVisualValues(displayPath(file), readTextFile(file))
+    }
+  })
+
+  it('removes every green visual value from production CSS and bundled assets', async () => {
+    const result = await build({
+      root: process.cwd(),
+      logLevel: 'silent',
+      build: { write: false },
+    })
+    const outputs = Array.isArray(result) ? result : [result]
+    const files: Array<[string, string]> = []
+
+    for (const output of outputs) {
+      if (!('output' in output)) {
+        continue
+      }
+      for (const item of output.output) {
+        if (item.type === 'chunk') {
+          files.push([item.fileName, item.code])
+        } else if (
+          typeof item.source === 'string' &&
+          /\.(?:css|html|js|svg)$/.test(item.fileName)
+        ) {
+          files.push([item.fileName, item.source])
+        }
+      }
+    }
+
+    expect(files.some(([name]) => name.endsWith('.css'))).toBe(true)
+    expect(files.some(([name]) => name.endsWith('.js'))).toBe(true)
+    for (const [name, text] of files) {
+      assertNoGreenVisualValues(name, text)
+    }
+  })
+
+  it('keeps the matched-card Explore resting fill distinct from the card in every theme', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+    const exploreSelector = '.match-card--matched .match-card__explore'
+    const exploreHoverSelector =
+      ".match-card--matched .match-card__explore:hover:not([aria-disabled='true'])"
+    const exploreActiveSelector =
+      ".match-card--matched .match-card__explore:active:not([aria-disabled='true'])"
+
+    for (const theme of themes) {
+      const card = scopedRuleColor(
+        matchCss,
+        matchBody,
+        '.match-card--matched',
+        'background',
+        theme,
+      )
+      const resting = scopedRuleColor(
+        matchCss,
+        matchBody,
+        exploreSelector,
+        'background',
+        theme,
+      )
+      const hover = scopedRuleColor(
+        matchCss,
+        matchBody,
+        exploreHoverSelector,
+        'background',
+        theme,
+      )
+      const active = scopedRuleColor(
+        matchCss,
+        matchBody,
+        exploreActiveSelector,
+        'background',
+        theme,
+      )
+      const surface = themeColor('--color-surface', theme)
+
+      expect(
+        resting,
+        `${theme} Explore resting fill ${resting} vs card ${card}`,
+      ).not.toBe(card)
+      expect(
+        resting,
+        `${theme} Explore resting fill ${resting} vs surface ${surface}`,
+      ).toBe(surface)
+      expect(
+        hover,
+        `${theme} Explore hover fill ${hover} vs resting ${resting}`,
+      ).not.toBe(resting)
+      expect(
+        active,
+        `${theme} Explore active fill ${active} vs resting ${resting}`,
+      ).not.toBe(resting)
+      expect(
+        hover,
+        `${theme} Explore hover fill ${hover} vs active ${active}`,
+      ).not.toBe(active)
+      expect(
+        hover,
+        `${theme} Explore hover fill ${hover} vs card ${card}`,
+      ).not.toBe(card)
+      expect(
+        active,
+        `${theme} Explore active fill ${active} vs card ${card}`,
+      ).not.toBe(card)
+    }
+  })
+
+  it('keeps Explore and Download PDF pill text and outlines at accessible contrast in every theme', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+    const pills = [
       {
-        name: '--scheme-green-line-strong',
-        value: token(
-          ruleBody(schemesCss, '.scheme-guide'),
-          '--scheme-green-line-strong',
-        ),
+        label: 'Explore',
+        body: matchBody,
+        fill: '--match-accent-pill',
+        fillHover: '--match-accent-pill-hover',
+        fillActive: '--match-accent-pill-active',
+        fillDisabled: '--match-accent-pill-disabled',
+        border: '--match-accent-line-strong',
+        borderHover: '--match-accent-hover',
+        borderActive: '--match-accent-active',
+        borderDisabled: '--match-accent-line',
+        text: '--match-accent-ink',
+        textDisabled: '--match-accent-muted',
+        surround: '--match-accent-card',
       },
       {
-        name: '--match-green-line-strong',
-        value: token(
-          ruleBody(matchCss, '.match-results'),
-          '--match-green-line-strong',
-        ),
+        label: 'Download PDF',
+        body: guideBody,
+        fill: '--scheme-accent-pill',
+        fillHover: '--scheme-accent-pill-hover',
+        fillActive: '--scheme-accent-pill-active',
+        fillDisabled: '--scheme-accent-pill-disabled',
+        border: '--scheme-accent-line-strong',
+        borderHover: '--scheme-accent-hover',
+        borderActive: '--scheme-accent-active',
+        borderDisabled: '--scheme-accent-line',
+        text: '--scheme-accent-ink',
+        textDisabled: '--scheme-accent-muted',
       },
     ] as const
 
-    for (const { name, value } of outlines) {
+    for (const theme of themes) {
+      for (const pill of pills) {
+        const text = scopedColor(pill.body, pill.text, theme)
+        const checks: Array<[string, string, string, number]> = [
+          [
+            `${pill.label} resting text`,
+            text,
+            scopedColor(pill.body, pill.fill, theme),
+            4.5,
+          ],
+          [
+            `${pill.label} hover text`,
+            text,
+            scopedColor(pill.body, pill.fillHover, theme),
+            4.5,
+          ],
+          [
+            `${pill.label} active text`,
+            text,
+            scopedColor(pill.body, pill.fillActive, theme),
+            4.5,
+          ],
+          [
+            `${pill.label} disabled text`,
+            scopedColor(pill.body, pill.textDisabled, theme),
+            scopedColor(pill.body, pill.fillDisabled, theme),
+            4.5,
+          ],
+          [
+            `${pill.label} resting outline`,
+            scopedColor(pill.body, pill.border, theme),
+            scopedColor(pill.body, pill.fill, theme),
+            3,
+          ],
+          [
+            `${pill.label} hover outline`,
+            scopedColor(pill.body, pill.borderHover, theme),
+            scopedColor(pill.body, pill.fillHover, theme),
+            3,
+          ],
+          [
+            `${pill.label} active outline`,
+            scopedColor(pill.body, pill.borderActive, theme),
+            scopedColor(pill.body, pill.fillActive, theme),
+            3,
+          ],
+          [
+            `${pill.label} disabled outline`,
+            scopedColor(pill.body, pill.borderDisabled, theme),
+            scopedColor(pill.body, pill.fillDisabled, theme),
+            3,
+          ],
+        ]
+
+        for (const [label, foreground, background, minimum] of checks) {
+          expect(
+            contrastRatio(foreground, background),
+            `${theme} ${label}: ${foreground} on ${background}`,
+          ).toBeGreaterThanOrEqual(minimum)
+        }
+
+        if ('surround' in pill) {
+          const surround = scopedColor(pill.body, pill.surround, theme)
+          const outlineStates: Array<[string, string]> = [
+            ['resting', pill.border],
+            ['hover', pill.borderHover],
+            ['active', pill.borderActive],
+            ['disabled', pill.borderDisabled],
+          ]
+          for (const [state, borderToken] of outlineStates) {
+            const outline = scopedColor(pill.body, borderToken, theme)
+            expect(
+              contrastRatio(outline, surround),
+              `${theme} ${pill.label} ${state} outline on card: ${outline} on ${surround}`,
+            ).toBeGreaterThanOrEqual(3)
+          }
+        }
+      }
+    }
+  })
+
+  it('keeps matched card text readable and distinct from unmatched cards in every theme', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+
+    for (const theme of themes) {
+      const card = scopedColor(matchBody, '--match-accent-card', theme)
+      const ink = scopedColor(matchBody, '--match-accent-ink', theme)
+      const status = scopedColor(matchBody, '--match-accent-status', theme)
+      const border = scopedColor(matchBody, '--match-accent-line', theme)
+      const surface = themeColor('--color-surface', theme)
+      const line = themeColor('--color-line', theme)
+
       expect(
-        contrastRatio(value, fill),
-        `${name}: ${value} on ${fill}`,
-      ).toBeGreaterThanOrEqual(3)
+        contrastRatio(ink, card),
+        `${theme} matched card ink: ${ink} on ${card}`,
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(
+        contrastRatio(status, card),
+        `${theme} matched status: ${status} on ${card}`,
+      ).toBeGreaterThanOrEqual(4.5)
+      expect(card, `${theme} matched card tint differs from surface`).not.toBe(
+        surface,
+      )
+      expect(
+        border,
+        `${theme} matched card border differs from regular line`,
+      ).not.toBe(line)
+    }
+  })
+
+  it.each(['light', 'evening', 'dark'] as const)(
+    'keeps matched card fill and border distinguishable in %s theme',
+    (theme) => {
+      const matchedFill = scopedColor(matchBody, '--match-accent-card', theme)
+      const unmatchedFill = themeColor('--color-surface', theme)
+      const matchedBorder = scopedColor(matchBody, '--match-accent-line', theme)
+      const unmatchedBorder = themeColor('--color-line', theme)
+
+      expect(
+        contrastRatio(matchedFill, unmatchedFill),
+        `${theme} matched fill ${matchedFill} vs unmatched fill ${unmatchedFill}`,
+      ).toBeGreaterThanOrEqual(1.1)
+      expect(
+        contrastRatio(matchedBorder, unmatchedBorder),
+        `${theme} matched border ${matchedBorder} vs unmatched border ${unmatchedBorder}`,
+      ).toBeGreaterThanOrEqual(2)
+    },
+  )
+
+  it('keeps focus rings at 3:1 against theme surfaces in every theme', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+    const surfaces = [
+      '--color-page',
+      '--color-surface',
+      '--color-accent-pastel',
+      '--color-accent-soft',
+      '--color-neutral-soft',
+    ]
+
+    for (const theme of themes) {
+      const focus = themeColor('--color-focus', theme)
+      for (const surfaceToken of surfaces) {
+        const surface = themeColor(surfaceToken, theme)
+        expect(
+          contrastRatio(focus, surface),
+          `${theme} focus ${focus} on ${surfaceToken} ${surface}`,
+        ).toBeGreaterThanOrEqual(3)
+      }
     }
   })
 

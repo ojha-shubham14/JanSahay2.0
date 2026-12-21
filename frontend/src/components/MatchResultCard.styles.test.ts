@@ -48,40 +48,63 @@ function token(body: string, name: string): string {
   return (match[1] ?? '').trim()
 }
 
-const GREEN_TOKENS = [
-  '--match-green-card',
-  '--match-green-line',
-  '--match-green-ink',
-  '--match-green-muted',
-  '--match-green-pill',
-] as const
+const ACCENT_TOKENS: ReadonlyArray<readonly [string, string]> = [
+  ['--match-accent-card', '--color-accent-pastel'],
+  ['--match-accent-card-tint', '--color-surface-tint'],
+  ['--match-accent-line', '--color-line-strong'],
+  ['--match-accent-line-strong', '--color-accent'],
+  ['--match-accent-ink', '--color-accent-pastel-ink'],
+  ['--match-accent-muted', '--color-muted'],
+  ['--match-accent-status', '--color-accent-text'],
+  ['--match-accent-hover', '--color-accent-strong'],
+  ['--match-accent-active', '--color-accent-active'],
+  ['--match-accent-pill', '--color-surface'],
+  ['--match-accent-pill-hover', '--color-accent-soft-hover'],
+  ['--match-accent-pill-active', '--color-accent-soft-active'],
+  ['--match-accent-pill-disabled', '--color-neutral-soft'],
+  ['--match-accent-shadow', '--shadow-card'],
+]
 
 describe('matched result card styles', () => {
-  it('scopes the soft green palette to the results container', () => {
+  it('scopes the rose accent palette to the results container', () => {
     const results = ruleBody('.match-results')
 
     expect(token(results, '--match-card-width')).toBe('352px')
     expect(token(results, '--match-card-image-max-height')).toBe('360px')
-    for (const name of GREEN_TOKENS) {
-      expect(token(results, name)).not.toBe('')
+    for (const [name, themeToken] of ACCENT_TOKENS) {
+      expect(token(results, name), name).toBe(`var(${themeToken})`)
     }
 
-    // The palette must not leak into a global token block.
-    expect(matchCss).not.toMatch(/:root\s*\{[^}]*--match-green-/)
-    expect(matchCss).not.toMatch(/(^|\n)html\s*\{[^}]*--match-green-/)
+    // The palette must not leak into a global token block or hard-code colours.
+    expect(matchCss).not.toMatch(/:root\s*\{[^}]*--match-accent-/)
+    expect(matchCss).not.toMatch(/(^|\n)html\s*\{[^}]*--match-accent-/)
+    expect(matchCss).not.toMatch(/#[0-9a-f]{3,8}\b/i)
+    expect(matchCss).not.toMatch(/--match-green-/i)
   })
 
-  it('re-declares every green token for evening and dark mode on a stronger selector', () => {
-    const light = ruleBody('.match-results')
-
-    for (const theme of ['evening', 'dark']) {
-      const dark = ruleBody(`html[data-theme='${theme}'] .match-results`)
-
-      for (const name of GREEN_TOKENS) {
-        expect(token(dark, name)).not.toBe('')
-        expect(token(dark, name)).not.toBe(token(light, name))
-      }
+  it('inherits evening and dark palettes from theme tokens without component overrides', () => {
+    expect(matchCss).not.toMatch(
+      /html\[data-theme='(?:evening|dark)'\]\s*\.match-results/,
+    )
+    const results = ruleBody('.match-results')
+    for (const [name] of ACCENT_TOKENS) {
+      expect(token(results, name), name).toMatch(/^var\(--/)
     }
+  })
+
+  it('styles matched cards and Explore with the accent tint and strong border', () => {
+    const matched = ruleBody('.match-card--matched')
+    expect(matched).toMatch(/background:\s*var\(--match-accent-card\)/)
+    expect(matched).toMatch(/border-color:\s*var\(--match-accent-line\)/)
+    expect(matched).toMatch(/box-shadow:\s*var\(--match-accent-shadow\)/)
+    expect(matched).toMatch(/color:\s*var\(--match-accent-ink\)/)
+
+    const explore = ruleBody('.match-card--matched .match-card__explore')
+    expect(explore).toMatch(/background:\s*var\(--match-accent-pill\)/)
+    expect(explore).toMatch(
+      /border-color:\s*var\(--match-accent-line-strong\)/,
+    )
+    expect(explore).toMatch(/color:\s*var\(--match-accent-ink\)/)
   })
 
   it('stretches all result cards to equal heights and pins buttons to the bottom', () => {
@@ -109,7 +132,7 @@ describe('matched result card styles', () => {
     expect(status).toMatch(/line-height:\s*[\d.]+(rem|px)/)
 
     expect(ruleBody('.match-card__status--potentially-eligible'))
-      .toMatch(/color:\s*var\(--match-green-accent-strong\)/)
+      .toMatch(/color:\s*var\(--match-accent-status\)/)
     expect(ruleBody('.match-card__status--not-eligible'))
       .toMatch(/color:\s*var\(--color-muted\)/)
     expect(ruleBody('.match-card__status--more-information-needed'))

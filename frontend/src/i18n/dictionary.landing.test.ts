@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DICTIONARIES } from './dictionary'
-import { LANGUAGE_CODES } from './types'
+import { LANGUAGE_CODES, type LanguageCode } from './types'
 
 const FEATURED_SLUGS = [
   'pm-kisan',
@@ -10,6 +10,14 @@ const FEATURED_SLUGS = [
   'pm-svanidhi',
   'pm-vishwakarma',
 ]
+
+const GREEN_WORD_PATTERNS: Record<LanguageCode, RegExp> = {
+  en: /\bgreen\b/i,
+  hi: /हरी|हरा|हरे/,
+  kn: /ಹಸಿರು/,
+  ta: /பச்சை/,
+  te: /పచ్చని|పచ్చ/,
+}
 
 const ENGLISH = DICTIONARIES.en.landing
 
@@ -40,6 +48,20 @@ describe('landing carousel copy', () => {
       expect(entry.alt.trim()).not.toBe('')
     }
   })
+
+  it.each(LANGUAGE_CODES)(
+    '%s featured alt text avoids colour references to green',
+    (code) => {
+      const featured = DICTIONARIES[code].landing.featured
+
+      for (const slug of FEATURED_SLUGS) {
+        expect(
+          featured[slug]?.alt ?? '',
+          `${code} ${slug} alt text`,
+        ).not.toMatch(GREEN_WORD_PATTERNS[code])
+      }
+    },
+  )
 
   it('keeps scheme names in English in every language', () => {
     // Scheme names are recorded data, so they are never translated.

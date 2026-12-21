@@ -10,6 +10,10 @@ const schemesCss = readFileSync(
   'utf8',
 ).replace(/\r\n/g, '\n')
 
+function escapePattern(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 function mediaBlock(query: string): string {
   const start = schemesCss.indexOf(`@media ${query}`)
   if (start === -1) {
@@ -112,25 +116,46 @@ describe('/schemes/{slug} print styles', () => {
     )
   })
 
-  it('styles the Download PDF button in pastel green and keeps disabled hover still', () => {
-    expect(declarationFor(screenCss, '.scheme-guide')).toMatch(
-      /--scheme-green-pill:\s*#d9f0e2/,
+  it('styles the Download PDF button with the theme accent and keeps disabled hover still', () => {
+    const guide = declarationFor(screenCss, '.scheme-guide')
+    const accentTokens: Array<[string, string]> = [
+      ['--scheme-accent-pill', '--color-accent-soft'],
+      ['--scheme-accent-pill-hover', '--color-accent-soft-hover'],
+      ['--scheme-accent-pill-active', '--color-accent-soft-active'],
+      ['--scheme-accent-pill-disabled', '--color-neutral-soft'],
+      ['--scheme-accent-line', '--color-line-strong'],
+      ['--scheme-accent-line-strong', '--color-accent'],
+      ['--scheme-accent-hover', '--color-accent-strong'],
+      ['--scheme-accent-active', '--color-accent-active'],
+      ['--scheme-accent-ink', '--color-accent-pastel-ink'],
+      ['--scheme-accent-muted', '--color-muted'],
+    ]
+
+    for (const [name, themeToken] of accentTokens) {
+      expect(guide, name).toMatch(
+        new RegExp(`${escapePattern(name)}:\\s*var\\(${themeToken}\\)`),
+      )
+    }
+    expect(schemesCss).not.toMatch(/--scheme-green-/i)
+    expect(schemesCss).not.toMatch(
+      /html\[data-theme='(?:evening|dark)'\]\s*\.scheme-guide/,
     )
-    expect(
-      declarationFor(screenCss, "html[data-theme='evening'] .scheme-guide"),
-    ).toMatch(/--scheme-green-pill:\s*#1a3a29/)
-    expect(
-      declarationFor(screenCss, "html[data-theme='dark'] .scheme-guide"),
-    ).toMatch(/--scheme-green-pill:\s*#1a3a29/)
+
     expect(declarationFor(screenCss, '.scheme-guide__download')).toMatch(
-      /background:\s*var\(--scheme-green-pill\)/,
+      /background:\s*var\(--scheme-accent-pill\)/,
     )
     expect(
       declarationFor(
         screenCss,
         '.scheme-guide__download:hover:not(:disabled)',
       ),
-    ).toMatch(/background:\s*var\(--scheme-green-pill-hover\)/)
+    ).toMatch(/background:\s*var\(--scheme-accent-pill-hover\)/)
+    expect(
+      declarationFor(
+        screenCss,
+        '.scheme-guide__download:active:not(:disabled)',
+      ),
+    ).toMatch(/background:\s*var\(--scheme-accent-pill-active\)/)
     expect(
       declarationFor(screenCss, '.scheme-guide__download:disabled'),
     ).toMatch(/transform:\s*none/)

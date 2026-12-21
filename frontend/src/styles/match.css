@@ -174,44 +174,25 @@
 .match-results {
   --match-card-width: 352px;
   --match-card-image-max-height: 360px;
-  --match-green-card: #f2fbf5;
-  --match-green-card-tint: #e4f5ea;
-  --match-green-line: #b9dec7;
-  --match-green-line-strong: #489667;
-  --match-green-ink: #123525;
-  --match-green-muted: #3f6752;
-  --match-green-accent: #2f7d55;
-  --match-green-accent-strong: #1f6241;
-  --match-green-pill: #d9f0e2;
-  --match-green-pill-hover: #c7e8d4;
-  --match-green-pill-active: #b4dfc4;
-  --match-green-pill-disabled: #e4f5ea;
-  --match-green-shadow: 0 1px 3px rgb(23 66 43 / 10%),
-    0 2px 6px rgb(23 66 43 / 8%), 0 13px 14px -6px rgb(23 66 43 / 18%);
+  --match-accent-card: var(--color-accent-pastel);
+  --match-accent-card-tint: var(--color-surface-tint);
+  --match-accent-line: var(--color-line-strong);
+  --match-accent-line-strong: var(--color-accent);
+  --match-accent-ink: var(--color-accent-pastel-ink);
+  --match-accent-muted: var(--color-muted);
+  --match-accent-status: var(--color-accent-text);
+  --match-accent-hover: var(--color-accent-strong);
+  --match-accent-active: var(--color-accent-active);
+  --match-accent-pill: var(--color-surface);
+  --match-accent-pill-hover: var(--color-accent-soft-hover);
+  --match-accent-pill-active: var(--color-accent-soft-active);
+  --match-accent-pill-disabled: var(--color-neutral-soft);
+  --match-accent-shadow: var(--shadow-card);
 
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   overflow-x: clip;
-}
-
-/* Evening and dark reuse the deeper pastel-green set. */
-html[data-theme='evening'] .match-results,
-html[data-theme='dark'] .match-results {
-  --match-green-card: #0f2118;
-  --match-green-card-tint: #163023;
-  --match-green-line: #2f523d;
-  --match-green-line-strong: #5b9a73;
-  --match-green-ink: #e8f7ee;
-  --match-green-muted: #b7d6c3;
-  --match-green-accent: #9fe0b8;
-  --match-green-accent-strong: #c4f0d4;
-  --match-green-pill: #1a3a29;
-  --match-green-pill-hover: #234b35;
-  --match-green-pill-active: #2c5b41;
-  --match-green-pill-disabled: #163023;
-  --match-green-shadow: 0 1px 3px rgb(0 0 0 / 45%),
-    0 2px 6px rgb(0 0 0 / 40%), 0 13px 14px -6px rgb(0 0 0 / 55%);
 }
 
 .match-results__heading {
@@ -375,7 +356,7 @@ html[data-theme='dark'] .match-results {
 }
 
 .match-card__status--potentially-eligible {
-  color: var(--match-green-accent-strong);
+  color: var(--match-accent-status);
 }
 
 .match-card__status--not-eligible {
@@ -432,7 +413,7 @@ html[data-theme='dark'] .match-results {
 
 /*
  * Matched cards use a fixed-width grid so every result card has the same
- * width and height and its button lines up with the others. The soft green
+ * width and height and its button lines up with the others. The rose accent
  * palette is scoped to .match-results and only painted on .match-card--matched.
  */
 .match-group--matches .match-group__list {
@@ -453,57 +434,57 @@ html[data-theme='dark'] .match-results {
   max-width: var(--match-card-width);
   height: 100%;
   align-self: stretch;
-  background: var(--match-green-card);
-  border-color: var(--match-green-line);
-  box-shadow: var(--match-green-shadow);
-  color: var(--match-green-ink);
+  background: var(--match-accent-card);
+  border-color: var(--match-accent-line);
+  box-shadow: var(--match-accent-shadow);
+  color: var(--match-accent-ink);
 }
 
 .match-card--matched .match-card__name {
-  color: var(--match-green-ink);
+  color: var(--match-accent-ink);
 }
 
 .match-card--matched .match-card__image {
-  border-color: var(--match-green-line);
-  background: var(--match-green-card-tint);
+  border-color: var(--match-accent-line);
+  background: var(--match-accent-card-tint);
 }
 
 .match-card--matched .match-card__explore {
   min-height: 44px;
-  background: var(--match-green-pill);
-  border-color: var(--match-green-line-strong);
-  color: var(--match-green-ink);
+  background: var(--match-accent-pill);
+  border-color: var(--match-accent-line-strong);
+  color: var(--match-accent-ink);
 }
 
 .match-card--matched .match-card__explore:hover:not([aria-disabled='true']) {
-  background: var(--match-green-pill-hover);
-  border-color: var(--match-green-accent);
+  background: var(--match-accent-pill-hover);
+  border-color: var(--match-accent-hover);
 }
 
 .match-card--matched .match-card__explore:active:not([aria-disabled='true']) {
-  background: var(--match-green-pill-active);
-  border-color: var(--match-green-accent-strong);
+  background: var(--match-accent-pill-active);
+  border-color: var(--match-accent-active);
 }
 
 .match-card--matched .match-card__explore[aria-disabled='true'] {
-  background: var(--match-green-pill-disabled);
-  border-color: var(--match-green-line);
-  color: var(--match-green-muted);
+  background: var(--match-accent-pill-disabled);
+  border-color: var(--match-accent-line);
+  color: var(--match-accent-muted);
   box-shadow: none;
   cursor: not-allowed;
   transform: none;
 }
 
 .match-card--matched .match-card__explore[aria-disabled='true']:hover {
-  background: var(--match-green-pill-disabled);
-  border-color: var(--match-green-line);
+  background: var(--match-accent-pill-disabled);
+  border-color: var(--match-accent-line);
   box-shadow: none;
   transform: none;
 }
 
 .match-card--matched .match-card__explore[aria-disabled='true']:active {
-  background: var(--match-green-pill-disabled);
-  border-color: var(--match-green-line);
+  background: var(--match-accent-pill-disabled);
+  border-color: var(--match-accent-line);
   box-shadow: none;
   transform: none;
 }
@@ -571,7 +552,7 @@ html[data-theme='dark'] .match-results {
     max-height: var(--match-card-image-max-height);
     margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) 0;
     border: 0;
-    border-bottom: 1px solid var(--match-green-line);
+    border-bottom: 1px solid var(--match-accent-line);
     border-radius: calc(var(--radius-card) - 1px)
       calc(var(--radius-card) - 1px) 0 0;
   }

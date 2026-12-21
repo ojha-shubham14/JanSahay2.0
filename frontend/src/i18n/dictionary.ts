@@ -151,7 +151,7 @@ const en: Dictionary = {
     featured: {
       'pm-kisan': {
         label: 'PM-KISAN',
-        alt: 'A farmer watering a green vegetable field at sunrise.',
+        alt: 'A farmer watering a vegetable field at sunrise.',
       },
       'pm-mudra-yojana': {
         label: 'Pradhan Mantri MUDRA Yojana',
@@ -250,7 +250,7 @@ const hi: Dictionary = {
     featured: {
       'pm-kisan': {
         label: 'PM-KISAN',
-        alt: 'सूर्योदय के समय हरी सब्ज़ियों के खेत में पानी देता किसान।',
+        alt: 'सूर्योदय के समय सब्ज़ियों के खेत में पानी देता किसान।',
       },
       'pm-mudra-yojana': {
         label: 'Pradhan Mantri MUDRA Yojana',
@@ -435,7 +435,7 @@ const kn: Dictionary = {
     featured: {
       'pm-kisan': {
         label: 'PM-KISAN',
-        alt: 'ಸೂರ್ಯೋದಯದಲ್ಲಿ ಹಸಿರು ತರಕಾರಿ ಹೊಲಕ್ಕೆ ನೀರು ಹಾಕುತ್ತಿರುವ ರೈತ.',
+        alt: 'ಸೂರ್ಯೋದಯದಲ್ಲಿ ತರಕಾರಿ ಹೊಲಕ್ಕೆ ನೀರು ಹಾಕುತ್ತಿರುವ ರೈತ.',
       },
       'pm-mudra-yojana': {
         label: 'Pradhan Mantri MUDRA Yojana',
@@ -622,7 +622,7 @@ const ta: Dictionary = {
     featured: {
       'pm-kisan': {
         label: 'PM-KISAN',
-        alt: 'சூரிய உதயத்தில் பச்சை காய்கறி வயலுக்கு நீர் ஊற்றும் விவசாயி.',
+        alt: 'சூரிய உதயத்தில் காய்கறி வயலுக்கு நீர் ஊற்றும் விவசாயி.',
       },
       'pm-mudra-yojana': {
         label: 'Pradhan Mantri MUDRA Yojana',
@@ -808,7 +808,7 @@ const te: Dictionary = {
     featured: {
       'pm-kisan': {
         label: 'PM-KISAN',
-        alt: 'సూర్యోదయ సమయంలో పచ్చని కూరగాయల పొలానికి నీరు పోస్తున్న రైతు.',
+        alt: 'సూర్యోదయ సమయంలో కూరగాయల పొలానికి నీరు పోస్తున్న రైతు.',
       },
       'pm-mudra-yojana': {
         label: 'Pradhan Mantri MUDRA Yojana',

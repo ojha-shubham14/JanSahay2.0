@@ -14,8 +14,8 @@
   --color-muted: #6A3C51;
 
   /*
-   * Rose is the accent. It is never used to mark an outcome: matches stay
-   * ink, unknown stays amber, non-matches stay muted.
+   * Rose is the accent. Matches use it for the card and status; unknown
+   * stays amber and non-matches stay muted.
    */
   --color-accent: #C2185B;
   --color-accent-strong: #D81B60;

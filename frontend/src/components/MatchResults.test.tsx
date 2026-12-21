@@ -229,7 +229,7 @@ describe('MatchResults disclosure', () => {
     expect(nonMatchingSection()).toHaveAttribute('hidden')
   })
 
-  it('marks only the matches group for the green card layout', () => {
+  it('marks only the matches group for the matched card layout', () => {
     renderResults()
 
     const matches = screen.getByRole('region', {
