@@ -83,10 +83,8 @@ function renderResults(response: MatchResponse) {
     <MatchResults
       response={response}
       questions={[]}
-      answeredCodes={[]}
       unansweredCodes={[]}
       headingRef={createRef<HTMLHeadingElement>()}
-      onChangeAnswers={() => undefined}
       copy={MATCH_COPY}
       language="en"
     />,
@@ -435,21 +433,28 @@ describe('MatchResults ring intro', () => {
     expect(root(container)).toHaveClass('match-results--done')
   })
 
-  it('shows the no-match message immediately when there are no matches', () => {
+  it('settles without a ring when there are no matched schemes', () => {
     const { container } = renderResults(responseWithoutMatches())
 
-    expect(screen.getByText(MATCH_COPY.noMatches)).toBeInTheDocument()
     expect(root(container)).toHaveClass('match-results--done')
     expect(root(container)).not.toHaveClass('match-results--ring')
+    expect(
+      screen.queryByText('No schemes match the recorded draft rules yet.'),
+    ).not.toBeInTheDocument()
   })
 
-  it('shows the no-match message only once the list is restored', () => {
+  it('builds no stage or ring and keeps the unknown card when there are no matches', () => {
     const { container } = renderResults(responseWithoutMatches())
 
     expect(container.querySelector('.match-group__stage')).toBeNull()
     expect(container.querySelector('.match-group__ring')).toBeNull()
     expect(root(container)).toHaveClass('match-results--done')
-    expect(screen.getByText(MATCH_COPY.noMatches)).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: MATCH_COPY.outcomeGroups.unknown }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('No schemes match the recorded draft rules yet.'),
+    ).not.toBeInTheDocument()
   })
 
   it('caps the ring at six cards and fades the rest in after settling', () => {

@@ -27,7 +27,6 @@ import { categoryLabel } from './landingCategories'
 import {
   allWizardQuestions,
   isSupportedQuestion,
-  pageOfFirstUnanswered,
   pageOfQuestion,
   pageQuestions,
   questionPosition,
@@ -114,15 +113,38 @@ function mapValidationErrors(
   }
 }
 
-function collectUnansweredCodes(results: MatchResult[]): string[] {
+/**
+ * Clarification codes shown on Results: unanswered codes from `unknown`
+ * results where a mandatory or exclusion rule needs verification and the
+ * question was not actually answered. Kept in encounter order without
+ * duplicates.
+ */
+function collectClarificationCodes(
+  results: MatchResult[],
+  answeredCodes: string[],
+): string[] {
+  const answered = new Set(answeredCodes)
   const seen = new Set<string>()
   const codes: string[] = []
   for (const result of results) {
+    if (result.outcome !== 'unknown') {
+      continue
+    }
+    const blockingCodes = new Set(
+      result.rule_results
+        .filter(
+          (rule) =>
+            (rule.is_mandatory || rule.is_exclusion) &&
+            rule.status === 'needs_verification',
+        )
+        .map((rule) => rule.question_code),
+    )
     for (const code of result.unanswered_question_codes) {
-      if (!seen.has(code)) {
-        seen.add(code)
-        codes.push(code)
+      if (answered.has(code) || seen.has(code) || !blockingCodes.has(code)) {
+        continue
       }
+      seen.add(code)
+      codes.push(code)
     }
   }
   return codes
@@ -464,23 +486,10 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
     goNext()
   }
 
-  function handleChangeAnswers() {
-    if (results === null) {
-      return
-    }
-    const codes = collectUnansweredCodes(results.results)
-    const page = pageOfFirstUnanswered(split, codes)
-    const firstCode =
-      page === null
-        ? null
-        : codes.find((code) => pageOfQuestion(split, code) === page) ?? null
-    setFocusFieldKey(firstCode)
-    setStep(page ?? 1)
-    setView('wizard')
-  }
-
   const unansweredCodes =
-    results === null ? [] : collectUnansweredCodes(results.results)
+    results === null
+      ? []
+      : collectClarificationCodes(results.results, answeredCodes)
 
   function renderFields(questions: Question[]) {
     if (questions.length === 0) {
@@ -628,7 +637,6 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
         {questionsState.status === 'ready' &&
           (view === 'results' && results !== null ? (
             <>
-              <p className="match__note">{dict.landing.englishNote}</p>
               {filterUnavailable && (
                 <p className="match__note" role="status">
                   {copy.filterUnavailable}
@@ -637,10 +645,8 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
               <MatchResults
                 response={results}
                 questions={questionsState.questions}
-                answeredCodes={answeredCodes}
                 unansweredCodes={unansweredCodes}
                 headingRef={resultsHeadingRef}
-                onChangeAnswers={handleChangeAnswers}
                 copy={copy}
                 language={language}
                 settled={restoredResults}

@@ -65,6 +65,26 @@ describe('translated match copy', () => {
     expect(MATCH_COPY.moneyPrefix).toBe('₹')
   })
 
+  it('drops the removed results-only copy keys from every language', () => {
+    for (const code of LANGUAGE_CODES) {
+      for (const key of [
+        'resultsNote',
+        'resultsReady',
+        'changeAnswers',
+        'unaffectedHeading',
+        'noMatches',
+      ]) {
+        expect(
+          Object.prototype.hasOwnProperty.call(
+            DICTIONARIES[code].match,
+            key,
+          ),
+          `${code}.match.${key}`,
+        ).toBe(false)
+      }
+    }
+  })
+
   it('uses no forbidden program words in any language', () => {
     for (const code of LANGUAGE_CODES) {
       for (const [path, text] of textEntries(DICTIONARIES[code])) {
@@ -175,18 +195,15 @@ describe('translated match copy', () => {
     }
   })
 
-  it('defines the three status labels and results note in every language', () => {
+  it('defines the three status labels in every language', () => {
     expect(DICTIONARIES.en.match.status).toEqual({
       potentiallyEligible: 'Potentially eligible',
       notEligible: 'Not eligible',
       moreInformationNeeded: 'More information needed',
     })
-    expect(DICTIONARIES.en.match.resultsNote).toBe(
-      "Based on your answers. Check each scheme's page for the full conditions.",
-    )
 
     for (const code of LANGUAGE_CODES) {
-      const { status, resultsNote } = DICTIONARIES[code].match
+      const { status } = DICTIONARIES[code].match
 
       for (const key of [
         'potentiallyEligible',
@@ -199,11 +216,6 @@ describe('translated match copy', () => {
             DICTIONARIES.en.match.status[key],
           )
         }
-      }
-
-      expect(resultsNote.trim(), `${code}.resultsNote`).not.toBe('')
-      if (code !== 'en') {
-        expect(resultsNote, code).not.toBe(DICTIONARIES.en.match.resultsNote)
       }
     }
   })
@@ -279,7 +291,6 @@ describe('translated match copy', () => {
         'explore',
         'exploreMore',
         'viewSchemePage',
-        'resultsNote',
         'potentiallyEligible',
         'notEligible',
         'moreInformationNeeded',

@@ -226,13 +226,8 @@ export interface MatchCopy {
   noQuestionsHere: string
   filterUnavailable: string
   resultsHeading: string
-  resultsNote: string
-  resultsReady: string
-  changeAnswers: string
   unansweredHeading: string
-  unaffectedHeading: string
   noResults: string
-  noMatches: string
   exploreScheme: string
   explore: string
   exploreMore: string
@@ -305,14 +300,8 @@ export const matchStrings: MatchCopy = {
   filterUnavailable:
     'The category filter could not be applied, so all recorded draft programs are shown.',
   resultsHeading: 'Results',
-  resultsNote:
-    "Based on your answers. Check each scheme's page for the full conditions.",
-  resultsReady: 'Results are ready.',
-  changeAnswers: 'Change answers',
   unansweredHeading: 'Answer these to get a clearer result',
-  unaffectedHeading: 'These answers did not affect any result:',
   noResults: 'No programs are recorded yet.',
-  noMatches: 'No schemes match the recorded draft rules yet.',
   exploreScheme: 'Explore Scheme',
   explore: 'Explore',
   exploreMore: 'Explore more',

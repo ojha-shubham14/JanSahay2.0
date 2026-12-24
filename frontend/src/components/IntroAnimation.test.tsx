@@ -1,6 +1,7 @@
 import { render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { DICTIONARIES } from '../i18n/dictionary'
 import { IntroAnimation } from './IntroAnimation'
 import { LanguageProvider } from '../i18n/LanguageProvider'
 
@@ -57,5 +58,22 @@ describe('IntroAnimation', () => {
     intro?.dispatchEvent(new Event('animationend', { bubbles: true }))
 
     expect(onDone).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows JanSahay without the 2.0 suffix in every language', () => {
+    stubMatchMedia(false)
+
+    const { container } = render(
+      <LanguageProvider>
+        <IntroAnimation onDone={vi.fn()} />
+      </LanguageProvider>,
+    )
+
+    const title = container.querySelector('.intro__line--title')
+    expect(title?.textContent).toBe('JanSahay')
+    expect(title?.textContent).not.toContain('2.0')
+    for (const [code, dictionary] of Object.entries(DICTIONARIES)) {
+      expect(dictionary.intro.line1, code).toBe('JanSahay')
+    }
   })
 })

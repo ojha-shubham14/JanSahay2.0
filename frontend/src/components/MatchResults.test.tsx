@@ -56,16 +56,14 @@ const defaultResponse: MatchResponse = {
 
 function renderResults(
   response: MatchResponse = defaultResponse,
-  onChangeAnswers: () => void = () => undefined,
+  unansweredCodes: string[] = [],
 ) {
   return render(
     <MatchResults
       response={response}
       questions={[]}
-      answeredCodes={[]}
-      unansweredCodes={[]}
+      unansweredCodes={unansweredCodes}
       headingRef={createRef<HTMLHeadingElement>()}
-      onChangeAnswers={onChangeAnswers}
       copy={MATCH_COPY}
       language="en"
     />,
@@ -114,20 +112,28 @@ describe('MatchResults disclosure', () => {
   it('keeps matches first with the unknown group visible and non-matches collapsed', () => {
     renderResults()
 
-    const headings = screen
-      .getAllByRole('heading', { level: 3 })
-      .map((heading) => heading.textContent)
-
-    expect(headings).toEqual([
-      MATCH_COPY.outcomeGroups.matches,
-      MATCH_COPY.outcomeGroups.unknown,
-    ])
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
+    expect(
+      screen.getByRole('region', { name: MATCH_COPY.outcomeGroups.matches }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: MATCH_COPY.outcomeGroups.unknown }),
+    ).toBeInTheDocument()
+    expect(nonMatchingSection()).toHaveAttribute(
+      'aria-label',
+      MATCH_COPY.outcomeGroups.does_not_match,
+    )
+    expect(nonMatchingSection()).toHaveAttribute('hidden')
     expect(
       screen.queryByRole('heading', {
-        name: MATCH_COPY.outcomeGroups.does_not_match,
+        name: MATCH_COPY.outcomeGroups.matches,
       }),
     ).not.toBeInTheDocument()
-    expect(nonMatchingSection()).toHaveAttribute('hidden')
+    expect(
+      screen.queryByRole('heading', {
+        name: MATCH_COPY.outcomeGroups.unknown,
+      }),
+    ).not.toBeInTheDocument()
   })
 
   it('toggles aria-expanded, the label and the hidden section', async () => {
@@ -148,7 +154,7 @@ describe('MatchResults disclosure', () => {
       }),
     ).toHaveAttribute('aria-expanded', 'true')
     expect(
-      screen.getByRole('heading', {
+      screen.getByRole('region', {
         name: MATCH_COPY.outcomeGroups.does_not_match,
       }),
     ).toBeInTheDocument()
@@ -166,7 +172,7 @@ describe('MatchResults disclosure', () => {
       }),
     ).toHaveAttribute('aria-expanded', 'false')
     expect(
-      screen.queryByRole('heading', {
+      screen.queryByRole('region', {
         name: MATCH_COPY.outcomeGroups.does_not_match,
       }),
     ).not.toBeInTheDocument()
@@ -212,10 +218,8 @@ describe('MatchResults disclosure', () => {
       <MatchResults
         response={nextResponse}
         questions={[]}
-        answeredCodes={[]}
         unansweredCodes={[]}
         headingRef={createRef<HTMLHeadingElement>()}
-        onChangeAnswers={() => undefined}
         copy={MATCH_COPY}
         language="en"
       />,
@@ -244,19 +248,30 @@ describe('MatchResults disclosure', () => {
     expect(nonMatchingSection()).not.toHaveClass('match-group--matches')
   })
 
-  it('shows the results note under the heading', () => {
+  it('omits the removed results copy, API disclaimer and Change answers buttons', () => {
     renderResults()
 
-    const heading = screen.getByRole('heading', {
-      level: 2,
-      name: MATCH_COPY.resultsHeading,
-    })
-    const note = screen.getByText(MATCH_COPY.resultsNote)
-    expect(note).toBeVisible()
     expect(
-      heading.compareDocumentPosition(note) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+      screen.getByRole('heading', {
+        level: 2,
+        name: MATCH_COPY.resultsHeading,
+      }),
+    ).toBeInTheDocument()
+
+    for (const text of [
+      "Based on your answers. Check each scheme's page for the full conditions.",
+      'Results are ready.',
+      'Draft comparison only.',
+      'No schemes match the recorded draft rules yet.',
+    ]) {
+      expect(screen.queryByText(text), text).not.toBeInTheDocument()
+    }
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows only image, name, status label and Explore more on matched cards', () => {
@@ -358,29 +373,50 @@ describe('MatchResults disclosure', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows the empty message and keeps Change answers when there are no matches', async () => {
-    const onChangeAnswers = vi.fn()
-    const user = userEvent.setup()
-    renderResults(
-      {
-        disclaimer: 'Draft comparison only.',
-        results: [
-          makeResult({
-            program_id: 2,
-            program_name: UNKNOWN_NAME,
-            outcome: 'unknown',
-          }),
-        ],
-      },
-      onChangeAnswers,
-    )
+  it('shows the empty-results message when the API returns no results', () => {
+    renderResults({ disclaimer: 'Draft comparison only.', results: [] })
 
-    expect(screen.getByText(MATCH_COPY.noMatches)).toBeInTheDocument()
+    expect(screen.getByText(MATCH_COPY.noResults)).toBeInTheDocument()
+    expect(
+      screen.queryByText('No schemes match the recorded draft rules yet.'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
+  })
 
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.changeAnswers }),
-    )
-    expect(onChangeAnswers).toHaveBeenCalledTimes(1)
+  it('omits the no-match sentence when there are no matched schemes', () => {
+    renderResults({
+      disclaimer: 'Draft comparison only.',
+      results: [
+        makeResult({
+          program_id: 2,
+          program_name: UNKNOWN_NAME,
+          outcome: 'unknown',
+        }),
+      ],
+    })
+
+    expect(
+      screen.queryByText('No schemes match the recorded draft rules yet.'),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText(UNKNOWN_NAME)).toBeInTheDocument()
+    expect(screen.queryByText(MATCH_COPY.noResults)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the clarification heading and codes when unanswered codes remain', () => {
+    renderResults(defaultResponse, ['age'])
+
+    expect(
+      screen.getByRole('heading', { name: MATCH_COPY.unansweredHeading }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('age')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('writes nothing to browser storage', async () => {

@@ -92,7 +92,9 @@ function ruleBody(css: string, selector: string): string {
 }
 
 function token(body: string, name: string): string {
-  const match = new RegExp(`${escapePattern(name)}:\\s*([^;]+);`).exec(body)
+  const match = new RegExp(
+    `(?:^|[\\s;{])${escapePattern(name)}:\\s*([^;]+);`,
+  ).exec(body)
   if (match === null) {
     throw new Error(`CSS token not found: ${name}`)
   }
@@ -334,28 +336,78 @@ function scopedRuleColor(
   return resolveColor(value, { ...palettes[theme], ...scope })
 }
 
-describe('theme tokens', () => {
-  it('defines the light palette in index.css', () => {
-    const root = ruleBody(indexCss, '@theme static')
+function scopedRuleBorderColor(
+  css: string,
+  scopeBody: string,
+  selector: string,
+  theme: ThemeName,
+): string {
+  const scope = customProperties(scopeBody)
+  const value = token(ruleBody(css, selector), 'border')
+  const color = value.split(/\s+/).pop() ?? ''
+  return resolveColor(color, { ...palettes[theme], ...scope })
+}
 
-    expect(token(root, '--bg-screen')).toBe('#FFF0F5')
-    expect(token(root, '--text-main')).toBe('#2D1420')
-    expect(token(root, '--color-page')).toBe('var(--bg-screen)')
-    expect(token(root, '--color-ink')).toBe('var(--text-main)')
-    expect(token(root, '--color-surface')).toBe('#FFFFFF')
-    expect(token(root, '--color-muted')).toBe('#6A3C51')
-    expect(token(root, '--color-accent')).toBe('#C2185B')
-    expect(token(root, '--color-accent-text')).toBe('#A3134B')
-    expect(token(root, '--color-field-border')).toBe('#8A506A')
-    expect(token(root, '--color-field-bg')).toBe('#FFFFFF')
+function expectContrast(
+  label: string,
+  foreground: string,
+  background: string,
+  minimum: number,
+): void {
+  expect(
+    contrastRatio(foreground, background),
+    `${label}: ${foreground} on ${background}`,
+  ).toBeGreaterThanOrEqual(minimum)
+}
+
+describe('theme tokens', () => {
+  it('defines the approved warm light palette in index.css', () => {
+    const root = ruleBody(indexCss, '@theme static')
+    const expected: Array<[string, string]> = [
+      ['--bg-screen', '#E4D3BD'],
+      ['--text-main', '#150C06'],
+      ['--color-page', 'var(--bg-screen)'],
+      ['--color-ink', 'var(--text-main)'],
+      ['--color-surface', '#D7CBBD'],
+      ['--color-surface-tint', '#D2B89A'],
+      ['--color-line', '#BC9970'],
+      ['--color-line-strong', '#61432E'],
+      ['--color-muted', '#61432E'],
+      ['--color-accent', '#61432E'],
+      ['--color-accent-strong', '#61432E'],
+      ['--color-accent-active', '#61432E'],
+      ['--color-accent-text', '#150C06'],
+      ['--color-accent-soft', '#BC9970'],
+      ['--color-accent-soft-hover', '#E4D3BD'],
+      ['--color-accent-soft-active', '#BC9970'],
+      ['--color-accent-pastel', '#D2B89A'],
+      ['--color-accent-pastel-ink', '#150C06'],
+      ['--color-on-accent', '#150C06'],
+      ['--color-danger', '#150C06'],
+      ['--color-danger-soft', '#D2B89A'],
+      ['--color-danger-line', '#61432E'],
+      ['--color-draft-bg', '#BC9970'],
+      ['--color-draft-text', '#150C06'],
+      ['--color-draft-line', '#61432E'],
+      ['--color-neutral-soft', '#E4D3BD'],
+      ['--color-focus', '#61432E'],
+      ['--color-field-border', '#61432E'],
+      ['--color-field-border-hover', '#150C06'],
+      ['--color-field-bg', '#D7CBBD'],
+      ['--color-field-bg-disabled', '#D2B89A'],
+    ]
+
+    for (const [name, value] of expected) {
+      expect(token(root, name), name).toBe(value)
+    }
     expect(token(root, '--transition-ui')).toBe('250ms ease')
   })
 
   it('defines full evening and dark palettes scoped to html[data-theme]', () => {
     const light = ruleBody(themeCss, ':root')
-    expect(token(light, '--cursor-main')).toBe('#C2185B')
-    expect(token(light, '--cursor-hover')).toBe('#D81B60')
-    expect(token(light, '--cursor-trail')).toBe('rgba(244, 143, 177, 0.45)')
+    expect(token(light, '--cursor-main')).toBe('#BC9970')
+    expect(token(light, '--cursor-hover')).toBe('#61432E')
+    expect(token(light, '--cursor-trail')).toBe('rgba(188, 153, 112, 0.45)')
 
     const evening = ruleBody(themeCss, "html[data-theme='evening']")
     expect(token(evening, '--bg-screen')).toBe('#2B1B2E')
@@ -710,6 +762,503 @@ describe('theme tokens', () => {
           contrastRatio(focus, surface),
           `${theme} focus ${focus} on ${surfaceToken} ${surface}`,
         ).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
+  it('keeps primary, muted and accent text readable on every theme surface', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+    const checks: Array<[string, string]> = [
+      ['--color-ink', '--color-page'],
+      ['--color-ink', '--color-surface'],
+      ['--color-ink', '--color-field-bg'],
+      ['--color-muted', '--color-page'],
+      ['--color-muted', '--color-surface'],
+      ['--color-muted', '--color-neutral-soft'],
+      ['--color-muted', '--color-field-bg'],
+      ['--color-muted', '--color-field-bg-disabled'],
+      ['--color-accent-text', '--color-page'],
+      ['--color-accent-text', '--color-surface'],
+      ['--color-accent-text', '--color-accent-pastel'],
+      ['--color-accent-text', '--color-accent-soft'],
+      ['--color-accent-text', '--color-accent-soft-hover'],
+      ['--color-accent-text', '--color-accent-soft-active'],
+      ['--color-accent-pastel-ink', '--color-accent-pastel'],
+      ['--color-accent-pastel-ink', '--color-accent-soft'],
+      ['--color-accent-pastel-ink', '--color-accent-soft-hover'],
+      ['--color-accent-pastel-ink', '--color-accent-soft-active'],
+      ['--color-draft-text', '--color-draft-bg'],
+      ['--color-danger', '--color-danger-soft'],
+    ]
+
+    for (const theme of themes) {
+      for (const [foregroundToken, backgroundToken] of checks) {
+        expectContrast(
+          `${theme} ${foregroundToken} on ${backgroundToken}`,
+          themeColor(foregroundToken, theme),
+          themeColor(backgroundToken, theme),
+          4.5,
+        )
+      }
+    }
+  })
+
+  it('keeps buttons, header actions and gate options at accessible contrast in every theme', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+
+    for (const theme of themes) {
+      const buttonStates: Array<{
+        label: string
+        selector: string
+        borderProperty: 'border' | 'border-color'
+      }> = [
+        {
+          label: 'button resting',
+          selector: '.button',
+          borderProperty: 'border',
+        },
+        {
+          label: 'button hover',
+          selector: '.button:hover:not(:disabled)',
+          borderProperty: 'border-color',
+        },
+        {
+          label: 'button active',
+          selector: '.button:active:not(:disabled)',
+          borderProperty: 'border-color',
+        },
+      ]
+
+      for (const { label, selector, borderProperty } of buttonStates) {
+        const text = scopedRuleColor(
+          schemesCss,
+          '',
+          '.button',
+          'color',
+          theme,
+        )
+        const background = scopedRuleColor(
+          schemesCss,
+          '',
+          selector,
+          'background',
+          theme,
+        )
+        const border =
+          borderProperty === 'border'
+            ? scopedRuleBorderColor(schemesCss, '', selector, theme)
+            : scopedRuleColor(
+                schemesCss,
+                '',
+                selector,
+                'border-color',
+                theme,
+              )
+
+        expectContrast(
+          `${theme} ${label} text`,
+          text,
+          background,
+          4.5,
+        )
+        expectContrast(
+          `${theme} ${label} border`,
+          border,
+          background,
+          3,
+        )
+      }
+
+      const gateStates: Array<{
+        label: string
+        selector: string
+        borderProperty: 'border' | 'border-color'
+      }> = [
+        {
+          label: 'gate option resting',
+          selector: '.gate__option',
+          borderProperty: 'border',
+        },
+        {
+          label: 'gate option hover',
+          selector: '.gate__option:hover:not(:disabled)',
+          borderProperty: 'border-color',
+        },
+        {
+          label: 'gate option active',
+          selector: '.gate__option:active:not(:disabled)',
+          borderProperty: 'border-color',
+        },
+      ]
+
+      for (const { label, selector, borderProperty } of gateStates) {
+        const text = scopedRuleColor(flowCss, '', selector, 'color', theme)
+        const background = scopedRuleColor(
+          flowCss,
+          '',
+          selector,
+          'background',
+          theme,
+        )
+        const border =
+          borderProperty === 'border'
+            ? scopedRuleBorderColor(flowCss, '', selector, theme)
+            : scopedRuleColor(
+                flowCss,
+                '',
+                selector,
+                'border-color',
+                theme,
+              )
+
+        expectContrast(
+          `${theme} ${label} text`,
+          text,
+          background,
+          4.5,
+        )
+        expectContrast(
+          `${theme} ${label} border`,
+          border,
+          background,
+          3,
+        )
+      }
+
+      const headerRestText = scopedRuleColor(
+        headerCss,
+        '',
+        '.header-button',
+        'color',
+        theme,
+      )
+      const headerRestBackground = scopedRuleColor(
+        headerCss,
+        '',
+        '.header-button',
+        'background',
+        theme,
+      )
+      expectContrast(
+        `${theme} header button text`,
+        headerRestText,
+        headerRestBackground,
+        4.5,
+      )
+
+      const headerHoverBackground = scopedRuleColor(
+        headerCss,
+        '',
+        '.header-button:hover:not(:disabled)',
+        'background',
+        theme,
+      )
+      expectContrast(
+        `${theme} header button hover text`,
+        themeColor('--color-ink', theme),
+        headerHoverBackground,
+        4.5,
+      )
+
+      const headerExpandedText = scopedRuleColor(
+        headerCss,
+        '',
+        ".header-button[aria-expanded='true']",
+        'color',
+        theme,
+      )
+      const headerExpandedBackground = scopedRuleColor(
+        headerCss,
+        '',
+        ".header-button[aria-expanded='true']",
+        'background',
+        theme,
+      )
+      const headerExpandedBorder = scopedRuleColor(
+        headerCss,
+        '',
+        ".header-button[aria-expanded='true']",
+        'border-color',
+        theme,
+      )
+      expectContrast(
+        `${theme} header button expanded text`,
+        headerExpandedText,
+        headerExpandedBackground,
+        4.5,
+      )
+      expectContrast(
+        `${theme} header button expanded border`,
+        headerExpandedBorder,
+        headerExpandedBackground,
+        3,
+      )
+    }
+  })
+
+  it('keeps fields, placeholders and disabled controls at accessible contrast in every theme', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+
+    for (const theme of themes) {
+      const fields: Array<{
+        css: string
+        selector: string
+        hoverSelector: string
+        focusSelector: string
+      }> = [
+        {
+          css: flowCss,
+          selector: '.landing__select',
+          hoverSelector: '.landing__select:hover:not(:disabled)',
+          focusSelector: '.landing__select:focus-visible',
+        },
+        {
+          css: matchCss,
+          selector: '.match-field__input',
+          hoverSelector: '.match-field__input:hover:not(:disabled)',
+          focusSelector: '.match-field__input:focus-visible',
+        },
+        {
+          css: headerCss,
+          selector: '.header__select',
+          hoverSelector: '.header__select:hover:not(:disabled)',
+          focusSelector: '.header__select',
+        },
+      ]
+
+      for (const field of fields) {
+        const text = scopedRuleColor(
+          field.css,
+          '',
+          field.selector,
+          'color',
+          theme,
+        )
+        const background = scopedRuleColor(
+          field.css,
+          '',
+          field.selector,
+          'background',
+          theme,
+        )
+        const border = scopedRuleBorderColor(
+          field.css,
+          '',
+          field.selector,
+          theme,
+        )
+        expectContrast(
+          `${theme} ${field.selector} text`,
+          text,
+          background,
+          4.5,
+        )
+        expectContrast(
+          `${theme} ${field.selector} border`,
+          border,
+          background,
+          3,
+        )
+
+        const hoverBorder = scopedRuleColor(
+          field.css,
+          '',
+          field.hoverSelector,
+          'border-color',
+          theme,
+        )
+        expectContrast(
+          `${theme} ${field.selector} hover border`,
+          hoverBorder,
+          background,
+          3,
+        )
+
+        if (field.focusSelector !== field.selector) {
+          const focusBorder = scopedRuleColor(
+            field.css,
+            '',
+            field.focusSelector,
+            'border-color',
+            theme,
+          )
+          expectContrast(
+            `${theme} ${field.selector} focus border`,
+            focusBorder,
+            background,
+            3,
+          )
+        }
+      }
+
+      const placeholder = scopedRuleColor(
+        matchCss,
+        '',
+        '.match-field__input::placeholder',
+        'color',
+        theme,
+      )
+      const fieldBackground = themeColor('--color-field-bg', theme)
+      expectContrast(
+        `${theme} placeholder`,
+        placeholder,
+        fieldBackground,
+        4.5,
+      )
+
+      const disabledControls: Array<{
+        css: string
+        selector: string
+      }> = [
+        { css: flowCss, selector: '.landing__select:disabled' },
+        { css: matchCss, selector: '.match-field__input:disabled' },
+        { css: flowCss, selector: '.choice-card--disabled' },
+      ]
+      for (const disabled of disabledControls) {
+        const color = scopedRuleColor(
+          disabled.css,
+          '',
+          disabled.selector,
+          'color',
+          theme,
+        )
+        const background = scopedRuleColor(
+          disabled.css,
+          '',
+          disabled.selector,
+          'background',
+          theme,
+        )
+        expectContrast(
+          `${theme} ${disabled.selector}`,
+          color,
+          background,
+          4.5,
+        )
+      }
+    }
+  })
+
+  it('keeps draft/status badges and theme switcher states at accessible contrast in every theme', () => {
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+
+    for (const theme of themes) {
+      const badgeStates = [
+        '.status-badge--draft',
+        '.status-badge--status',
+      ]
+      for (const selector of badgeStates) {
+        const color = scopedRuleColor(
+          schemesCss,
+          '',
+          selector,
+          'color',
+          theme,
+        )
+        const background = scopedRuleColor(
+          schemesCss,
+          '',
+          selector,
+          'background',
+          theme,
+        )
+        expectContrast(
+          `${theme} ${selector} text`,
+          color,
+          background,
+          4.5,
+        )
+      }
+
+      const switcherBackground = scopedRuleColor(
+        themeCss,
+        '',
+        '.theme-switcher',
+        'background',
+        theme,
+      )
+      const optionColor = scopedRuleColor(
+        themeCss,
+        '',
+        '.theme-switcher__option',
+        'color',
+        theme,
+      )
+      expectContrast(
+        `${theme} theme switcher option text`,
+        optionColor,
+        switcherBackground,
+        4.5,
+      )
+
+      const optionStates: Array<{
+        label: string
+        selector: string
+        hasBorder: boolean
+      }> = [
+        {
+          label: 'theme switcher hover',
+          selector:
+            ".theme-switcher__option:hover:not(:disabled):not([aria-disabled='true'])",
+          hasBorder: true,
+        },
+        {
+          label: 'theme switcher active',
+          selector:
+            ".theme-switcher__option:active:not(:disabled):not([aria-disabled='true'])",
+          hasBorder: false,
+        },
+        {
+          label: 'theme switcher selected',
+          selector: ".theme-switcher__option[aria-pressed='true']",
+          hasBorder: true,
+        },
+        {
+          label: 'theme switcher selected hover',
+          selector:
+            ".theme-switcher__option[aria-pressed='true']:hover:not(:disabled):not([aria-disabled='true'])",
+          hasBorder: true,
+        },
+        {
+          label: 'theme switcher selected active',
+          selector:
+            ".theme-switcher__option[aria-pressed='true']:active:not(:disabled):not([aria-disabled='true'])",
+          hasBorder: true,
+        },
+      ]
+
+      for (const { label, selector, hasBorder } of optionStates) {
+        const color = scopedRuleColor(
+          themeCss,
+          '',
+          selector,
+          'color',
+          theme,
+        )
+        const background = scopedRuleColor(
+          themeCss,
+          '',
+          selector,
+          'background',
+          theme,
+        )
+        expectContrast(`${theme} ${label} text`, color, background, 4.5)
+
+        if (hasBorder) {
+          const border = scopedRuleColor(
+            themeCss,
+            '',
+            selector,
+            'border-color',
+            theme,
+          )
+          expectContrast(
+            `${theme} ${label} border`,
+            border,
+            background,
+            3,
+          )
+        }
       }
     }
   })

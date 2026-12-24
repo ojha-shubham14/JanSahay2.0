@@ -93,9 +93,10 @@ export function CustomCursor(): ReactElement | null {
     let hovering = false
     let pointerInside = false
 
-    // Transform only: no layout reads, no React state per frame.
+    // Independent translate only: no layout reads, no React state per frame.
+    // The hover scale stays on its own property so it never scales this offset.
     function paint(element: HTMLDivElement, point: Point) {
-      element.style.transform = `translate3d(${point.x.toFixed(2)}px, ${point.y.toFixed(2)}px, 0)`
+      element.style.translate = `${point.x.toFixed(2)}px ${point.y.toFixed(2)}px`
     }
 
     function ringSettled(): boolean {

@@ -1,47 +1,49 @@
 @import "tailwindcss";
 
 @theme static {
-  /* Light palette. The rose page and ink anchors feed the --color-* tokens
-     below, so evening and dark only need to override the two anchors. */
-  --bg-screen: #FFF0F5;
-  --text-main: #2D1420;
+  /* Light palette. The warm page and espresso ink anchors feed the
+     --color-* tokens below, so evening and dark only need to override
+     the two anchors. */
+  --bg-screen: #E4D3BD;
+  --text-main: #150C06;
   --color-page: var(--bg-screen);
-  --color-surface: #FFFFFF;
-  --color-surface-tint: #FCE7EF;
-  --color-line: #D9A7BC;
-  --color-line-strong: #9A4F70;
+  --color-surface: #D7CBBD;
+  --color-surface-tint: #D2B89A;
+  --color-line: #BC9970;
+  --color-line-strong: #61432E;
   --color-ink: var(--text-main);
-  --color-muted: #6A3C51;
+  --color-muted: #61432E;
 
   /*
-   * Rose is the accent. Matches use it for the card and status; unknown
-   * stays amber and non-matches stay muted.
+   * Caramel is the filled accent; hover steps to Soft Cream so filled
+   * controls and matched-card Explore stay distinct from Warm Tan fills.
+   * Coffee brown carries readable secondary text, outlines and focus.
    */
-  --color-accent: #C2185B;
-  --color-accent-strong: #D81B60;
-  --color-accent-active: #A3134B;
-  --color-accent-text: #A3134B;
-  --color-accent-soft: #FCE4EC;
-  --color-accent-soft-hover: #F8D4E0;
-  --color-accent-soft-active: #F3BFD2;
-  --color-accent-pastel: #F8D9E5;
-  --color-accent-pastel-ink: #7A0F38;
-  --color-on-accent: #FFFFFF;
+  --color-accent: #61432E;
+  --color-accent-strong: #61432E;
+  --color-accent-active: #61432E;
+  --color-accent-text: #150C06;
+  --color-accent-soft: #BC9970;
+  --color-accent-soft-hover: #E4D3BD;
+  --color-accent-soft-active: #BC9970;
+  --color-accent-pastel: #D2B89A;
+  --color-accent-pastel-ink: #150C06;
+  --color-on-accent: #150C06;
 
-  --color-danger: #A61B2B;
-  --color-danger-soft: #FDEBEE;
-  --color-danger-line: #D97985;
-  --color-draft-bg: #FFF4D6;
-  --color-draft-text: #6E4500;
-  --color-draft-line: #C99A2E;
-  --color-neutral-soft: #F7E3EC;
-  --color-focus: #A3134B;
+  --color-danger: #150C06;
+  --color-danger-soft: #D2B89A;
+  --color-danger-line: #61432E;
+  --color-draft-bg: #BC9970;
+  --color-draft-text: #150C06;
+  --color-draft-line: #61432E;
+  --color-neutral-soft: #E4D3BD;
+  --color-focus: #61432E;
 
-  /* A field border has to be visible on the surface: 6.1:1 on white. */
-  --color-field-border: #8A506A;
-  --color-field-border-hover: #6A3C51;
-  --color-field-bg: #FFFFFF;
-  --color-field-bg-disabled: #F3E1E9;
+  /* A field border has to be visible on the field surface: 5.6:1. */
+  --color-field-border: #61432E;
+  --color-field-border-hover: #150C06;
+  --color-field-bg: #D7CBBD;
+  --color-field-bg-disabled: #D2B89A;
 
   --radius-card: 12px;
   --radius-inner: 6px;

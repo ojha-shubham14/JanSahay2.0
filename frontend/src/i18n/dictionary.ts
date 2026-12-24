@@ -98,7 +98,7 @@ export const LANGUAGE_NAMES: Record<LanguageCode, string> = {
 
 const en: Dictionary = {
   intro: {
-    line1: 'JanSahay 2.0',
+    line1: 'JanSahay',
     line2: 'Find government schemes that may fit your situation.',
   },
   gate: {
@@ -188,7 +188,7 @@ const en: Dictionary = {
 // Draft translation, needs native review.
 const hi: Dictionary = {
   intro: {
-    line1: 'JanSahay 2.0',
+    line1: 'JanSahay',
     line2: 'सरकारी योजनाएँ खोजें जो आपकी स्थिति से मेल खा सकती हैं।',
   },
   gate: {
@@ -311,15 +311,8 @@ const hi: Dictionary = {
     filterUnavailable:
       'श्रेणी फ़िल्टर लागू नहीं हो सका, इसलिए सभी दर्ज ड्राफ़्ट कार्यक्रम दिखाए जा रहे हैं।',
     resultsHeading: 'परिणाम',
-    // TODO: translate — draft translation, needs native review.
-    resultsNote:
-      'आपके उत्तरों के आधार पर। पूरी शर्तें हर योजना के पृष्ठ पर देखें।',
-    resultsReady: 'परिणाम तैयार हैं।',
-    changeAnswers: 'उत्तर बदलें',
     unansweredHeading: 'स्पष्ट परिणाम के लिए इनका उत्तर दें',
-    unaffectedHeading: 'इन उत्तरों का किसी परिणाम पर असर नहीं पड़ा:',
     noResults: 'अभी कोई कार्यक्रम दर्ज नहीं है।',
-    noMatches: 'अभी कोई योजना दर्ज ड्राफ़्ट नियमों से मेल नहीं खाती।',
     exploreScheme: 'योजना देखें',
     // TODO: translate — draft translation, needs native review.
     explore: 'देखें',
@@ -372,7 +365,7 @@ const hi: Dictionary = {
 // Draft translation, needs native review.
 const kn: Dictionary = {
   intro: {
-    line1: 'JanSahay 2.0',
+    line1: 'JanSahay',
     line2: 'ನಿಮ್ಮ ಪರಿಸ್ಥಿತಿಗೆ ಹೊಂದಬಹುದಾದ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ.',
   },
   gate: {
@@ -497,16 +490,8 @@ const kn: Dictionary = {
     filterUnavailable:
       'ವರ್ಗ ಫಿಲ್ಟರ್ ಅನ್ನು ಅನ್ವಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಎಲ್ಲಾ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.',
     resultsHeading: 'ಫಲಿತಾಂಶಗಳು',
-    // TODO: translate — draft translation, needs native review.
-    resultsNote:
-      'ನಿಮ್ಮ ಉತ್ತರಗಳ ಆಧಾರದ ಮೇಲೆ. ಪೂರ್ಣ ಷರತ್ತುಗಳಿಗಾಗಿ ಪ್ರತಿ ಯೋಜನೆಯ ಪುಟವನ್ನು ನೋಡಿ.',
-    resultsReady: 'ಫಲಿತಾಂಶಗಳು ಸಿದ್ಧವಾಗಿವೆ.',
-    changeAnswers: 'ಉತ್ತರಗಳನ್ನು ಬದಲಿಸಿ',
     unansweredHeading: 'ಸ್ಪಷ್ಟ ಫಲಿತಾಂಶಕ್ಕಾಗಿ ಇವುಗಳಿಗೆ ಉತ್ತರಿಸಿ',
-    unaffectedHeading:
-      'ಈ ಉತ್ತರಗಳು ಯಾವುದೇ ಫಲಿತಾಂಶದ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರಲಿಲ್ಲ:',
     noResults: 'ಇನ್ನೂ ಯಾವುದೇ ಕಾರ್ಯಕ್ರಮಗಳು ದಾಖಲಾಗಿಲ್ಲ.',
-    noMatches: 'ಇನ್ನೂ ಯಾವುದೇ ಯೋಜನೆ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದುವುದಿಲ್ಲ.',
     exploreScheme: 'ಯೋಜನೆ ನೋಡಿ',
     // TODO: translate — draft translation, needs native review.
     explore: 'ನೋಡಿ',
@@ -559,7 +544,7 @@ const kn: Dictionary = {
 // Draft translation, needs native review.
 const ta: Dictionary = {
   intro: {
-    line1: 'JanSahay 2.0',
+    line1: 'JanSahay',
     line2: 'உங்கள் நிலைமைக்கு பொருந்தக்கூடிய அரசு திட்டங்களைத் தேடுங்கள்.',
   },
   gate: {
@@ -684,15 +669,8 @@ const ta: Dictionary = {
     filterUnavailable:
       'வகை வடிகட்டியைப் பயன்படுத்த முடியவில்லை, எனவே பதிவு செய்யப்பட்ட அனைத்து வரைவுத் திட்டங்களும் காட்டப்படுகின்றன.',
     resultsHeading: 'முடிவுகள்',
-    // TODO: translate — draft translation, needs native review.
-    resultsNote:
-      'உங்கள் பதில்களின் அடிப்படையில். முழு நிபந்தனைகளுக்கு ஒவ்வொரு திட்டத்தின் பக்கத்தையும் பார்க்கவும்.',
-    resultsReady: 'முடிவுகள் தயாராக உள்ளன.',
-    changeAnswers: 'பதில்களை மாற்று',
     unansweredHeading: 'தெளிவான முடிவுக்கு இவற்றுக்குப் பதிலளிக்கவும்',
-    unaffectedHeading: 'இந்தப் பதில்கள் எந்த முடிவையும் பாதிக்கவில்லை:',
     noResults: 'இன்னும் திட்டங்கள் எதுவும் பதிவு செய்யப்படவில்லை.',
-    noMatches: 'பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் இன்னும் எந்தத் திட்டமும் பொருந்தவில்லை.',
     exploreScheme: 'திட்டத்தைப் பார்க்கவும்',
     // TODO: translate — draft translation, needs native review.
     explore: 'பார்க்கவும்',
@@ -745,7 +723,7 @@ const ta: Dictionary = {
 // Draft translation, needs native review.
 const te: Dictionary = {
   intro: {
-    line1: 'JanSahay 2.0',
+    line1: 'JanSahay',
     line2: 'మీ పరిస్థితికి సరిపోయే ప్రభుత్వ పథకాలను వెతకండి.',
   },
   gate: {
@@ -870,15 +848,8 @@ const te: Dictionary = {
     filterUnavailable:
       'వర్గ ఫిల్టర్ వర్తించలేకపోయింది, కాబట్టి నమోదు చేసిన అన్ని డ్రాఫ్ట్ కార్యక్రమాలు చూపబడుతున్నాయి.',
     resultsHeading: 'ఫలితాలు',
-    // TODO: translate — draft translation, needs native review.
-    resultsNote:
-      'మీ సమాధానాల ఆధారంగా. పూర్తి షరతుల కోసం ప్రతి పథకం పేజీని చూడండి.',
-    resultsReady: 'ఫలితాలు సిద్ధంగా ఉన్నాయి.',
-    changeAnswers: 'సమాధానాలు మార్చండి',
     unansweredHeading: 'స్పష్టమైన ఫలితం కోసం వీటికి సమాధానం ఇవ్వండి',
-    unaffectedHeading: 'ఈ సమాధానాలు ఏ ఫలితాన్నీ ప్రభావితం చేయలేదు:',
     noResults: 'ఇంకా ఏ కార్యక్రమాలు నమోదు చేయబడలేదు.',
-    noMatches: 'నమోదు చేసిన డ్రాఫ్ట్ నియమాలతో ఇంకా ఏ పథకం సరిపోలలేదు.',
     exploreScheme: 'పథకాన్ని చూడండి',
     // TODO: translate — draft translation, needs native review.
     explore: 'చూడండి',
