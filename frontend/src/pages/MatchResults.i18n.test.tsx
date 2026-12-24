@@ -135,9 +135,18 @@ const results: MatchResult[] = [
     outcome_label: UNKNOWN_OUTCOME,
     category: educationCategory,
     reason: REASON,
-    rules_checked: 0,
-    rule_results: [],
-    unanswered_question_codes: [],
+    rules_checked: 1,
+    rule_results: [
+      {
+        rule_id: 20,
+        question_code: 'social_category',
+        description: DESCRIPTION_TWO,
+        status: 'needs_verification',
+        is_mandatory: true,
+        is_exclusion: false,
+      },
+    ],
+    unanswered_question_codes: ['social_category'],
   },
   {
     program_id: 3,
@@ -268,15 +277,26 @@ describe.each(TRANSLATED_CODES)(
         }),
       )
 
-      const groupHeadings = screen
-        .getAllByRole('heading', { level: 3 })
-        .map((heading) => heading.textContent)
-        .filter((text) => text !== dict.match.unansweredHeading)
-      expect(groupHeadings).toEqual([
-        dict.match.outcomeGroups.matches,
-        dict.match.outcomeGroups.unknown,
-        dict.match.outcomeGroups.does_not_match,
-      ])
+      expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(1)
+      expect(
+        screen.getByRole('heading', { name: dict.match.unansweredHeading }),
+      ).toBeInTheDocument()
+      for (const outcome of [
+        'matches',
+        'unknown',
+        'does_not_match',
+      ] as const) {
+        expect(
+          screen.getByRole('region', {
+            name: dict.match.outcomeGroups[outcome],
+          }),
+        ).toBeInTheDocument()
+        expect(
+          screen.queryByRole('heading', {
+            name: dict.match.outcomeGroups[outcome],
+          }),
+        ).not.toBeInTheDocument()
+      }
       expect(dict.match.outcomeGroups.matches).not.toBe(
         english.match.outcomeGroups.matches,
       )
@@ -287,26 +307,32 @@ describe.each(TRANSLATED_CODES)(
         english.match.outcomeGroups.does_not_match,
       )
 
-      expect(
-        screen.getByRole('heading', { name: dict.match.unansweredHeading }),
-      ).toBeInTheDocument()
       expect(dict.match.unansweredHeading).not.toBe(
         english.match.unansweredHeading,
       )
-
+      const clarification = screen.getByRole('region', {
+        name: dict.match.unansweredHeading,
+      })
       expect(
-        screen.getByText(
-          `${dict.match.unaffectedHeading} ${localizeQuestion(ageQuestion, code).label}`,
+        within(clarification).getByText(
+          localizeQuestion(categoryQuestion, code).label,
         ),
       ).toBeInTheDocument()
-      expect(dict.match.unaffectedHeading).not.toBe(
-        english.match.unaffectedHeading,
-      )
 
       expect(
-        screen.getByText(dict.match.resultsNote),
-      ).toBeInTheDocument()
-      expect(dict.match.resultsNote).not.toBe(english.match.resultsNote)
+        screen.queryByText(
+          "Based on your answers. Check each scheme's page for the full conditions.",
+        ),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Results are ready.'),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText(
+          'These answers did not affect any result:',
+        ),
+      ).not.toBeInTheDocument()
+      expect(screen.getAllByRole('button')).toHaveLength(1)
 
       expect(screen.getByText(dict.match.filterUnavailable))
         .toBeInTheDocument()
@@ -314,14 +340,9 @@ describe.each(TRANSLATED_CODES)(
         english.match.filterUnavailable,
       )
 
-      expect(screen.getByText(dict.landing.englishNote)).toBeInTheDocument()
-      expect(dict.landing.englishNote).not.toBe(english.landing.englishNote)
-
-      const changeAnswers = screen.getByRole('button', {
-        name: dict.match.changeAnswers,
-      })
-      expect(changeAnswers).toBeInTheDocument()
-      expect(dict.match.changeAnswers).not.toBe(english.match.changeAnswers)
+      expect(
+        screen.queryByText(dict.landing.englishNote),
+      ).not.toBeInTheDocument()
 
       const card = screen
         .getByRole('heading', { level: 4, name: MATCHES_NAME })
@@ -369,11 +390,11 @@ describe.each(TRANSLATED_CODES)(
       )
 
       // API text and the draft badge stay English, but are no longer shown
-      // on the minimal result cards.
+      // on the minimal result cards or as the API disclaimer.
       expect(screen.getByText(MATCHES_NAME)).toBeInTheDocument()
       expect(screen.getByText(UNKNOWN_NAME)).toBeInTheDocument()
       expect(screen.getByText(NO_MATCH_NAME)).toBeInTheDocument()
-      expect(screen.getByText(DISCLAIMER)).toBeInTheDocument()
+      expect(screen.queryByText(DISCLAIMER)).not.toBeInTheDocument()
       for (const text of [
         MATCHES_OUTCOME,
         UNKNOWN_OUTCOME,
@@ -418,10 +439,8 @@ function renderResultsDirect(code: LanguageCode, response: MatchResponse) {
     <MatchResults
       response={response}
       questions={allQuestions}
-      answeredCodes={[]}
       unansweredCodes={[]}
       headingRef={createRef<HTMLHeadingElement>()}
-      onChangeAnswers={() => undefined}
       copy={DICTIONARIES[code].match}
       language={code}
     />,
@@ -451,7 +470,7 @@ describe.each(TRANSLATED_CODES)(
         }),
       ).toHaveAttribute('aria-expanded', 'true')
       expect(
-        screen.getByRole('heading', {
+        screen.getByRole('region', {
           name: dict.match.outcomeGroups.does_not_match,
         }),
       ).toBeInTheDocument()
@@ -464,17 +483,19 @@ describe.each(TRANSLATED_CODES)(
       window.sessionStorage.clear()
       renderResultsDirect(code, {
         disclaimer: 'Draft comparison only.',
-        results: [
-          {
-            ...results[1],
-            program_name: UNKNOWN_NAME,
-            outcome: 'unknown',
-            outcome_label: UNKNOWN_OUTCOME,
-          },
-        ],
+        results: [],
       })
 
-      expect(screen.getByText(dict.match.noMatches)).toBeInTheDocument()
+      expect(screen.getByText(dict.match.noResults)).toBeInTheDocument()
+      expect(dict.match.noResults).not.toBe(
+        DICTIONARIES.en.match.noResults,
+      )
+      expect(
+        screen.queryByText('No schemes match the recorded draft rules yet.'),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Draft comparison only.'),
+      ).not.toBeInTheDocument()
       expect(
         findForbiddenWordsInElement(document.body, code),
       ).toEqual([])

@@ -124,11 +124,11 @@ function part(
 }
 
 function positionOf(element: HTMLElement): { x: number; y: number } {
-  const match = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px/.exec(
-    element.style.transform,
+  const match = /^(-?[\d.]+)px\s+(-?[\d.]+)px$/.exec(
+    element.style.translate.trim(),
   )
   if (match === null) {
-    throw new Error(`no translate3d in "${element.style.transform}"`)
+    throw new Error(`no translate in "${element.style.translate}"`)
   }
   return { x: Number(match[1]), y: Number(match[2]) }
 }
@@ -230,6 +230,24 @@ describe('CustomCursor pointer tracking', () => {
     expect(cursor(container)).toHaveAttribute('data-visible', 'true')
     expect(positionOf(part(container, 'dot'))).toEqual({ x: 120, y: 80 })
     expect(positionOf(part(container, 'ring'))).toEqual({ x: 120, y: 80 })
+  })
+
+  it('positions both parts with independent translate and never an inline transform', () => {
+    stubMedia()
+    stubFrames()
+
+    const { container } = render(<CustomCursor />)
+    moveTo(120, 80)
+
+    const ring = part(container, 'ring')
+    const dot = part(container, 'dot')
+    expect(ring.style.translate).toBe('120.00px 80.00px')
+    expect(dot.style.translate).toBe('120.00px 80.00px')
+    expect(ring.style.transform).toBe('')
+    expect(dot.style.transform).toBe('')
+    expect(cursorSource).toMatch(/style\.translate\s*=/)
+    expect(cursorSource).not.toMatch(/style\.transform\s*=/)
+    expect(cursorSource).not.toMatch(/translate3d/)
   })
 
   it('moves the dot exactly and lerps the ring through rAF until it settles', () => {
@@ -583,20 +601,77 @@ describe('CustomCursor delegated hover', () => {
   })
 })
 
-/** Read one raw CSS leaf rule body by exact selector. */
-function ruleBody(selector: string, css = cursorCss): string {
+interface CssRule {
+  selectors: string[]
+  body: string
+  index: number
+}
+
+/** Parse the leaf CSS rules in a flat block, normalizing selector spacing. */
+function rulesIn(css: string): CssRule[] {
   const cleaned = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules: CssRule[] = []
   const pattern = /([^{}]+)\{([^{}]*)\}/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(cleaned)) !== null) {
-    const selectors = (match[1] ?? '')
-      .split(',')
-      .map((entry) => entry.trim())
-    if (selectors.includes(selector)) {
-      return match[2] ?? ''
-    }
+    rules.push({
+      selectors: (match[1] ?? '')
+        .split(',')
+        .map((entry) => entry.trim().replace(/\s+/g, ' ')),
+      body: match[2] ?? '',
+      index: match.index,
+    })
   }
-  throw new Error(`CSS rule not found: ${selector}`)
+  return rules
+}
+
+/** Find one raw CSS leaf rule in a block by exact selector. */
+function findRule(
+  selector: string,
+  css = cursorCss,
+): { body: string; index: number } {
+  const rule = rulesIn(css).find((entry) =>
+    entry.selectors.includes(selector),
+  )
+  if (rule === undefined) {
+    throw new Error(`CSS rule not found: ${selector}`)
+  }
+  return rule
+}
+
+/** Read one raw CSS leaf rule body by exact selector. */
+function ruleBody(selector: string, css = cursorCss): string {
+  return findRule(selector, css).body
+}
+
+type Specificity = readonly [number, number, number]
+
+/**
+ * Specificity for the simple selectors used by the cursor fallback rules.
+ * `:where()` contributes nothing; type selectors fill the third column.
+ */
+function selectorSpecificity(selector: string): Specificity {
+  const scoped = selector.replace(/:where\([^)]*\)/g, ' ')
+  const ids = (scoped.match(/#[\w-]+/g) ?? []).length
+  const classes = (scoped.match(/\.[\w-]+|\[[^\]]*\]|:(?!:)[\w-]+/g) ?? [])
+    .length
+  const types = (scoped.match(/(?:^|[\s>+~,(])([a-zA-Z][\w-]*)/g) ?? [])
+    .length
+  return [ids, classes, types]
+}
+
+function isMoreSpecific(a: Specificity, b: Specificity): boolean {
+  if (a[0] !== b[0]) {
+    return a[0] > b[0]
+  }
+  if (a[1] !== b[1]) {
+    return a[1] > b[1]
+  }
+  return a[2] > b[2]
+}
+
+function sameSpecificity(a: Specificity, b: Specificity): boolean {
+  return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]
 }
 
 function mediaBlock(query: string): string {
@@ -623,25 +698,58 @@ function mediaBlock(query: string): string {
 }
 
 describe('CustomCursor stylesheet contract', () => {
-  it('removes the old two-ball cursor, blend modes and dark overrides', () => {
+  it('removes the old two-ball cursor and blend modes', () => {
     expect(cursorCss).not.toMatch(/custom-cursor__ball/)
     expect(cursorCss).not.toMatch(/--cursor-ink/)
     expect(cursorCss).not.toMatch(/mix-blend-mode/)
-    expect(cursorCss).not.toMatch(/html\[data-theme=/)
     expect(cursorSource).not.toMatch(/BIG_LAG|SMALL_LAG|custom-cursor__ball/)
   })
 
-  it('uses pointer-events none on both cursor elements and scales the ring on hover', () => {
+  it('uses theme scoping only for the native fallback cursor, never the custom layers', () => {
+    const fineHover = mediaBlock('(hover: hover) and (pointer: fine)')
+    const cleaned = cursorCss.replace(/\/\*[\s\S]*?\*\//g, '')
+    const outside = cleaned.replace(fineHover, '')
+    expect(outside).not.toMatch(/data-theme/)
+    expect(cursorSource).not.toMatch(/data-theme/)
+
+    const rules = rulesIn(fineHover).filter((rule) =>
+      rule.selectors.some((selector) => selector.includes('data-theme')),
+    )
+    expect(rules.length).toBeGreaterThan(0)
+    for (const rule of rules) {
+      expect(rule.body).toMatch(
+        /^\s*cursor:\s*url\("data:image\/svg\+xml,[^"]+"\) 12 12,\s*auto;\s*$/,
+      )
+      expect(
+        rule.selectors.every((selector) => !selector.includes('.custom-cursor')),
+      ).toBe(true)
+    }
+  })
+
+  it('uses pointer-events none and parks both cursor elements with independent translate', () => {
     const dot = ruleBody('.custom-cursor__dot')
+    const ring = ruleBody('.custom-cursor__ring')
+
+    expect(dot).toMatch(/pointer-events:\s*none/)
+    expect(ring).toMatch(/pointer-events:\s*none/)
+    expect(dot).toMatch(/translate:\s*-100px\s+-100px/)
+    expect(ring).toMatch(/translate:\s*-100px\s+-100px/)
+    expect(dot).toMatch(/will-change:\s*translate\b/)
+    expect(ring).toMatch(/will-change:\s*translate(?:,\s*scale)?\b/)
+    expect(cursorCss).not.toMatch(/translate3d/)
+  })
+
+  it('scales only the ring on hover without touching its translate position', () => {
     const ring = ruleBody('.custom-cursor__ring')
     const hover = ruleBody(
       ".custom-cursor[data-hover='true'] .custom-cursor__ring",
     )
 
-    expect(dot).toMatch(/pointer-events:\s*none/)
-    expect(ring).toMatch(/pointer-events:\s*none/)
-    expect(hover).toMatch(/scale:\s*1\.5\b/)
+    expect(ring).toMatch(/scale:\s*1\b/)
     expect(ring).toMatch(/transition:[^;]*scale/)
+    expect(hover).toMatch(/scale:\s*1\.5\b/)
+    expect(hover).not.toMatch(/\btranslate\s*:/)
+    expect(hover).not.toMatch(/\btransform\s*:/)
   })
 
   it('paints the cursor only from the three theme cursor tokens', () => {
@@ -688,9 +796,10 @@ describe('CustomCursor stylesheet contract', () => {
 
   it('provides the static inline SVG fallback with a 24px image and 12 12 hotspot', () => {
     const fineHover = mediaBlock('(hover: hover) and (pointer: fine)')
+    const base = findRule('body *', fineHover)
     const fallback =
       /cursor:\s*url\("(data:image\/svg\+xml,[^"]+)"\)\s+(\d+)\s+(\d+)/.exec(
-        fineHover,
+        base.body,
       )
     expect(fallback).not.toBeNull()
 
@@ -705,9 +814,80 @@ describe('CustomCursor stylesheet contract', () => {
     expect(Number(height?.[1])).toBeGreaterThan(0)
     expect(Number(height?.[1])).toBeLessThanOrEqual(32)
     expect(svg).toMatch(/<circle\b/)
+    // The base fallback keeps the original Evening and Dark colours.
     expect(svg).toMatch(/fill=['"]#C2185B['"]/)
     expect(svg).toMatch(/stroke=['"]#FFF0F5['"]/)
     expect(svg).toMatch(/stroke-width=['"]1\.5['"]/)
+  })
+
+  it('uses the Light cursor tokens for the Light-scoped fallback SVG', () => {
+    const fineHover = mediaBlock('(hover: hover) and (pointer: fine)')
+    const lightBody = ruleBody(
+      "html:where([data-theme='light']) body *",
+      fineHover,
+    )
+    const fallback =
+      /cursor:\s*url\("(data:image\/svg\+xml,[^"]+)"\)\s+12\s+12/.exec(
+        lightBody,
+      )
+    expect(fallback).not.toBeNull()
+
+    const svg = decodeURIComponent(fallback?.[1] ?? '')
+    expect(svg).toMatch(/width=['"]24['"]/)
+    expect(svg).toMatch(/height=['"]24['"]/)
+    expect(svg).toMatch(/<circle\b/)
+    expect(svg).toMatch(/fill=['"]#BC9970['"]/)
+    expect(svg).toMatch(/stroke=['"]#61432E['"]/)
+    expect(svg).toMatch(/stroke-width=['"]1\.5['"]/)
+  })
+
+  it('keeps the Light fallback above the base by order and below the active hide rule by specificity', () => {
+    const fineHover = mediaBlock('(hover: hover) and (pointer: fine)')
+    const pairs: Array<[string, string]> = [
+      ['html', "html:where([data-theme='light'])"],
+      ['body', "html:where([data-theme='light']) body"],
+      ['body *', "html:where([data-theme='light']) body *"],
+    ]
+
+    for (const [baseSelector, lightSelector] of pairs) {
+      const base = findRule(baseSelector, fineHover)
+      const light = findRule(lightSelector, fineHover)
+      const baseSpecificity = selectorSpecificity(baseSelector)
+      const lightSpecificity = selectorSpecificity(lightSelector)
+      const lightWins = isMoreSpecific(lightSpecificity, baseSpecificity) ||
+        (sameSpecificity(lightSpecificity, baseSpecificity) &&
+          light.index > base.index)
+      expect(lightWins).toBe(true)
+    }
+
+    const lightBody = findRule(
+      "html:where([data-theme='light']) body",
+      fineHover,
+    )
+    const lightDescendant = findRule(
+      "html:where([data-theme='light']) body *",
+      fineHover,
+    )
+    const hideBody = findRule('body.custom-cursor-active', fineHover)
+    const hideDescendant = findRule(
+      'body.custom-cursor-active *',
+      fineHover,
+    )
+
+    expect(
+      isMoreSpecific(
+        selectorSpecificity('body.custom-cursor-active'),
+        selectorSpecificity("html:where([data-theme='light']) body"),
+      ),
+    ).toBe(true)
+    expect(
+      isMoreSpecific(
+        selectorSpecificity('body.custom-cursor-active *'),
+        selectorSpecificity("html:where([data-theme='light']) body *"),
+      ),
+    ).toBe(true)
+    expect(hideBody.index).toBeGreaterThan(lightBody.index)
+    expect(hideDescendant.index).toBeGreaterThan(lightDescendant.index)
   })
 
   it('keeps the ring hover scale under reduced motion while removing its transition', () => {

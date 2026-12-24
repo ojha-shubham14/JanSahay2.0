@@ -585,14 +585,21 @@ describe('MatchPage results', () => {
       }),
     )
 
-    const groupHeadings = await screen.findAllByRole('heading', {
+    const groupHeadings = screen.queryAllByRole('heading', {
       level: 3,
     })
-    expect(groupHeadings.map((heading) => heading.textContent)).toEqual([
-      MATCH_COPY.outcomeGroups.matches,
-      MATCH_COPY.outcomeGroups.unknown,
-      MATCH_COPY.outcomeGroups.does_not_match,
-    ])
+    expect(groupHeadings).toEqual([])
+    expect(
+      screen.getByRole('region', { name: MATCH_COPY.outcomeGroups.matches }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: MATCH_COPY.outcomeGroups.unknown }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', {
+        name: MATCH_COPY.outcomeGroups.does_not_match,
+      }),
+    ).toBeInTheDocument()
 
     const card = screen
       .getByRole('heading', { level: 4, name: 'Match Program' })
@@ -633,7 +640,7 @@ describe('MatchPage results', () => {
     expect(cardWithin.queryAllByRole('listitem')).toHaveLength(0)
   })
 
-  it('shows the API disclaimer before the groups', async () => {
+  it('does not render the API disclaimer or the removed results copy', async () => {
     const disclaimer = 'This is not an official decision.'
     installFetch({
       match: () =>
@@ -654,19 +661,25 @@ describe('MatchPage results', () => {
 
     await submit()
 
-    const note = await screen.findByText(disclaimer)
-    expect(note).toBeInTheDocument()
-
-    const firstGroup = screen.getByRole('heading', {
-      name: MATCH_COPY.outcomeGroups.matches,
-    })
     expect(
-      note.compareDocumentPosition(firstGroup) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+      await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(disclaimer)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        "Based on your answers. Check each scheme's page for the full conditions.",
+      ),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Results are ready.')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: MATCH_COPY.outcomeGroups.matches }),
+    ).toBeInTheDocument()
   })
 
-  it('lists unanswered questions and keeps answers on Change answers', async () => {
+  it('shows only blocking clarifications for unknown results', async () => {
     installFetch({
       match: () =>
         Promise.resolve(
@@ -675,9 +688,123 @@ describe('MatchPage results', () => {
             results: [
               makeResult({
                 program_id: 1,
+                program_name: 'Unknown Program',
+                outcome: 'unknown',
+                outcome_label: 'Not enough information',
+                unanswered_question_codes: [
+                  'state',
+                  'note',
+                  'age',
+                  'minority',
+                ],
+                rule_results: [
+                  {
+                    rule_id: 1,
+                    question_code: 'state',
+                    description: 'Recorded state rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                  {
+                    rule_id: 2,
+                    question_code: 'note',
+                    description: 'Recorded note rule.',
+                    status: 'needs_verification',
+                    is_mandatory: false,
+                    is_exclusion: true,
+                  },
+                  {
+                    rule_id: 3,
+                    question_code: 'age',
+                    description: 'Recorded age rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                  {
+                    rule_id: 4,
+                    question_code: 'minority',
+                    description: 'Recorded optional rule.',
+                    status: 'needs_verification',
+                    is_mandatory: false,
+                    is_exclusion: false,
+                  },
+                  {
+                    rule_id: 5,
+                    question_code: 'not_unanswered',
+                    description: 'Recorded non-unanswered rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                  {
+                    rule_id: 6,
+                    question_code: 'state',
+                    description: 'Recorded satisfied rule.',
+                    status: 'satisfied',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                ],
+              }),
+              makeResult({
+                program_id: 2,
                 program_name: 'Match Program',
                 outcome: 'matches',
-                unanswered_question_codes: ['age'],
+                unanswered_question_codes: ['social_category'],
+                rule_results: [
+                  {
+                    rule_id: 7,
+                    question_code: 'social_category',
+                    description: 'Recorded match rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                ],
+              }),
+              makeResult({
+                program_id: 3,
+                program_name: 'No Match Program',
+                outcome: 'does_not_match',
+                outcome_label: 'Does not match recorded draft rules',
+                unanswered_question_codes: ['something_else'],
+                rule_results: [
+                  {
+                    rule_id: 8,
+                    question_code: 'something_else',
+                    description: 'Recorded non-match rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                ],
+              }),
+              makeResult({
+                program_id: 4,
+                program_name: 'Second Unknown Program',
+                outcome: 'unknown',
+                outcome_label: 'Not enough information',
+                unanswered_question_codes: ['note', 'state'],
+                rule_results: [
+                  {
+                    rule_id: 9,
+                    question_code: 'note',
+                    description: 'Recorded duplicate note rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                  {
+                    rule_id: 10,
+                    question_code: 'state',
+                    description: 'Recorded duplicate state rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                ],
               }),
             ],
           }),
@@ -686,10 +813,7 @@ describe('MatchPage results', () => {
     const user = userEvent.setup()
     render(<MatchPage />)
 
-    await user.selectOptions(
-      await screen.findByLabelText(stateQuestion.label),
-      'KA',
-    )
+    await user.type(await readyForm(), '42')
     await submit()
 
     expect(
@@ -697,14 +821,76 @@ describe('MatchPage results', () => {
         name: MATCH_COPY.unansweredHeading,
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText(ageQuestion.label)).toBeInTheDocument()
+    expect(
+      screen.getByText(`${stateQuestion.label}, ${textQuestion.label}`),
+    ).toBeInTheDocument()
+    for (const hiddenText of [
+      ageQuestion.label,
+      'minority',
+      'not_unanswered',
+      'social_category',
+      'something_else',
+    ]) {
+      expect(screen.queryByText(hiddenText), hiddenText)
+        .not.toBeInTheDocument()
+    }
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
+  })
 
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.changeAnswers }),
-    )
+  it('hides the clarification section when no blocking rule needs an answer', async () => {
+    installFetch({
+      match: () =>
+        Promise.resolve(
+          jsonResponse({
+            disclaimer: 'Draft comparison only.',
+            results: [
+              makeResult({
+                program_id: 1,
+                program_name: 'Unknown Program',
+                outcome: 'unknown',
+                outcome_label: 'Not enough information',
+                unanswered_question_codes: ['state'],
+                rule_results: [
+                  {
+                    rule_id: 1,
+                    question_code: 'state',
+                    description: 'Recorded optional rule.',
+                    status: 'needs_verification',
+                    is_mandatory: false,
+                    is_exclusion: false,
+                  },
+                ],
+              }),
+              makeResult({
+                program_id: 2,
+                program_name: 'Match Program',
+                outcome: 'matches',
+                unanswered_question_codes: ['social_category'],
+                rule_results: [
+                  {
+                    rule_id: 2,
+                    question_code: 'social_category',
+                    description: 'Recorded match rule.',
+                    status: 'needs_verification',
+                    is_mandatory: true,
+                    is_exclusion: false,
+                  },
+                ],
+              }),
+            ],
+          }),
+        ),
+    })
+    render(<MatchPage />)
 
-    expect(screen.getByLabelText(stateQuestion.label)).toHaveValue('KA')
-    expect(screen.getByLabelText(ageQuestion.label)).toHaveFocus()
+    await submit()
+    await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading })
+
+    expect(
+      screen.queryByRole('heading', { name: MATCH_COPY.unansweredHeading }),
+    ).not.toBeInTheDocument()
   })
 
   it('does not show recorded rule descriptions on result cards', async () => {
@@ -750,7 +936,7 @@ describe('MatchPage results', () => {
       .not.toBeInTheDocument()
   })
 
-  it('shows a note when an answered question affects no rule', async () => {
+  it('shows no unaffected-answers note when an answered question affects no rule', async () => {
     installFetch({
       match: () =>
         Promise.resolve(
@@ -782,14 +968,14 @@ describe('MatchPage results', () => {
     await user.type(await readyForm(), '42')
     await submit()
 
+    await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading })
     expect(
-      await screen.findByText(
-        `${MATCH_COPY.unaffectedHeading} ${ageQuestion.label}`,
-      ),
-    ).toBeInTheDocument()
+      screen.queryByText(/These answers did not affect any result:/),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText(ageQuestion.label)).not.toBeInTheDocument()
   })
 
-  it('hides the note when every answered question affects a rule', async () => {
+  it('shows no unaffected-answers note when every answered question affects a rule', async () => {
     installFetch({
       match: () =>
         Promise.resolve(
@@ -945,7 +1131,24 @@ describe('MatchPage results', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows the empty-matches message and keeps Change answers', async () => {
+  it('shows the empty-results message when the API returns no results', async () => {
+    installFetch({
+      match: () => Promise.resolve(jsonResponse(emptyResponse())),
+    })
+    render(<MatchPage />)
+
+    await submit()
+
+    expect(await screen.findByText(MATCH_COPY.noResults)).toBeInTheDocument()
+    expect(
+      screen.queryByText('No schemes match the recorded draft rules yet.'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('omits the no-match sentence when results exist without matches', async () => {
     installFetch({
       match: () =>
         Promise.resolve(
@@ -965,10 +1168,16 @@ describe('MatchPage results', () => {
 
     await submit()
 
-    expect(await screen.findByText(MATCH_COPY.noMatches)).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: MATCH_COPY.changeAnswers }),
+      await screen.findByRole('heading', { level: 4, name: 'Unknown Program' }),
     ).toBeInTheDocument()
+    expect(
+      screen.queryByText('No schemes match the recorded draft rules yet.'),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText(MATCH_COPY.noResults)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /change answers/i }),
+    ).not.toBeInTheDocument()
   })
 })
 
@@ -1263,37 +1472,6 @@ describe('MatchPage wizard', () => {
     expect(
       screen.getByRole('heading', { name: MATCH_COPY.reviewHeading }),
     ).toBeInTheDocument()
-  })
-
-  it('sends Change answers to the page holding the first unanswered question', async () => {
-    installWizardFetch({
-      match: () =>
-        Promise.resolve(
-          jsonResponse({
-            disclaimer: 'Draft comparison only.',
-            results: [
-              makeResult({
-                program_id: 1,
-                program_name: 'Program',
-                outcome: 'matches',
-                unanswered_question_codes: ['social_category'],
-              }),
-            ],
-          }),
-        ),
-    })
-    const user = userEvent.setup()
-    renderWithCategory(educationCategory)
-
-    await submit()
-    await screen.findByRole('heading', { name: MATCH_COPY.unansweredHeading })
-
-    await user.click(
-      screen.getByRole('button', { name: MATCH_COPY.changeAnswers }),
-    )
-
-    expect(screen.getByText(MATCH_COPY.progress(2, 3))).toBeInTheDocument()
-    expect(screen.getByLabelText(categoryQuestion.label)).toHaveFocus()
   })
 
   it('keeps answers out of the URL and browser storage', async () => {

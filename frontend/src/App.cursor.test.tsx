@@ -153,18 +153,18 @@ function cursorElement(): HTMLElement {
   return node
 }
 
-function partTransform(node: HTMLElement, kind: 'ring' | 'dot'): string {
+function partTranslate(node: HTMLElement, kind: 'ring' | 'dot'): string {
   const element = node.querySelector(`.custom-cursor__${kind}`)
   if (!(element instanceof HTMLElement)) {
     throw new Error(`the ${kind} is missing`)
   }
-  return element.style.transform
+  return element.style.translate
 }
 
 function expectCursorPersisted(
   node: HTMLElement,
-  ringTransform: string,
-  dotTransform: string,
+  ringTranslate: string,
+  dotTranslate: string,
 ) {
   const current = cursorElement()
   expect(current).toBe(node)
@@ -172,8 +172,8 @@ function expectCursorPersisted(
   expect(document.querySelectorAll('.custom-cursor__dot')).toHaveLength(1)
   expect(document.body).toHaveClass('custom-cursor-active')
   expect(current).toHaveAttribute('data-visible', 'true')
-  expect(partTransform(current, 'ring')).toBe(ringTransform)
-  expect(partTransform(current, 'dot')).toBe(dotTransform)
+  expect(partTranslate(current, 'ring')).toBe(ringTranslate)
+  expect(partTranslate(current, 'dot')).toBe(dotTranslate)
 }
 
 beforeEach(() => {
@@ -202,7 +202,7 @@ afterEach(() => {
 })
 
 describe('App custom cursor', () => {
-  it('keeps one cursor node, transforms and body class across routes and themes', async () => {
+  it('keeps one cursor node, translate positions and body class across routes and themes', async () => {
     const { container } = render(<App />)
 
     await screen.findByRole('link', { name: 'Find schemes for me' })
@@ -211,10 +211,10 @@ describe('App custom cursor', () => {
     expect(container.querySelector('main.page')?.firstElementChild).toBe(initial)
 
     movePointer(120, 80)
-    const ring = partTransform(initial, 'ring')
-    const dot = partTransform(initial, 'dot')
-    expect(ring).toBe('translate3d(120.00px, 80.00px, 0)')
-    expect(dot).toBe('translate3d(120.00px, 80.00px, 0)')
+    const ring = partTranslate(initial, 'ring')
+    const dot = partTranslate(initial, 'dot')
+    expect(ring).toBe('120.00px 80.00px')
+    expect(dot).toBe('120.00px 80.00px')
     expect(document.body).toHaveClass('custom-cursor-active')
 
     navigateTo('/')

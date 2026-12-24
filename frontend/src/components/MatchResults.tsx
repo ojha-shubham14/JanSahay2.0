@@ -39,12 +39,9 @@ function prefersReducedMotion(): boolean {
 interface MatchResultsProps {
   response: MatchResponse
   questions: Question[]
-  /** Question codes that were actually sent in the request. */
-  answeredCodes: string[]
-  /** Deduplicated unanswered codes from the response. */
+  /** Question codes that still need an answer for a clearer result. */
   unansweredCodes: string[]
   headingRef: RefObject<HTMLHeadingElement | null>
-  onChangeAnswers: () => void
   copy: MatchCopy
   language: LanguageCode
   /**
@@ -83,25 +80,14 @@ function outcomesFor(
 export function MatchResults({
   response,
   questions,
-  answeredCodes,
   unansweredCodes,
   headingRef,
-  onChangeAnswers,
   copy,
   language,
   settled = false,
 }: MatchResultsProps) {
   const [openFor, setOpenFor] = useState<typeof response | null>(null)
   const nonMatchingOpen = openFor === response
-
-  const ruleCodes = new Set(
-    response.results.flatMap((result) =>
-      result.rule_results.map((rule) => rule.question_code),
-    ),
-  )
-  const unaffectedCodes = answeredCodes.filter(
-    (code) => !ruleCodes.has(code),
-  )
 
   const matches = outcomesFor(response.results, 'matches')
   const unknown = outcomesFor(response.results, 'unknown')
@@ -228,16 +214,12 @@ export function MatchResults({
     if (group.length === 0) {
       return null
     }
-    const headingId = `match-group-${outcome}`
     return (
       <section
         key={outcome}
         className="match-group"
-        aria-labelledby={headingId}
+        aria-label={copy.outcomeGroups[outcome]}
       >
-        <h3 id={headingId} className="match-group__title">
-          {copy.outcomeGroups[outcome]}
-        </h3>
         <ul className="match-group__list">
           {group.map((result, index) => (
             <li key={result.program_id} className="match-group__item">
@@ -266,11 +248,8 @@ export function MatchResults({
     return (
       <section
         className="match-group match-group--matches"
-        aria-labelledby="match-group-matches"
+        aria-label={copy.outcomeGroups.matches}
       >
-        <h3 id="match-group-matches" className="match-group__title">
-          {copy.outcomeGroups.matches}
-        </h3>
         <div
           className={`match-group__stage${
             stageActive ? ' match-group__stage--active' : ''
@@ -384,16 +363,6 @@ export function MatchResults({
         {copy.resultsHeading}
       </h2>
 
-      <p className="match-results__subnote">{copy.resultsNote}</p>
-
-      <p className="match-results__live" role="status" aria-live="polite">
-        {phase === 'done' ? copy.resultsReady : ''}
-      </p>
-
-      <p className="match-results__disclaimer" role="note">
-        {response.disclaimer}
-      </p>
-
       {unansweredCodes.length > 0 && (
         <section
           className="match-results__unanswered"
@@ -405,31 +374,11 @@ export function MatchResults({
           <p>
             {labelsForCodes(unansweredCodes, questions, language).join(', ')}
           </p>
-          <button
-            type="button"
-            className="button"
-            onClick={onChangeAnswers}
-          >
-            {copy.changeAnswers}
-          </button>
         </section>
-      )}
-
-      {unaffectedCodes.length > 0 && (
-        <p className="match-results__note">
-          {copy.unaffectedHeading}{' '}
-          {labelsForCodes(unaffectedCodes, questions, language).join(', ')}
-        </p>
       )}
 
       {response.results.length === 0 && (
         <p className="match-results__note">{copy.noResults}</p>
-      )}
-
-      {matches.length === 0 && (
-        <p className="match-results__note match-results__note--fade">
-          {copy.noMatches}
-        </p>
       )}
 
       {renderMatches()}
@@ -451,12 +400,9 @@ export function MatchResults({
       {nonMatching.length > 0 && (
         <section
           className="match-group match-results__nonmatching"
-          aria-labelledby="match-group-does_not_match"
+          aria-label={copy.outcomeGroups.does_not_match}
           hidden={!nonMatchingOpen}
         >
-          <h3 id="match-group-does_not_match" className="match-group__title">
-            {copy.outcomeGroups.does_not_match}
-          </h3>
           <ul
             id="match-nonmatching-list"
             className="match-group__list match-results__reveal"
@@ -476,16 +422,6 @@ export function MatchResults({
             ))}
           </ul>
         </section>
-      )}
-
-      {unansweredCodes.length === 0 && (
-        <button
-          type="button"
-          className="button button--secondary"
-          onClick={onChangeAnswers}
-        >
-          {copy.changeAnswers}
-        </button>
       )}
     </div>
   )

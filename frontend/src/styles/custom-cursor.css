@@ -3,8 +3,10 @@
 
    The dot sits exactly on the pointer; the ring trails it via a rAF
    lerp in CustomCursor.tsx. Both are fixed layers positioned with
-   transform only. Colours come exclusively from the cursor tokens
-   defined in theme.css, so light, evening and dark follow the theme.
+   the independent translate property, and the ring scales with the
+   independent scale property so hover never moves its centre.
+   Colours come exclusively from the cursor tokens defined in
+   theme.css, so light, evening and dark follow the theme.
    --------------------------------------------------------------- */
 
 .custom-cursor {
@@ -32,8 +34,8 @@
   background: var(--cursor-trail);
   pointer-events: none;
   /* Parked off-screen until the first pointermove places it. */
-  transform: translate3d(-100px, -100px, 0);
-  will-change: transform;
+  translate: -100px -100px;
+  will-change: translate, scale;
   scale: 1;
   transition: scale 180ms ease;
 }
@@ -49,8 +51,8 @@
   background: var(--cursor-main);
   pointer-events: none;
   /* Parked off-screen until the first pointermove places it. */
-  transform: translate3d(-100px, -100px, 0);
-  will-change: transform;
+  translate: -100px -100px;
+  will-change: translate;
 }
 
 .custom-cursor[data-hover='true'] .custom-cursor__ring {
@@ -59,18 +61,29 @@
 
 /*
  * Fallback cursor: one static inline SVG dot (24x24, hotspot 12 12).
- * Its rose fill matches the light cursor token and will not follow theme
- * changes; the pale 1.5 stroke keeps it visible on evening and dark pages.
- * The fallback shows before the script starts; the active body class then
- * hides native cursors for the custom layers (text fields keep their caret).
- * Everything here is restricted to fine hovering pointers so touch is
- * unaffected.
+ * The static rose base keeps evening and dark visible without following
+ * live tokens; the Light-scoped rule swaps to the warm light cursor
+ * colours. The fallback shows before the script starts; the active body
+ * class then hides native cursors for the custom layers (text fields
+ * keep their caret). Everything here is restricted to fine hovering
+ * pointers so touch is unaffected.
  */
 @media (hover: hover) and (pointer: fine) {
   html,
   body,
   body * {
     cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.5' fill='%23C2185B' stroke='%23FFF0F5' stroke-width='1.5'/%3E%3C/svg%3E") 12 12, auto;
+  }
+
+  /*
+   * html:where(...) keeps each selector at a single type selector so the
+   * active-cursor rules below still outrank this Light fallback by
+   * specificity (and appear later), hiding the native cursor as intended.
+   */
+  html:where([data-theme='light']),
+  html:where([data-theme='light']) body,
+  html:where([data-theme='light']) body * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.5' fill='%23BC9970' stroke='%2361432E' stroke-width='1.5'/%3E%3C/svg%3E") 12 12, auto;
   }
 
   body.custom-cursor-active,

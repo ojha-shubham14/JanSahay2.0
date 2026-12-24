@@ -10,9 +10,9 @@
 
 :root {
   /* Step 2b cursor colours; declared now so both steps share one source. */
-  --cursor-main: #C2185B;
-  --cursor-hover: #D81B60;
-  --cursor-trail: rgba(244, 143, 177, 0.45);
+  --cursor-main: #BC9970;
+  --cursor-hover: #61432E;
+  --cursor-trail: rgba(188, 153, 112, 0.45);
 }
 
 html[data-theme='evening'] {
