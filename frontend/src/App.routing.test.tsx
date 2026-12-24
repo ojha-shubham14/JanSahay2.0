@@ -248,7 +248,7 @@ describe('App routing', () => {
   })
 
   it('shows Details coming soon for a registered slug without detail content', async () => {
-    window.history.replaceState({}, '', '/schemes/pm-kisan')
+    window.history.replaceState({}, '', '/schemes/krishi-bhagya')
     const fetchMock = installFetch()
     render(<App />)
 

@@ -63,12 +63,15 @@ describe('schemeImages', () => {
     expect(getSchemeImage('Not a real scheme')).toBe(FALLBACK_SCHEME_IMAGE)
     expect(getSchemeImage('')).toBe(FALLBACK_SCHEME_IMAGE)
 
-    // These seeded schemes have no approved artwork yet.
+    // PMFBY has a guide slug but no approved artwork yet.
+    expect(SCHEME_SLUG_BY_NAME['PMFBY']).toBe('pmfby')
+    expect(SCHEME_IMAGES['pmfby']).toBeUndefined()
     expect(getSchemeImage('PMFBY')).toBe(FALLBACK_SCHEME_IMAGE)
+
+    // This seeded scheme has no slug or approved artwork yet.
     expect(getSchemeImage('Top Class Education Scheme for SC Students')).toBe(
       FALLBACK_SCHEME_IMAGE,
     )
-    expect(SCHEME_SLUG_BY_NAME['PMFBY']).toBeUndefined()
     expect(
       SCHEME_SLUG_BY_NAME['Top Class Education Scheme for SC Students'],
     ).toBeUndefined()
@@ -95,10 +98,10 @@ describe('schemeImages', () => {
     ).toBe(false)
   })
 
-  it('keeps the registry limited to the nine cleaned artwork files', () => {
+  it('keeps the image registry limited to the nine cleaned artwork files', () => {
     expect(Object.keys(SCHEME_IMAGES).sort()).toEqual([...ALL_SLUGS].sort())
     expect(Object.values(SCHEME_SLUG_BY_NAME).sort()).toEqual(
-      [...ALL_SLUGS].sort(),
+      [...ALL_SLUGS, 'pmfby'].sort(),
     )
   })
 

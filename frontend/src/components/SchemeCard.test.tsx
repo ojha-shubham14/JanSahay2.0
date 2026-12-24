@@ -72,17 +72,36 @@ describe('SchemeCard', () => {
     expect(card.queryByText(/show less/i)).not.toBeInTheDocument()
   })
 
+  it('links PMFBY to its slug guide while keeping the placeholder image', () => {
+    const { container } = render(
+      <SchemeCard program={makeProgram({ id: 7, name: 'PMFBY' })} />,
+    )
+    const card = within(container)
+
+    expect(card.getByRole('link', { name: 'Explore more' })).toHaveAttribute(
+      'href',
+      '/schemes/pmfby',
+    )
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      FALLBACK_SCHEME_IMAGE,
+    )
+  })
+
   it('falls back to the numeric route and placeholder image when a scheme has no slug', () => {
     const { container } = render(
       <SchemeCard
-        program={makeProgram({ id: 7, name: 'PMFBY' })}
+        program={makeProgram({
+          id: 8,
+          name: 'Top Class Education Scheme for SC Students',
+        })}
       />,
     )
     const card = within(container)
 
     expect(card.getByRole('link', { name: 'Explore more' })).toHaveAttribute(
       'href',
-      '/schemes/7',
+      '/schemes/8',
     )
     expect(container.querySelector('img')).toHaveAttribute(
       'src',

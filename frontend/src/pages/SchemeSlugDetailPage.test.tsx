@@ -272,7 +272,7 @@ describe('SchemeSlugDetailPage', () => {
     expect(print).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['pm-kisan', 'not-a-real-scheme'] as const)(
+  it.each(['krishi-bhagya', 'not-a-real-scheme'] as const)(
     'hides Download PDF and the print block when %s has no detail data',
     (slug) => {
       render(<SchemeSlugDetailPage slug={slug} />)
@@ -446,7 +446,7 @@ describe('SchemeSlugDetailPage', () => {
   })
 
   it('renders Details coming soon for a registered slug without content', () => {
-    render(<SchemeSlugDetailPage slug="pm-kisan" />)
+    render(<SchemeSlugDetailPage slug="krishi-bhagya" />)
 
     expect(
       screen.getByRole('heading', { name: 'Details coming soon' }),
