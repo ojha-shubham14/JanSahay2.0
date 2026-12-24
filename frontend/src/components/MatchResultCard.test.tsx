@@ -293,7 +293,7 @@ describe('MatchResultCard minimal result cards', () => {
     const { container } = renderCard(
       makeResult({
         program_id: 7,
-        program_name: 'PMFBY',
+        program_name: 'Top Class Education Scheme for SC Students',
         outcome: 'matches',
       }),
     )

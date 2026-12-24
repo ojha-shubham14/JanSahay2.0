@@ -3,14 +3,15 @@
  *
  * All nine cleaned artwork files are listed. They carry no burned-in scheme
  * name, so every entry declares `hasBurnedInName: false` and gets the visible
- * on-page label. `PMFBY` and `Top Class Education Scheme for SC Students`
- * have no approved artwork yet and fall back to the placeholder.
+ * on-page label. PMFBY has a guide slug but no approved artwork yet, and
+ * `Top Class Education Scheme for SC Students` has neither. Both fall back to
+ * the placeholder image.
  *
  * The five featured entries keep their 1-5 landing order; the other four are
  * registered for lookup only and stay out of the landing marquee.
  *
- * There is no backend slug: programs are seeded by name, so the map below is
- * the bridge between an API `program_name` and an image file.
+ * Programs are seeded by name, so the map below is the bridge between an API
+ * `program_name` and a slug or image file.
  */
 
 import fallbackImage from '../assets/schemes/fallback.svg'
@@ -55,6 +56,7 @@ export const SCHEME_SLUG_BY_NAME: Record<string, string> = {
     'central-sector-scholarship',
   'PM YASASVI Central Sector Scheme of Top Class Education in College for OBC, EBC and DNT Students':
     'pm-yasasvi',
+  'PMFBY': 'pmfby',
 }
 
 export const SCHEME_IMAGES: Record<string, SchemeImageEntry> = {

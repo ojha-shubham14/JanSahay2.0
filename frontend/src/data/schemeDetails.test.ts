@@ -3,11 +3,22 @@ import { describe, expect, it } from 'vitest'
 import { SCHEME_DETAILS, getSchemeDetail } from './schemeDetails'
 
 describe('schemeDetails', () => {
-  it('only has content for PM-Vidyalaxmi for now', () => {
-    expect(Object.keys(SCHEME_DETAILS)).toEqual(['pm-vidyalaxmi'])
-    expect(getSchemeDetail('pm-vidyalaxmi')).toBeDefined()
-    expect(getSchemeDetail('pm-kisan')).toBeUndefined()
-    expect(getSchemeDetail('pm-fasal-bima-yojana')).toBeUndefined()
+  it('has guides for PM-Vidyalaxmi and the eight added schemes', () => {
+    expect(Object.keys(SCHEME_DETAILS)).toEqual([
+      'pm-vidyalaxmi',
+      'pm-mudra-yojana',
+      'pm-svanidhi',
+      'pm-kisan',
+      'pmfby',
+      'kisan-credit-card',
+      'pm-vishwakarma',
+      'central-sector-scholarship',
+      'pm-yasasvi',
+    ])
+    for (const slug of Object.keys(SCHEME_DETAILS)) {
+      expect(getSchemeDetail(slug)).toBeDefined()
+    }
+    expect(getSchemeDetail('krishi-bhagya')).toBeUndefined()
   })
 
   it('stores the PM-Vidyalaxmi guide exactly as supplied', () => {
@@ -203,6 +214,89 @@ describe('schemeDetails', () => {
         ['Claim interest help (after the loan is paid out)', undefined],
         ['Complaints and help', undefined],
       ],
+    )
+  })
+
+  it.each([
+    'pm-mudra-yojana',
+    'pm-svanidhi',
+    'pm-kisan',
+    'pmfby',
+    'kisan-credit-card',
+    'pm-vishwakarma',
+    'central-sector-scholarship',
+    'pm-yasasvi',
+  ])('stores complete, verifiable guide content for %s', (slug) => {
+    const detail = getSchemeDetail(slug)
+    expect(detail).toBeDefined()
+    if (detail === undefined) {
+      return
+    }
+
+    expect(detail.name.trim()).not.toBe('')
+    expect(detail.intro.trim()).not.toBe('')
+    expect(detail.benefits.length).toBeGreaterThan(0)
+    expect(detail.eligibility.length).toBeGreaterThan(0)
+    expect(detail.documents.length).toBeGreaterThan(0)
+    expect(detail.applySteps.length).toBeGreaterThan(0)
+    expect(detail.faqs.length).toBeGreaterThan(0)
+    expect(detail.sources.length).toBeGreaterThan(0)
+    expect(detail.lastChecked).toBe('2026-12-24')
+
+    expect(detail.benefits.every((item) => item.trim() !== '')).toBe(true)
+    expect(detail.eligibility.every((item) => item.trim() !== '')).toBe(true)
+    for (const document of detail.documents) {
+      if (typeof document === 'string') {
+        expect(document.trim()).not.toBe('')
+      } else {
+        expect(document.title.trim()).not.toBe('')
+        expect(document.items.length).toBeGreaterThan(0)
+        expect(document.items.every((item) => item.trim() !== '')).toBe(true)
+      }
+    }
+    for (const group of detail.applySteps) {
+      expect(group.title.trim()).not.toBe('')
+      expect(group.steps.length).toBeGreaterThan(0)
+      expect(group.steps.every((step) => step.trim() !== '')).toBe(true)
+    }
+    for (const faq of detail.faqs) {
+      expect(faq.q.trim()).not.toBe('')
+      expect(faq.a.length).toBeGreaterThan(0)
+      expect(faq.a.every((answer) => answer.trim() !== '')).toBe(true)
+    }
+    for (const source of detail.sources) {
+      expect(source.label.trim()).not.toBe('')
+      expect(source.url).toMatch(/^https:\/\//)
+    }
+  })
+
+  it('keeps the key facts supplied for each added scheme', () => {
+    expect(getSchemeDetail('pm-mudra-yojana')?.benefits).toContain(
+      'Tarun Plus: Loans up to ₹20 lakhs for entrepreneurs who have successfully repaid previous loans under the Tarun category.',
+    )
+    expect(getSchemeDetail('pm-svanidhi')?.benefits).toContain(
+      'Subsequent loans of ₹20,000 and ₹50,000.',
+    )
+    expect(getSchemeDetail('pm-kisan')?.benefits).toEqual([
+      'Financial benefit of ₹6,000 per annum per family.',
+      'Three equal installments of ₹2,000 each.',
+      'Installments are paid every four months.',
+    ])
+    expect(getSchemeDetail('pm-kisan')?.exclusions?.length).toBe(11)
+    expect(getSchemeDetail('pmfby')?.benefits).toContain(
+      'Affordable Premiums: 2% for Kharif food and oilseed crops.',
+    )
+    expect(getSchemeDetail('kisan-credit-card')?.benefits).toContain(
+      'Credit available at a subsidized rate of 4% per annum.',
+    )
+    expect(getSchemeDetail('pm-vishwakarma')?.benefits).toContain(
+      'Toolkit Incentive: ₹15,000 grant.',
+    )
+    expect(getSchemeDetail('central-sector-scholarship')?.benefits).toContain(
+      '₹12,000 per annum at the Graduation level for the first three years.',
+    )
+    expect(getSchemeDetail('pm-yasasvi')?.colleges).toContain(
+      'NAAC A++ and A+ Accredited Institutions',
     )
   })
 })
