@@ -445,6 +445,44 @@ describe('SchemeSlugDetailPage', () => {
     expect(print.getByText('Full details on the portal')).toBeInTheDocument()
   })
 
+  it('shows the bank finder inside How to apply for PM-Vidyalaxmi', async () => {
+    const user = userEvent.setup()
+    render(<SchemeSlugDetailPage slug="pm-vidyalaxmi" />)
+
+    await user.click(screen.getByRole('button', { name: 'How to apply' }))
+    const applySection = sectionFor('How to apply')
+
+    expect(
+      within(applySection).getByRole('heading', {
+        level: 3,
+        name: 'Find a participating bank branch near you',
+      }),
+    ).toBeVisible()
+    expect(
+      within(applySection).getByRole('button', {
+        name: 'Find a bank near you',
+      }),
+    ).toBeVisible()
+  })
+
+  it('does not show the bank finder for other schemes or custom details', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(
+      <SchemeSlugDetailPage slug="pm-mudra-yojana" />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'How to apply' }))
+    expect(
+      screen.queryByRole('button', { name: 'Find a bank near you' }),
+    ).not.toBeInTheDocument()
+    unmount()
+
+    render(<SchemeGuide detail={customDetail} />)
+    expect(
+      screen.queryByRole('button', { name: 'Find a bank near you' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('renders Details coming soon for a registered slug without content', () => {
     render(<SchemeSlugDetailPage slug="krishi-bhagya" />)
 

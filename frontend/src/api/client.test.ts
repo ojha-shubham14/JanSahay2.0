@@ -9,6 +9,7 @@ import {
   getQuestions,
   messageFromBody,
   postMatch,
+  postNearbyBanks,
   toErrorMessage,
 } from './client'
 
@@ -378,5 +379,102 @@ describe('getProgramIdsByCategory', () => {
     ).catch((caught: unknown) => caught)
 
     expect(error).toBe(abortError)
+  })
+})
+
+describe('nearby bank requests', () => {
+  const nearbyBody = {
+    scheme_slug: 'pm-vidyalaxmi',
+    scheme_name: 'PM-Vidyalaxmi',
+    radius_meters: 10000,
+    branches: [],
+    source: { label: 'Official bank list', url: 'https://example.gov.in' },
+    disclaimer: 'Branches come from OpenStreetMap.',
+  }
+
+  it('posts coordinates in the JSON body, never the query string', async () => {
+    const fetchMock = stubFetch(() =>
+      Promise.resolve(responseWith(nearbyBody)),
+    )
+
+    await expect(
+      postNearbyBanks('pm-vidyalaxmi', 28.6315, 77.2167),
+    ).resolves.toEqual(nearbyBody)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(String(url)).toMatch(/\/banks\/nearby$/)
+    expect(String(url)).not.toContain('?')
+    expect(init).toMatchObject({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scheme_slug: 'pm-vidyalaxmi',
+        latitude: 28.6315,
+        longitude: 77.2167,
+      }),
+    })
+  })
+
+  it('sends optional radius and limit when supplied', async () => {
+    const fetchMock = stubFetch(() =>
+      Promise.resolve(responseWith(nearbyBody)),
+    )
+
+    await postNearbyBanks('pm-vidyalaxmi', 28.6315, 77.2167, {
+      radiusMeters: 5000,
+      limit: 3,
+    })
+
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init?.body).toBe(
+      JSON.stringify({
+        scheme_slug: 'pm-vidyalaxmi',
+        latitude: 28.6315,
+        longitude: 77.2167,
+        radius_meters: 5000,
+        limit: 3,
+      }),
+    )
+  })
+
+  it('rejects an unexpected nearby banks response shape', async () => {
+    stubFetch(() =>
+      Promise.resolve(responseWith({ ...nearbyBody, branches: 'nope' })),
+    )
+
+    await expect(
+      postNearbyBanks('pm-vidyalaxmi', 28.6315, 77.2167),
+    ).rejects.toThrow('The server returned an unexpected response.')
+  })
+
+  it('surfaces the server error when branch lookup is unavailable', async () => {
+    stubFetch(() =>
+      Promise.resolve(
+        responseWith(
+          {
+            error: {
+              code: 'bank_lookup_unavailable',
+              message: 'Could not look up nearby branches right now.',
+              fields: {},
+            },
+          },
+          { status: 503 },
+        ),
+      ),
+    )
+
+    const error = await postNearbyBanks(
+      'pm-vidyalaxmi',
+      28.6315,
+      77.2167,
+    ).catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(ApiRequestError)
+    expect(error).toMatchObject({
+      status: 503,
+      code: 'bank_lookup_unavailable',
+      message: 'Could not look up nearby branches right now.',
+    })
   })
 })

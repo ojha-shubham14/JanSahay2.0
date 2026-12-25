@@ -161,3 +161,36 @@ export interface MatchResponse {
   disclaimer: string
   results: MatchResult[]
 }
+
+/**
+ * Nearby bank branch types mirroring backend/app/schemas/bank.py.
+ */
+
+export type OsmElementType = 'node' | 'way' | 'relation'
+
+export interface BankBranch {
+  osm_type: OsmElementType
+  osm_id: number
+  bank_name: string
+  branch_name: string | null
+  address: string | null
+  opening_hours: string | null
+  latitude: number
+  longitude: number
+  distance_km: number
+  osm_url: string
+}
+
+export interface BankListSource {
+  label: string
+  url: string
+}
+
+export interface NearbyBanksResponse {
+  scheme_slug: string
+  scheme_name: string
+  radius_meters: number
+  branches: BankBranch[]
+  source: BankListSource
+  disclaimer: string
+}

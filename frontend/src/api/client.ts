@@ -1,6 +1,7 @@
 import type {
   CategoryGroup,
   MatchResponse,
+  NearbyBanksResponse,
   ProgramDetail,
   ProgramListItem,
   ProgramListResponse,
@@ -313,4 +314,49 @@ export async function postMatch(
     throw new Error('The server returned an unexpected response.')
   }
   return body as unknown as MatchResponse
+}
+
+export interface PostNearbyBanksOptions {
+  signal?: AbortSignal
+  radiusMeters?: number
+  limit?: number
+}
+
+export async function postNearbyBanks(
+  schemeSlug: string,
+  latitude: number,
+  longitude: number,
+  { signal, radiusMeters, limit }: PostNearbyBanksOptions = {},
+): Promise<NearbyBanksResponse> {
+  const payload: Record<string, unknown> = {
+    scheme_slug: schemeSlug,
+    latitude,
+    longitude,
+  }
+  if (radiusMeters !== undefined) {
+    payload.radius_meters = radiusMeters
+  }
+  if (limit !== undefined) {
+    payload.limit = limit
+  }
+  const body = await requestJson('/banks/nearby', {
+    method: 'POST',
+    body: payload,
+    signal,
+  })
+  if (
+    !isRecord(body) ||
+    typeof body.scheme_slug !== 'string' ||
+    typeof body.scheme_name !== 'string' ||
+    typeof body.radius_meters !== 'number' ||
+    !Array.isArray(body.branches) ||
+    !body.branches.every((branch) => isRecord(branch)) ||
+    !isRecord(body.source) ||
+    typeof body.source.label !== 'string' ||
+    typeof body.source.url !== 'string' ||
+    typeof body.disclaimer !== 'string'
+  ) {
+    throw new Error('The server returned an unexpected response.')
+  }
+  return body as unknown as NearbyBanksResponse
 }

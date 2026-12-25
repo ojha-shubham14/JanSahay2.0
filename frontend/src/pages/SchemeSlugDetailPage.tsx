@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 
 import { BackButton } from '../components/BackButton'
+import { BankFinder } from '../components/BankFinder'
 import { getSchemeDetail } from '../data/schemeDetails'
 import type { SchemeDetail, SchemeDocument } from '../data/schemeDetails'
 import { SCHEME_IMAGES } from '../data/schemeImages'
@@ -111,7 +112,13 @@ function PrintDocuments({ documents }: { documents: readonly SchemeDocument[] })
   )
 }
 
-export function SchemeGuide({ detail }: { detail: SchemeDetail }) {
+export function SchemeGuide({
+  detail,
+  schemeSlug,
+}: {
+  detail: SchemeDetail
+  schemeSlug?: string
+}) {
   const idPrefix = useId()
   const [openId, setOpenId] = useState<string | null>('about')
 
@@ -119,6 +126,11 @@ export function SchemeGuide({ detail }: { detail: SchemeDetail }) {
   const toggle = (name: string) => {
     setOpenId((current) => (current === name ? null : name))
   }
+  const checklist = detail.documents.flatMap((document) =>
+    typeof document === 'string'
+      ? [document]
+      : document.items.map((item) => `${document.title}: ${item}`),
+  )
 
   return (
     <div className="scheme-guide">
@@ -201,6 +213,13 @@ export function SchemeGuide({ detail }: { detail: SchemeDetail }) {
               <ItemList items={group.steps} />
             </div>
           ))}
+          {schemeSlug === 'pm-vidyalaxmi' && (
+            <BankFinder
+              schemeSlug={schemeSlug}
+              schemeName={detail.name}
+              checklist={checklist}
+            />
+          )}
         </GuideSection>
 
         <GuideSection
@@ -301,7 +320,7 @@ export function SchemeSlugDetailPage({ slug }: { slug: string }) {
     return (
       <div className="scheme-detail">
         <BackButton to="/schemes" label={dict.match.back} />
-        <SchemeGuide detail={detail} />
+        <SchemeGuide detail={detail} schemeSlug={slug} />
         <SchemePrintGuide detail={detail} />
       </div>
     )
