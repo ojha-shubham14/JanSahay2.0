@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import {
@@ -12,8 +12,8 @@ import {
 import type { MatchResult, Question } from '../api/types'
 import { BackButton } from '../components/BackButton'
 import { MatchResults } from '../components/MatchResults'
+import { MatchSkeleton } from '../components/MatchSkeleton'
 import { QuestionField } from '../components/QuestionField'
-import { SearchingOverlay } from '../components/SearchingOverlay'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 import { MatchFlowContext } from '../state/matchFlowContext'
 import type { MatchFlowContextValue } from '../state/matchFlowContext'
@@ -52,17 +52,16 @@ interface MappedValidation {
   formMessage: string | null
 }
 
-const SEARCH_MIN_MS = 2500
-const SEARCH_MIN_REDUCED_MS = 600
-/** Must match the search-overlay-out animation in match.css. */
-const OVERLAY_EXIT_MS = 180
+/** Minimum time the in-place skeleton stays visible for a fast response. */
+const SKELETON_MIN_MS = 600
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
+const PAGE_ONE_REQUIRED: ReadonlyArray<{
+  fieldKey: string
+  messageKey: 'genderRequired' | 'ageRequired'
+}> = [
+  { fieldKey: 'gender', messageKey: 'genderRequired' },
+  { fieldKey: 'age', messageKey: 'ageRequired' },
+]
 
 /* Clock reads live outside the component so render stays pure. */
 function searchStartTime(): number {
@@ -202,7 +201,7 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
   const [submitProblem, setSubmitProblem] = useState<SubmitProblem | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [searching, setSearching] = useState(false)
-  const [overlayLeaving, setOverlayLeaving] = useState(false)
+  const [searchError, setSearchError] = useState<string | null>(null)
   const [focusFieldKey, setFocusFieldKey] = useState<string | null>(null)
   const [focusRequest, setFocusRequest] = useState(0)
   // True only when this mount opened on results retained from earlier. A fresh
@@ -217,7 +216,6 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
   const searchTimerRef = useRef<number | null>(null)
   const searchResolveRef = useRef<(() => void) | null>(null)
-  const overlayExitTimerRef = useRef<number | null>(null)
 
   const split = splitQuestions(
     questionsState.status === 'ready' ? questionsState.questions : [],
@@ -252,7 +250,7 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
     }
   }, [reloadToken])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (view === 'results') {
       resultsHeadingRef.current?.focus()
     }
@@ -263,10 +261,6 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
       if (searchTimerRef.current !== null) {
         window.clearTimeout(searchTimerRef.current)
         searchTimerRef.current = null
-      }
-      if (overlayExitTimerRef.current !== null) {
-        window.clearTimeout(overlayExitTimerRef.current)
-        overlayExitTimerRef.current = null
       }
       searchResolveRef.current?.()
       searchResolveRef.current = null
@@ -305,15 +299,24 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
   }
 
   function goNext() {
-    const ageOnPage = currentQuestions.some(
-      (question) => question.field_key === 'age',
-    )
-    if (step === 1 && ageOnPage && (draft.age ?? '').trim() === '') {
-      setFieldErrors({ age: copy.errors.ageRequired })
-      setSubmitProblem(null)
-      setFocusFieldKey('age')
-      setFocusRequest((request) => request + 1)
-      return
+    if (step === 1) {
+      const missing: Record<string, string> = {}
+      for (const { fieldKey, messageKey } of PAGE_ONE_REQUIRED) {
+        const onPage = currentQuestions.some(
+          (question) => question.field_key === fieldKey,
+        )
+        if (onPage && (draft[fieldKey] ?? '').trim() === '') {
+          missing[fieldKey] = copy.errors[messageKey]
+        }
+      }
+      const firstMissing = Object.keys(missing)[0]
+      if (firstMissing !== undefined) {
+        setFieldErrors(missing)
+        setSubmitProblem(null)
+        setFocusFieldKey(firstMissing)
+        setFocusRequest((request) => request + 1)
+        return
+      }
     }
 
     if (!validateQuestions(currentQuestions)) {
@@ -345,9 +348,6 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
     }
 
     const startedAt = searchStartTime()
-    const minimum = prefersReducedMotion()
-      ? SEARCH_MIN_REDUCED_MS
-      : SEARCH_MIN_MS
     const { answers, errors } = buildAnswers(wizardQuestions, draft, copy)
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
@@ -365,12 +365,8 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
 
     inFlightRef.current = true
     setSubmitting(true)
-    if (overlayExitTimerRef.current !== null) {
-      window.clearTimeout(overlayExitTimerRef.current)
-      overlayExitTimerRef.current = null
-    }
-    setOverlayLeaving(false)
     setSearching(true)
+    setSearchError(null)
     setFieldErrors({})
     setSubmitProblem(null)
 
@@ -411,13 +407,12 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
             filterFailed = true
           } else {
             setSearching(false)
-            setOverlayLeaving(false)
             return
           }
         }
       }
 
-      const remaining = remainingSearchTime(startedAt, minimum)
+      const remaining = remainingSearchTime(startedAt, SKELETON_MIN_MS)
       if (remaining > 0) {
         await waitForRemaining(remaining)
       }
@@ -431,21 +426,11 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
       setResults(finalResponse)
       setView('results')
       setRestoredResults(false)
-      if (prefersReducedMotion()) {
-        setOverlayLeaving(false)
-      } else {
-        setOverlayLeaving(true)
-        overlayExitTimerRef.current = window.setTimeout(() => {
-          overlayExitTimerRef.current = null
-          setOverlayLeaving(false)
-        }, OVERLAY_EXIT_MS)
-      }
     } catch (error) {
       if (requestId !== requestIdRef.current || controller.signal.aborted) {
         return
       }
       setSearching(false)
-      setOverlayLeaving(false)
       if (error instanceof ApiRequestError && error.status === 422) {
         const mapped = mapValidationErrors(error.fields, wizardQuestions, copy)
         setFieldErrors(mapped.fieldErrors)
@@ -464,10 +449,8 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
         }
         return
       }
-      setSubmitProblem({
-        message: toErrorMessage(error),
-        canRetry: true,
-      })
+      setSubmitProblem(null)
+      setSearchError(toErrorMessage(error))
     } finally {
       if (requestId === requestIdRef.current) {
         inFlightRef.current = false
@@ -507,7 +490,10 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
             error={fieldErrors[question.field_key] ?? null}
             shouldFocus={focusFieldKey === question.field_key}
             position={questionPosition(split, question.field_key)}
-            isRequired={step === 1 && question.field_key === 'age'}
+            isRequired={
+              step === 1 &&
+              (question.field_key === 'gender' || question.field_key === 'age')
+            }
             focusRequest={focusRequest}
             onChange={handleAnswerChange}
           />
@@ -524,9 +510,10 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
         </p>
 
         {step === 1 &&
-          currentQuestions.some((question) => question.field_key === 'age') && (
-            <p className="wizard__required-hint">{copy.requiredHint}</p>
-          )}
+          currentQuestions.some(
+            (question) =>
+              question.field_key === 'gender' || question.field_key === 'age',
+          ) && <p className="wizard__required-hint">{copy.requiredHint}</p>}
 
         {submitProblem !== null && (
           <div className="match__error">
@@ -600,16 +587,12 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
 
   return (
     <div className="match">
-      <div
-        className="match__content"
-        inert={searching ? true : undefined}
-        aria-hidden={searching ? true : undefined}
-      >
+      <div className="match__content">
         <BackButton to="/schemes" label={copy.backToSchemes} />
 
         <h1 className="match__title">{copy.title}</h1>
 
-        {view === 'wizard' && (
+        {view === 'wizard' && !searching && searchError === null && (
           <p className="match__note">{dict.landing.englishNote}</p>
         )}
 
@@ -635,7 +618,22 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
         )}
 
         {questionsState.status === 'ready' &&
-          (view === 'results' && results !== null ? (
+          (searching ? (
+            <MatchSkeleton copy={copy} />
+          ) : searchError !== null ? (
+            <div className="match-results match-results--error">
+              <div className="match__error">
+                <p role="alert">{searchError}</p>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => void submitAnswers()}
+                >
+                  {copy.retry}
+                </button>
+              </div>
+            </div>
+          ) : view === 'results' && results !== null ? (
             <>
               {filterUnavailable && (
                 <p className="match__note" role="status">
@@ -656,13 +654,6 @@ function MatchPageBody({ flow }: { flow: MatchFlowContextValue }) {
             renderWizard()
           ))}
       </div>
-
-      {(searching || overlayLeaving) && (
-        <SearchingOverlay
-          message={copy.searchingMessage}
-          leaving={overlayLeaving && !searching}
-        />
-      )}
     </div>
   )
 }

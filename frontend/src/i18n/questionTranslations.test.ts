@@ -13,6 +13,7 @@ import {
 import type { TranslatedLanguage } from './questionTranslations'
 
 const FIELD_KEYS = [
+  'gender',
   'age',
   'annual_family_income',
   'state',
@@ -64,6 +65,7 @@ const STATE_CODES = [
 ] as const
 
 const OPTION_VALUES: Record<string, string[]> = {
+  gender: ['male', 'female', 'other'],
   state: [...STATE_CODES],
   business_sector: [
     'manufacturing',
@@ -139,7 +141,7 @@ function stringsOf(value: unknown): string[] {
 }
 
 describe('question translation completeness', () => {
-  it('defines all nine field keys in every translated language', () => {
+  it('defines all ten field keys in every translated language', () => {
     for (const code of TRANSLATED_CODES) {
       expect(Object.keys(QUESTION_TRANSLATIONS[code]).sort(), code).toEqual(
         [...FIELD_KEYS].sort(),

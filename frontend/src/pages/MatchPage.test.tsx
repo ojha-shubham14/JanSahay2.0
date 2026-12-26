@@ -363,7 +363,7 @@ describe('MatchPage form', () => {
     expect(matchCalls(fetchMock)).toBe(0)
   })
 
-  it('submits once when the form is submitted twice quickly', async () => {
+  it('submits once and hands off to the skeleton when the form is submitted twice quickly', async () => {
     let resolveMatch: (response: Response) => void = () => {}
     const pending = new Promise<Response>((resolve) => {
       resolveMatch = resolve
@@ -390,10 +390,8 @@ describe('MatchPage form', () => {
     fireEvent.submit(form as HTMLFormElement)
 
     expect(matchCalls(fetchMock)).toBe(1)
-    const busyButton = form?.querySelector('button[type="submit"]')
-    expect(busyButton).not.toBeNull()
-    expect(busyButton).toBeDisabled()
-    expect(busyButton).toHaveTextContent(MATCH_COPY.submitting)
+    expect(document.querySelector('.match-skeleton')).not.toBeNull()
+    expect(document.querySelector('.match-form')).toBeNull()
 
     await act(async () => {
       resolveMatch(jsonResponse(emptyResponse()))

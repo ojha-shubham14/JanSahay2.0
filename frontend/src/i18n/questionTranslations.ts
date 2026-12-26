@@ -252,6 +252,15 @@ export const QUESTION_TRANSLATIONS: Record<
   Record<string, QuestionTextTranslation>
 > = {
   hi: {
+    gender: {
+      label: 'आपका लिंग क्या है?',
+      why_we_ask: 'हम इसे लिंग से जुड़े किसी भी दर्ज नियम से मिलाते हैं।',
+      options: {
+        male: 'पुरुष',
+        female: 'महिला',
+        other: 'अन्य',
+      },
+    },
     age: {
       label: 'आपकी आयु क्या है?',
       why_we_ask: 'कई योजनाओं में न्यूनतम और अधिकतम आयु होती है।',
@@ -324,6 +333,16 @@ export const QUESTION_TRANSLATIONS: Record<
     },
   },
   kn: {
+    gender: {
+      label: 'ನಿಮ್ಮ ಲಿಂಗ ಯಾವುದು?',
+      why_we_ask:
+        'ಲಿಂಗದ ಬಗ್ಗೆ ದಾಖಲಾದ ಯಾವುದೇ ನಿಯಮದೊಂದಿಗೆ ನಾವು ಇದನ್ನು ಹೋಲಿಸುತ್ತೇವೆ.',
+      options: {
+        male: 'ಪುರುಷ',
+        female: 'ಮಹಿಳೆ',
+        other: 'ಇತರ',
+      },
+    },
     age: {
       label: 'ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು?',
       why_we_ask: 'ಹಲವು ಯೋಜನೆಗಳಲ್ಲಿ ಕನಿಷ್ಠ ಮತ್ತು ಗರಿಷ್ಠ ವಯಸ್ಸು ಇರುತ್ತದೆ.',
@@ -400,6 +419,16 @@ export const QUESTION_TRANSLATIONS: Record<
     },
   },
   ta: {
+    gender: {
+      label: 'உங்கள் பாலினம் என்ன?',
+      why_we_ask:
+        'பாலினம் பற்றிய பதிவுசெய்யப்பட்ட ஏதேனும் விதியுடன் இதை ஒப்பிடுகிறோம்.',
+      options: {
+        male: 'ஆண்',
+        female: 'பெண்',
+        other: 'மற்றவை',
+      },
+    },
     age: {
       label: 'உங்கள் வயது என்ன?',
       why_we_ask: 'பல திட்டங்களில் குறைந்தபட்ச மற்றும் அதிகபட்ச வயது உள்ளது.',
@@ -478,6 +507,16 @@ export const QUESTION_TRANSLATIONS: Record<
     },
   },
   te: {
+    gender: {
+      label: 'మీ లింగం ఏమిటి?',
+      why_we_ask:
+        'లింగానికి సంబంధించిన నమోదు చేసిన ఏ నియమంతోనైనా మేము దీన్ని పోలుస్తాము.',
+      options: {
+        male: 'పురుషుడు',
+        female: 'స్త్రీ',
+        other: 'ఇతర',
+      },
+    },
     age: {
       label: 'మీ వయస్సు ఎంత?',
       why_we_ask:
