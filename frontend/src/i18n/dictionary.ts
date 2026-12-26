@@ -352,6 +352,7 @@ const hi: Dictionary = {
       exclusion: 'बहिष्करण',
     },
     errors: {
+      genderRequired: 'कृपया अपना लिंग चुनें।',
       ageRequired: 'कृपया अपनी आयु दर्ज करें।',
       numberFormat: 'संख्या में केवल अंक लिखें।',
       numberTooLarge: 'छोटी संख्या लिखें।',
@@ -531,6 +532,7 @@ const kn: Dictionary = {
       exclusion: 'ಹೊರಗಿಡುವಿಕೆ',
     },
     errors: {
+      genderRequired: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಲಿಂಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
       ageRequired: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ವಯಸ್ಸನ್ನು ನಮೂದಿಸಿ.',
       numberFormat: 'ಸಂಖ್ಯೆಯಲ್ಲಿ ಅಂಕಿಗಳನ್ನು ಮಾತ್ರ ಬರೆಯಿರಿ.',
       numberTooLarge: 'ಚಿಕ್ಕ ಸಂಖ್ಯೆಯನ್ನು ಬರೆಯಿರಿ.',
@@ -710,6 +712,7 @@ const ta: Dictionary = {
       exclusion: 'விலக்கு',
     },
     errors: {
+      genderRequired: 'உங்கள் பாலினத்தைத் தேர்ந்தெடுக்கவும்.',
       ageRequired: 'உங்கள் வயதை உள்ளிடவும்.',
       numberFormat: 'எண்ணில் இலக்கங்களை மட்டும் உள்ளிடவும்.',
       numberTooLarge: 'சிறிய எண்ணை உள்ளிடவும்.',
@@ -889,6 +892,7 @@ const te: Dictionary = {
       exclusion: 'మినహాయింపు',
     },
     errors: {
+      genderRequired: 'దయచేసి మీ లింగాన్ని ఎంచుకోండి.',
       ageRequired: 'దయచేసి మీ వయస్సును నమోదు చేయండి.',
       numberFormat: 'సంఖ్యలో అంకెలు మాత్రమే నమోదు చేయండి.',
       numberTooLarge: 'చిన్న సంఖ్యను నమోదు చేయండి.',

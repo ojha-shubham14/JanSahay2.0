@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { MatchResponse, Question } from '../api/types'
+import type { MatchResponse, MatchResult, Question } from '../api/types'
 
 import { MatchPage } from './MatchPage'
 import { MATCH_COPY } from './matchCopy'
@@ -18,6 +18,25 @@ const ageQuestion: Question = {
   help_text: null,
   depends_on_key: null,
   depends_on_value: null,
+}
+
+function matchResult(): MatchResult {
+  return {
+    program_id: 1,
+    program_name: 'Scheme One',
+    program_status: 'draft',
+    outcome: 'matches',
+    outcome_label: 'Match with recorded draft rules',
+    category: { id: 1, code: 'education', name: 'Education' },
+    reason: 'Checked 1 recorded draft rule(s).',
+    rules_checked: 1,
+    rule_results: [],
+    unanswered_question_codes: [],
+  }
+}
+
+function responseWithMatch(): MatchResponse {
+  return { disclaimer: 'Draft comparison only.', results: [matchResult()] }
 }
 
 function emptyResponse(): MatchResponse {
@@ -75,6 +94,10 @@ async function openReview() {
   return view
 }
 
+function skeleton(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.match-results--loading')
+}
+
 function searchingStatus(): HTMLElement | null {
   return (
     screen
@@ -121,57 +144,48 @@ afterEach(() => {
   window.sessionStorage.clear()
 })
 
-describe('MatchPage searching overlay', () => {
-  it('shows the overlay and holds a fast result for 2500 ms', async () => {
-    installFetch(() => Promise.resolve(jsonResponse(emptyResponse())))
+describe('MatchPage skeleton handoff', () => {
+  it('shows skeleton cards in place and holds a fast result for 600 ms', async () => {
+    installFetch(() => Promise.resolve(jsonResponse(responseWithMatch())))
     await openReview()
     vi.useFakeTimers()
     const hrefBefore = window.location.href
 
     await clickSeeResults()
 
-    const status = searchingStatus()
-    expect(status).not.toBeNull()
-    expect(status).toHaveAttribute('role', 'status')
-    expect(status).toHaveAttribute('aria-live', 'polite')
-    expect(status).toHaveFocus()
-    expect(document.querySelector('.match__content')).toHaveAttribute('inert')
-    expect(document.querySelector('.match__content')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    )
-
-    advance(2499)
-    await flush()
+    const loading = skeleton()
+    expect(loading).not.toBeNull()
+    expect(loading?.querySelectorAll('.match-skeleton__card')).toHaveLength(3)
     expect(searchingStatus()).not.toBeNull()
+    expect(searchingStatus()).toHaveTextContent(MATCH_COPY.searchingMessage)
+    expect(document.querySelector('.search-overlay')).toBeNull()
+    expect(document.querySelector('.match-form')).toBeNull()
+    const content = document.querySelector('.match__content')
+    expect(content).not.toHaveAttribute('inert')
+    expect(content).not.toHaveAttribute('aria-hidden')
+
+    advance(599)
+    await flush()
+    expect(skeleton()).not.toBeNull()
     expect(resultsHeading()).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { level: 4, name: 'Scheme One' }),
+    ).not.toBeInTheDocument()
 
     advance(1)
     await flush()
+    expect(skeleton()).toBeNull()
     expect(resultsHeading()).toBeInTheDocument()
-    // The results are already mounted and interactive while the overlay fades.
-    const leaving = document.querySelector('.search-overlay--leaving')
-    expect(leaving).not.toBeNull()
-    expect(leaving).toHaveTextContent(MATCH_COPY.searchingMessage)
-    expect(document.querySelector('.match__content')).not.toHaveAttribute('inert')
-    expect(document.querySelector('.match__content')).not.toHaveAttribute(
-      'aria-hidden',
-    )
-
-    advance(179)
-    await flush()
-    expect(searchingStatus()).not.toBeNull()
-
-    advance(1)
-    await flush()
-    expect(searchingStatus()).toBeNull()
-    expect(resultsHeading()).toBeInTheDocument()
+    expect(resultsHeading()).toHaveFocus()
+    expect(
+      screen.getByRole('heading', { level: 4, name: 'Scheme One' }),
+    ).toBeInTheDocument()
     expect(window.location.href).toBe(hrefBefore)
     expect(window.localStorage.length).toBe(0)
     expect(window.sessionStorage.length).toBe(0)
   })
 
-  it('shows results immediately when the API takes longer than 2500 ms', async () => {
+  it('keeps the skeleton until a slow response arrives, then hands off without extra wait', async () => {
     let resolveMatch: (response: Response) => void = () => undefined
     const pending = new Promise<Response>((resolve) => {
       resolveMatch = resolve
@@ -181,77 +195,109 @@ describe('MatchPage searching overlay', () => {
     vi.useFakeTimers()
 
     await clickSeeResults()
-    expect(searchingStatus()).not.toBeNull()
+    expect(skeleton()).not.toBeNull()
 
     advance(3000)
     await flush()
-    expect(searchingStatus()).not.toBeNull()
+    expect(skeleton()).not.toBeNull()
     expect(resultsHeading()).not.toBeInTheDocument()
 
     await act(async () => {
-      resolveMatch(jsonResponse(emptyResponse()))
+      resolveMatch(jsonResponse(responseWithMatch()))
       await Promise.resolve()
       await Promise.resolve()
     })
-
-    expect(searchingStatus()).not.toBeNull()
-    expect(resultsHeading()).toBeInTheDocument()
-    expect(document.querySelector('.search-overlay--leaving')).not.toBeNull()
-
-    advance(180)
     await flush()
-    expect(searchingStatus()).toBeNull()
+
+    expect(skeleton()).toBeNull()
     expect(resultsHeading()).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 4, name: 'Scheme One' }),
+    ).toBeInTheDocument()
   })
 
-  it('removes the overlay immediately when the request fails', async () => {
-    installFetch(() => Promise.reject(new TypeError('Failed to fetch')))
+  it('replaces the skeleton with an error and Retry when the request fails', async () => {
+    let calls = 0
+    installFetch(() => {
+      calls += 1
+      return calls === 1
+        ? Promise.reject(new TypeError('Failed to fetch'))
+        : Promise.resolve(jsonResponse(emptyResponse()))
+    })
     await openReview()
     vi.useFakeTimers()
 
     await clickSeeResults()
 
-    expect(searchingStatus()).toBeNull()
-    expect(document.querySelector('.search-overlay--leaving')).toBeNull()
-    expect(
-      screen.getByText(
-        'Could not reach the server. Check that the backend is running.',
-      ),
-    ).toBeInTheDocument()
+    expect(skeleton()).toBeNull()
+    expect(document.querySelector('.match-results--error')).not.toBeNull()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not reach the server. Check that the backend is running.',
+    )
+    expect(resultsHeading()).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: MATCH_COPY.retry }),
+    )
+    await flush()
+    expect(skeleton()).not.toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    advance(600)
+    await flush()
+    expect(skeleton()).toBeNull()
+    expect(resultsHeading()).toBeInTheDocument()
+    expect(screen.getByText(MATCH_COPY.noResults)).toBeInTheDocument()
   })
 
-  it('uses a 600 ms minimum when reduced motion is requested', async () => {
-    stubReducedMotion(true)
+  it('shows the empty state after the skeleton when no programs are returned', async () => {
     installFetch(() => Promise.resolve(jsonResponse(emptyResponse())))
     await openReview()
     vi.useFakeTimers()
 
     await clickSeeResults()
+    expect(skeleton()).not.toBeNull()
+
+    advance(600)
+    await flush()
+    expect(skeleton()).toBeNull()
+    expect(resultsHeading()).toBeInTheDocument()
+    expect(screen.getByText(MATCH_COPY.noResults)).toBeInTheDocument()
+  })
+
+  it('swaps simply under reduced motion with no stagger or entrance class', async () => {
+    stubReducedMotion(true)
+    installFetch(() => Promise.resolve(jsonResponse(responseWithMatch())))
+    await openReview()
+    vi.useFakeTimers()
+
+    await clickSeeResults()
+    expect(skeleton()).not.toBeNull()
 
     advance(599)
     await flush()
-    expect(searchingStatus()).not.toBeNull()
+    expect(skeleton()).not.toBeNull()
     expect(resultsHeading()).not.toBeInTheDocument()
 
     advance(1)
     await flush()
-    expect(searchingStatus()).toBeNull()
+    expect(skeleton()).toBeNull()
     expect(resultsHeading()).toBeInTheDocument()
-    expect(document.querySelector('.search-overlay--leaving')).toBeNull()
+    const card = document.querySelector('.match-card')
+    expect(card).not.toBeNull()
+    expect(card).not.toHaveClass('match-card--enter')
+    expect(document.querySelector('.match-results--reduced')).not.toBeNull()
   })
 
-  it('ignores repeat submits while the overlay is showing', async () => {
-    let resolveMatch: (response: Response) => void = () => undefined
-    const pending = new Promise<Response>((resolve) => {
-      resolveMatch = resolve
-    })
+  it('sends one request when the review form is submitted twice quickly', async () => {
+    const pending = new Promise<Response>(() => {})
     const fetchMock = installFetch(() => pending)
     const { container } = await openReview()
     vi.useFakeTimers()
 
-    await clickSeeResults()
     const form = container.querySelector('form')
     expect(form).not.toBeNull()
+    fireEvent.submit(form as HTMLFormElement)
     fireEvent.submit(form as HTMLFormElement)
     await flush()
 
@@ -260,12 +306,8 @@ describe('MatchPage searching overlay', () => {
         String(input).includes('/match'),
       ),
     ).toHaveLength(1)
-
-    await act(async () => {
-      resolveMatch(jsonResponse(emptyResponse()))
-      await Promise.resolve()
-      await Promise.resolve()
-    })
+    expect(skeleton()).not.toBeNull()
+    expect(container.querySelector('form')).toBeNull()
   })
 
   it('clears its timer when the page unmounts', async () => {

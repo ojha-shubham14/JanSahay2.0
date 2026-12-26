@@ -152,15 +152,15 @@ describe('matched result card styles', () => {
     expect(body).toMatch(
       /\.match-card--matched\s*\{[^}]*max-width:\s*none/,
     )
-    // Settled matched images bleed to the card edges, stay 3:4 and cap at 360px.
+    // Matched images bleed to the card edges, stay 3:4 and cap at 360px.
     expect(body).toMatch(
-      /\.match-group--matches \.match-card--matched:not\(\.match-card--ring\) \.match-card__image\s*\{[^}]*width:\s*calc\(100% \+ var\(--card-pad\) \+ var\(--card-pad\)\)/,
+      /\.match-group--matches \.match-card--matched \.match-card__image\s*\{[^}]*width:\s*calc\(100% \+ var\(--card-pad\) \+ var\(--card-pad\)\)/,
     )
     expect(body).toMatch(
-      /\.match-group--matches \.match-card--matched:not\(\.match-card--ring\) \.match-card__image\s*\{[^}]*margin:\s*calc\(-1 \* var\(--card-pad\)\) calc\(-1 \* var\(--card-pad\)\) 0/,
+      /\.match-group--matches \.match-card--matched \.match-card__image\s*\{[^}]*margin:\s*calc\(-1 \* var\(--card-pad\)\) calc\(-1 \* var\(--card-pad\)\) 0/,
     )
     expect(body).toMatch(
-      /\.match-group--matches \.match-card--matched:not\(\.match-card--ring\) \.match-card__image\s*\{[^}]*max-height:\s*var\(--match-card-image-max-height\)/,
+      /\.match-group--matches \.match-card--matched \.match-card__image\s*\{[^}]*max-height:\s*var\(--match-card-image-max-height\)/,
     )
     const cta = ruleBody('.match-card__explore')
     expect(cta).toMatch(/min-height:\s*44px/)
@@ -236,26 +236,4 @@ describe('matched result card styles', () => {
     ).toBe(true)
   })
 
-  it('fades the searching overlay out over the revealed results', () => {
-    const overlay = ruleBody('.search-overlay')
-    const leaving = ruleBody('.search-overlay--leaving')
-    expect(overlay).toMatch(/animation:\s*search-overlay-in\s+180ms/)
-    expect(leaving).toMatch(/animation:\s*search-overlay-out\s+180ms/)
-    expect(leaving).toMatch(/pointer-events:\s*none/)
-
-    const keyframes =
-      /@keyframes search-overlay-out\s*\{([\s\S]*?)\n\}/.exec(matchCss)?.[1] ??
-      ''
-    expect(keyframes).toMatch(/from\s*\{[^}]*opacity:\s*1/)
-    expect(keyframes).toMatch(/to\s*\{[^}]*opacity:\s*0/)
-  })
-
-  it('disables the overlay exit animation under reduced motion', () => {
-    const reduced = mediaBodies('prefers-reduced-motion: reduce')
-    expect(
-      reduced.some((body) =>
-        /\.search-overlay--leaving\s*\{[^}]*animation:\s*none/.test(body),
-      ),
-    ).toBe(true)
-  })
 })

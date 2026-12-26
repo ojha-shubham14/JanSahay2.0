@@ -110,29 +110,41 @@ QUALITY_INSTITUTION_RULE_DESCRIPTION = (
 
 QUESTION_SEEDS: list[tuple[str, str, str, str, int]] = [
     (
+        "gender",
+        "single_choice",
+        "What is your gender?",
+        "We compare this with any recorded rule about gender.",
+        1,
+    ),
+    (
         "age",
         "number",
         "What is your age?",
         "Many schemes have a minimum and maximum age.",
-        1,
+        2,
     ),
     (
         "annual_family_income",
         "number",
         "What is your total annual family income (in rupees)?",
         "Many schemes are only for families below an income limit.",
-        2,
+        3,
     ),
     (
         "state",
         "single_choice",
         "Which state or union territory do you live in?",
         "Some schemes are only available in certain states.",
-        3,
+        4,
     ),
 ]
 
 QUESTION_OPTIONS: dict[str, list[dict[str, str]]] = {
+    "gender": [
+        {"value": "male", "label": "Male"},
+        {"value": "female", "label": "Female"},
+        {"value": "other", "label": "Other"},
+    ],
     "state": STATE_OPTIONS,
     "business_sector": [
         {"value": "manufacturing", "label": "Manufacturing"},
@@ -1879,6 +1891,27 @@ def seed_category_groups(session: Session) -> tuple[int, int, int]:
     return inserted, skipped, assigned
 
 
+def update_common_question_order(session: Session) -> int:
+    """Keep existing common questions in the seeded display order."""
+    updated = 0
+    for (
+        field_key,
+        _answer_type,
+        _label,
+        _why_we_ask,
+        display_order,
+    ) in QUESTION_SEEDS:
+        question = session.scalar(
+            select(Question).where(Question.field_key == field_key)
+        )
+        if question is not None and question.display_order != display_order:
+            question.display_order = display_order
+            updated += 1
+    if updated:
+        session.flush()
+    return updated
+
+
 def update_business_sector_option(session: Session) -> int:
     """Append the street_vending option to an existing row; return 1 if changed."""
     question = session.scalar(
@@ -2130,6 +2163,7 @@ def main() -> None:
                     groups_assigned,
                 ) = seed_category_groups(session)
                 counts["questions"] = seed_questions(session)
+                question_order_updated = update_common_question_order(session)
                 questions_updated = update_business_sector_option(session)
                 counts["programs"] = seed_programs(session)
                 counts["program_sources"] = seed_program_sources(session)
@@ -2161,7 +2195,8 @@ def main() -> None:
         if table == "questions":
             print(
                 f"{table}: inserted {inserted}, skipped {skipped}, "
-                f"updated {questions_updated}"
+                f"updated {questions_updated}, "
+                f"reordered {question_order_updated}"
             )
         else:
             print(f"{table}: inserted {inserted}, skipped {skipped}")

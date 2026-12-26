@@ -25,6 +25,9 @@ html[data-theme='evening'] {
   --color-line: #6E4A68;
   --color-line-strong: #B07BA6;
   --color-muted: #D8B8C7;
+  --color-question-card: #3A243D;
+  --color-pill-selected: #FF7597;
+  --color-pill-selected-ink: #2B1B2E;
 
   --color-accent: #FF7597;
   --color-accent-strong: #FF94B2;
@@ -75,6 +78,9 @@ html[data-theme='dark'] {
   --color-line: #4A3650;
   --color-line-strong: #8C6A95;
   --color-muted: #CDB8CB;
+  --color-question-card: #1D1521;
+  --color-pill-selected: #FF4D8D;
+  --color-pill-selected-ink: #120D14;
 
   --color-accent: #FF4D8D;
   --color-accent-strong: #FF80AE;
@@ -232,6 +238,7 @@ html[data-theme='dark'] {
   .schemes__intro,
   .match-field,
   .match-field__input,
+  .match-option,
   .match-card,
   .match-results__reveal,
   .wizard-review__group,

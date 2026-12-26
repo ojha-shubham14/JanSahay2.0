@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -235,16 +235,17 @@ describe.each(TRANSLATED_CODES)(
       expect(screen.getByText(social.why_we_ask ?? '')).toBeInTheDocument()
       expect(screen.getByRole('option', { name: general }))
         .toBeInTheDocument()
-      expect(screen.getByLabelText(admitted.label)).toBeInTheDocument()
+      const admittedGroup = screen.getByRole('group', {
+        name: admitted.label,
+      })
+      expect(admittedGroup).toBeInTheDocument()
       expect(screen.getByText(admitted.why_we_ask ?? '')).toBeInTheDocument()
-      expect(screen.getByRole('option', { name: admittedYes }))
-        .toBeInTheDocument()
+      expect(
+        within(admittedGroup).getByRole('radio', { name: admittedYes }),
+      ).toBeInTheDocument()
 
       await user.selectOptions(screen.getByLabelText(social.label), 'general')
-      await user.selectOptions(
-        screen.getByLabelText(admitted.label),
-        'yes',
-      )
+      await user.click(screen.getByRole('radio', { name: admittedYes }))
       await user.click(screen.getByRole('button', { name: dict.match.next }))
 
       // Review: translated labels and translated option text, raw values kept.

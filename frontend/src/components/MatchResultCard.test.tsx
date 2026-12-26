@@ -304,7 +304,7 @@ describe('MatchResultCard minimal result cards', () => {
   })
 })
 
-describe('MatchResultCard card variants and ring state', () => {
+describe('MatchResultCard card variants and stagger state', () => {
   it('keeps matched cards non-interactive with one Explore more link and no name link', () => {
     const copy = DICTIONARIES.en.match
     const { container } = renderCard(
@@ -345,50 +345,11 @@ describe('MatchResultCard card variants and ring state', () => {
     },
   )
 
-  it.each(['ring', 'settle', 'restoring'] as const)(
-    'keeps Explore more disabled and out of the tab order during the %s phase',
-    async (phase) => {
-      const user = userEvent.setup()
-      const copy = DICTIONARIES.en.match
-      const { container } = render(
-        <MatchResultCard
-          result={makeResult({ program_name: 'PM-KISAN' })}
-          copy={copy}
-          ring={{
-            index: 0,
-            total: 1,
-            phase,
-            extra: false,
-            reducedMotion: false,
-          }}
-        />,
-      )
-      const cta = within(cardOf(container)).getByRole('link', {
-        name: copy.exploreMore,
-      })
-
-      expect(cta).toHaveAttribute('aria-disabled', 'true')
-      expect(cta).toHaveAttribute('tabindex', '-1')
-      await user.click(cta)
-      expect(window.location.pathname).toBe('/')
-    },
-  )
-
-  it('enables Explore more once the ring is done', async () => {
+  it('keeps matched Explore more enabled as soon as the card renders', async () => {
     const user = userEvent.setup()
     const copy = DICTIONARIES.en.match
-    const { container } = render(
-      <MatchResultCard
-        result={makeResult({ program_name: 'PM-KISAN' })}
-        copy={copy}
-        ring={{
-          index: 0,
-          total: 1,
-          phase: 'done',
-          extra: false,
-          reducedMotion: false,
-        }}
-      />,
+    const { container } = renderCard(
+      makeResult({ program_name: 'PM-KISAN' }),
     )
     const cta = within(cardOf(container)).getByRole('link', {
       name: copy.exploreMore,
@@ -422,27 +383,5 @@ describe('MatchResultCard card variants and ring state', () => {
     expect(
       cardOf(capped.container).style.getPropertyValue('--enter-index'),
     ).toBe('8')
-  })
-
-  it('keeps the ring --i and --n variables alongside --enter-index', () => {
-    const { container } = render(
-      <MatchResultCard
-        result={makeResult({ program_name: 'PM-KISAN' })}
-        copy={DICTIONARIES.en.match}
-        enterIndex={2}
-        ring={{
-          index: 1,
-          total: 4,
-          phase: 'ring',
-          extra: false,
-          reducedMotion: false,
-        }}
-      />,
-    )
-    const card = cardOf(container)
-
-    expect(card.style.getPropertyValue('--i')).toBe('1')
-    expect(card.style.getPropertyValue('--n')).toBe('4')
-    expect(card.style.getPropertyValue('--enter-index')).toBe('2')
   })
 })

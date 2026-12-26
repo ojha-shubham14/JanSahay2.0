@@ -14,6 +14,12 @@
   --color-ink: var(--text-main);
   --color-muted: #61432E;
 
+  /* Question cards sit above the warm page as crisp white sheets. */
+  --color-question-card: #FFFFFF;
+  /* Selected option pills use coffee brown with light ink. */
+  --color-pill-selected: #61432E;
+  --color-pill-selected-ink: #FFFFFF;
+
   /*
    * Caramel is the filled accent; hover steps to Soft Cream so filled
    * controls and matched-card Explore stay distinct from Warm Tan fills.
@@ -149,6 +155,7 @@
     .landing__select,
     .match-field,
     .match-field__input,
+    .match-option,
     .match-card,
     .schemes__intro,
     .variant,

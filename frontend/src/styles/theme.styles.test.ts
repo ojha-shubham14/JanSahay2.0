@@ -442,6 +442,72 @@ describe('theme tokens', () => {
     expect(token(dark, '--cursor-trail')).toBe('rgba(255, 153, 190, 0.35)')
   })
 
+  it('defines a question card surface and selected-pill pair in every theme', () => {
+    const root = ruleBody(indexCss, '@theme static')
+    expect(token(root, '--color-question-card')).toBe('#FFFFFF')
+    expect(token(root, '--color-pill-selected')).toBe('#61432E')
+    expect(token(root, '--color-pill-selected-ink')).toBe('#FFFFFF')
+
+    const evening = ruleBody(themeCss, "html[data-theme='evening']")
+    expect(token(evening, '--color-question-card')).toBe('#3A243D')
+    expect(token(evening, '--color-pill-selected')).toBe('#FF7597')
+    expect(token(evening, '--color-pill-selected-ink')).toBe('#2B1B2E')
+
+    const dark = ruleBody(themeCss, "html[data-theme='dark']")
+    expect(token(dark, '--color-question-card')).toBe('#1D1521')
+    expect(token(dark, '--color-pill-selected')).toBe('#FF4D8D')
+    expect(token(dark, '--color-pill-selected-ink')).toBe('#120D14')
+
+    const themes: ThemeName[] = ['light', 'evening', 'dark']
+    for (const theme of themes) {
+      const card = themeColor('--color-question-card', theme)
+      const page = themeColor('--color-page', theme)
+      expect(card, `${theme} question card vs page`).not.toBe(page)
+      expectContrast(
+        `${theme} ink on question card`,
+        themeColor('--color-ink', theme),
+        card,
+        4.5,
+      )
+      expectContrast(
+        `${theme} muted on question card`,
+        themeColor('--color-muted', theme),
+        card,
+        4.5,
+      )
+      expectContrast(
+        `${theme} unselected pill border on question card`,
+        themeColor('--color-field-border', theme),
+        card,
+        3,
+      )
+      expectContrast(
+        `${theme} unselected pill hover text`,
+        themeColor('--color-ink', theme),
+        themeColor('--color-accent-soft-hover', theme),
+        4.5,
+      )
+      expectContrast(
+        `${theme} unselected pill hover border`,
+        themeColor('--color-field-border-hover', theme),
+        themeColor('--color-accent-soft-hover', theme),
+        3,
+      )
+      expectContrast(
+        `${theme} selected pill text`,
+        themeColor('--color-pill-selected-ink', theme),
+        themeColor('--color-pill-selected', theme),
+        4.5,
+      )
+      expectContrast(
+        `${theme} selected pill vs question card`,
+        themeColor('--color-pill-selected', theme),
+        card,
+        3,
+      )
+    }
+  })
+
   it('removes the old dark theme palette and follows theme tokens in the carousel', () => {
     expect(themeCss).not.toMatch(/#0b0a12|#15121f|#a83272|#dcffe8/i)
     expect(flowCss).not.toMatch(/html\[data-theme='dark'\]\s*\.scheme-carousel/)

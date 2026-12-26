@@ -264,7 +264,10 @@ describe('MatchPage retained flow', () => {
     expect(
       await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading }),
     ).toBeInTheDocument()
-    expect(document.querySelector('.match-results--ring')).not.toBeNull()
+    expect(document.querySelector('.match-skeleton')).toBeNull()
+    const freshCard = document.querySelector('.match-card')
+    expect(freshCard).not.toBeNull()
+    expect(freshCard).toHaveClass('match-card--enter')
 
     await user.click(screen.getByRole('button', { name: 'go schemes' }))
     await user.click(screen.getByRole('button', { name: 'go match' }))
@@ -272,8 +275,7 @@ describe('MatchPage retained flow', () => {
     expect(
       await screen.findByRole('heading', { name: MATCH_COPY.resultsHeading }),
     ).toBeInTheDocument()
-    expect(document.querySelector('.match-results--done')).not.toBeNull()
-    expect(document.querySelector('.match-results--ring')).toBeNull()
+    expect(document.querySelector('.match-skeleton')).toBeNull()
     expect(document.querySelector('.match-card--enter')).toBeNull()
     expect(screen.queryByText(MATCH_COPY.searchingMessage)).toBeNull()
     expect(matchCalls(fetchMock)).toBe(1)

@@ -6,23 +6,9 @@ import type { MatchCopy } from '../pages/matchCopy'
 
 import { Link } from './Link'
 
-export type RingCardPhase = 'ring' | 'settle' | 'restoring' | 'done'
-
-export interface MatchResultRing {
-  /** Position on the ring (0-based). */
-  index: number
-  /** How many cards are on the ring, used for the 360/n spacing. */
-  total: number
-  phase: RingCardPhase
-  /** Cards past the ring cap fade in only after the intro settles. */
-  extra: boolean
-  reducedMotion: boolean
-}
-
 interface MatchResultCardProps {
   result: MatchResult
   copy: MatchCopy
-  ring?: MatchResultRing
   /** Position in the staggered entrance; undefined when motion is off. */
   enterIndex?: number
 }
@@ -69,56 +55,28 @@ function statusForOutcome(outcome: MatchOutcome): OutcomeStatus {
   }
 }
 
-function ringClassName(ring: MatchResultRing | undefined): string {
-  if (ring === undefined) {
-    return ''
-  }
-  if (ring.reducedMotion) {
-    return ' match-card--fade'
-  }
-  if (ring.extra) {
-    return ring.phase === 'done'
-      ? ' match-card--extra-in'
-      : ' match-card--extra'
-  }
-  if (ring.phase === 'ring' || ring.phase === 'settle') {
-    return ' match-card--ring'
-  }
-  return ''
-}
-
 /**
  * Highest stagger step. 8 × 50ms delay plus the 220ms animation caps the
  * whole entrance at about 620ms.
  */
 const MAX_ENTER_INDEX = 8
 
-function cardStyle(
-  ring: MatchResultRing | undefined,
-  enterIndex: number | undefined,
-): CSSProperties | undefined {
-  const style: Record<string, string | number> = {}
-  if (ring !== undefined && !ring.extra) {
-    style['--i'] = ring.index
-    style['--n'] = ring.total
+function cardStyle(enterIndex: number | undefined): CSSProperties | undefined {
+  if (enterIndex === undefined) {
+    return undefined
   }
-  if (enterIndex !== undefined) {
-    style['--enter-index'] = Math.min(enterIndex, MAX_ENTER_INDEX)
-  }
-  return Object.keys(style).length > 0
-    ? (style as CSSProperties)
-    : undefined
+  return {
+    '--enter-index': Math.min(enterIndex, MAX_ENTER_INDEX),
+  } as CSSProperties
 }
 
 export function MatchResultCard({
   result,
   copy,
-  ring,
   enterIndex,
 }: MatchResultCardProps) {
   const isMatched = result.outcome === 'matches'
   const href = schemeHref(result)
-  const ctaDisabled = isMatched && ring !== undefined && ring.phase !== 'done'
   const status = statusForOutcome(result.outcome)
   const enterClass = enterIndex === undefined ? '' : ' match-card--enter'
 
@@ -126,8 +84,8 @@ export function MatchResultCard({
     <article
       className={`match-card card-3d ${
         isMatched ? 'match-card--matched' : 'card-3d--interactive'
-      }${ringClassName(ring)}${enterClass}`}
-      style={cardStyle(ring, enterIndex)}
+      }${enterClass}`}
+      style={cardStyle(enterIndex)}
     >
       <img
         className="match-card__image"
@@ -154,11 +112,7 @@ export function MatchResultCard({
         {copy.status[status.key]}
       </p>
       <div className="match-card__footer">
-        <Link
-          to={href}
-          className="button match-card__explore"
-          disabled={ctaDisabled}
-        >
+        <Link to={href} className="button match-card__explore">
           {copy.exploreMore}
         </Link>
       </div>
