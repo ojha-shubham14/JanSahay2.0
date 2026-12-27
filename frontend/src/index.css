@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
 @theme static {
-  /* Light palette. The warm page and espresso ink anchors feed the
-     --color-* tokens below, so evening and dark only need to override
-     the two anchors. */
+  /* Light palette. The warm beige page and espresso ink anchors feed the
+     --color-* tokens below; every button, pill and field follows them. */
   --bg-screen: #E4D3BD;
   --text-main: #150C06;
   --color-page: var(--bg-screen);
@@ -45,26 +44,27 @@
   --color-neutral-soft: #E4D3BD;
   --color-focus: #61432E;
 
-  /* A field border has to be visible on the field surface: 5.6:1. */
+  /* Field border stays visible on the warm field surface. */
   --color-field-border: #61432E;
   --color-field-border-hover: #150C06;
   --color-field-bg: #D7CBBD;
   --color-field-bg-disabled: #D2B89A;
 
-  --radius-card: 12px;
-  --radius-inner: 6px;
+  --radius-card: 16px;
+  --radius-inner: 8px;
   --radius-pill: 999px;
 
-  /* Outer card padding is twice the inner radius; tight edges get half. */
-  --card-pad: 24px;
+  /* DOMVYBE card padding: 14px 16px 16px. */
+  --card-pad: 16px;
   --card-pad-tight: 12px;
 
-  --shadow-3d-sm: 0 1px 3px rgb(0 0 0 / 10%);
-  --shadow-3d-md: 0 2px 6px rgb(0 0 0 / 15%);
-  --shadow-3d-lg: 0 13px 14px -6px rgb(0 0 0 / 35%);
-  --shadow-3d: var(--shadow-3d-sm), var(--shadow-3d-md), var(--shadow-3d-lg);
-  --shadow-3d-hover: 0 1px 3px rgb(0 0 0 / 12%),
-    0 4px 10px rgb(0 0 0 / 18%), 0 18px 20px -8px rgb(0 0 0 / 38%);
+  --shadow-3d-sm: 0 1px 1px rgb(7 9 12 / 6%);
+  --shadow-3d-md: 0 8px 20px -12px rgb(7 9 12 / 18%);
+  --shadow-3d-lg: 0 32px 64px -32px rgb(7 9 12 / 28%);
+  --shadow-3d: inset 0 1px 0 rgb(255 255 255 / 80%), var(--shadow-3d-sm),
+    var(--shadow-3d-md), var(--shadow-3d-lg);
+  --shadow-3d-hover: 0 1px 1px rgb(7 9 12 / 8%),
+    0 10px 24px -10px rgb(7 9 12 / 24%), 0 36px 72px -32px rgb(7 9 12 / 32%);
 
   --shadow-card: var(--shadow-3d);
   --shadow-card-hover: var(--shadow-3d-hover);
@@ -75,7 +75,11 @@
   --motion-popup-duration: 300ms;
   --motion-popup-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --font-sans: 'Rethink Sans', Mulish, system-ui, sans-serif;
+  /* DOMVYBE typography: DM Sans body, Space Grotesk headings,
+     JetBrains Mono labels; Fraunces stays the spotlight display face. */
+  --font-sans: 'DM Sans', 'Rethink Sans', Mulish, system-ui, sans-serif;
+  --font-display: 'Fraunces', 'Rethink Sans', Mulish, system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', 'DM Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
 
@@ -109,9 +113,10 @@
   h5 {
     margin: 0;
     color: var(--color-ink);
-    font-weight: 400;
+    font-family: var(--font-heading);
+    font-weight: 500;
     line-height: 1.3;
-    letter-spacing: 0;
+    letter-spacing: -0.03em;
   }
 
   h1 {

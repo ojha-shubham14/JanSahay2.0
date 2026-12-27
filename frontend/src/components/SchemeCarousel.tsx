@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactElement } from 'react'
 
 import { Link } from './Link'
+import { SpotlightHeading } from './SpotlightHeading'
 
 export interface CarouselCard {
   /** Stable slug, used as the React key. */
@@ -22,6 +23,8 @@ export interface CarouselCard {
 }
 
 export interface SchemeCarouselProps {
+  /** Resting section heading; the eyebrow and heading reveal on spotlight. */
+  restingHeading: string
   eyebrow: string
   heading: string
   cards: readonly CarouselCard[]
@@ -83,6 +86,7 @@ function useReducedMotion(): boolean {
  * narrower than the viewport.
  */
 export function SchemeCarousel({
+  restingHeading,
   eyebrow,
   heading,
   cards,
@@ -194,10 +198,11 @@ export function SchemeCarousel({
       data-loop={shouldLoop ? 'true' : 'false'}
     >
       <div className="scheme-carousel__inner">
-        <div className="scheme-carousel__header">
-          <p className="scheme-carousel__eyebrow">{eyebrow}</p>
-          <h2 className="scheme-carousel__heading">{heading}</h2>
-        </div>
+        <SpotlightHeading
+          restingHeading={restingHeading}
+          eyebrow={eyebrow}
+          heading={heading}
+        />
 
         <div className="scheme-carousel__stage">
           <div className="scheme-carousel__viewport">

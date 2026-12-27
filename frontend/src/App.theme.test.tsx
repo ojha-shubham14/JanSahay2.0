@@ -46,11 +46,13 @@ describe('theme switcher placement', () => {
     await user.click(screen.getByRole('button', { name: 'Settings' }))
 
     expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Light' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Evening' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Auto' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Dark' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
+    expect(screen.queryByRole('button', { name: 'Auto' })).toBeNull()
   })
 
   it('writes only the theme key when the user clicks, never on mount', async () => {

@@ -189,10 +189,10 @@ describe('Header settings disclosure', () => {
     ).toBeInTheDocument()
     expect(
       within(themeGroup).getByRole('button', { name: 'Dark' }),
-    ).toBeInTheDocument()
-    expect(
-      within(themeGroup).getByRole('button', { name: 'Auto' }),
     ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      within(themeGroup).queryByRole('button', { name: 'Auto' }),
+    ).toBeNull()
 
     const combobox = within(panel as HTMLElement).getByRole('combobox', {
       name: 'Language',

@@ -183,7 +183,16 @@ describe('LandingPage', () => {
     installFetch()
     const { container } = renderLanding()
 
-    expect(screen.getByText('Popular schemes')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'What you are looking for',
+      }),
+    ).toBeVisible()
+    const spotlightLayer = document.querySelector('.spotlight__layer')
+    expect(spotlightLayer).toHaveAttribute('aria-hidden', 'true')
+    expect(spotlightLayer).toHaveTextContent('Popular schemes')
+    expect(spotlightLayer).toHaveTextContent('Featured schemes')
     const group = screen.getByRole('group', { name: 'Featured schemes' })
     expect(group).toHaveAttribute('data-motion', 'full')
     expect(group).toHaveAttribute('data-loop', 'true')
@@ -245,7 +254,15 @@ describe('LandingPage', () => {
     installFetch()
     renderLanding()
 
-    expect(screen.getByText('लोकप्रिय योजनाएँ')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: DICTIONARIES.hi.landing.carousel.restingHeading,
+      }),
+    ).toBeVisible()
+    const spotlightLayer = document.querySelector('.spotlight__layer')
+    expect(spotlightLayer).toHaveTextContent('लोकप्रिय योजनाएँ')
+    expect(spotlightLayer).toHaveTextContent('चुनिंदा योजनाएँ')
     expect(
       screen.getByRole('group', { name: 'चुनिंदा योजनाएँ' }),
     ).toBeInTheDocument()

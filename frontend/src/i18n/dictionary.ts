@@ -22,6 +22,8 @@ export interface FeaturedSchemeCopy {
 }
 
 export interface LandingCarouselCopy {
+  /** Resting section heading shown until the hover spotlight reveals the rest. */
+  restingHeading: string
   eyebrow: string
   heading: string
 }
@@ -59,7 +61,6 @@ export interface Dictionary {
     light: string
     evening: string
     dark: string
-    auto: string
     /** Accessible names for the inline sun / sunset / moon marks. */
     logo: {
       light: string
@@ -110,7 +111,6 @@ const en: Dictionary = {
     light: 'Light',
     evening: 'Evening',
     dark: 'Dark',
-    auto: 'Auto',
     logo: {
       light: 'Sun',
       evening: 'Sunset',
@@ -171,6 +171,7 @@ const en: Dictionary = {
       },
     },
     carousel: {
+      restingHeading: 'What you are looking for',
       eyebrow: 'Popular schemes',
       heading: 'Featured schemes',
     },
@@ -204,8 +205,6 @@ const hi: Dictionary = {
     evening: 'शाम',
     // TODO: translate - draft translation, needs native review.
     dark: 'गहरा',
-    // TODO: translate - draft translation, needs native review.
-    auto: 'ऑटो',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'सूरज',
@@ -270,6 +269,7 @@ const hi: Dictionary = {
       },
     },
     carousel: {
+      restingHeading: 'आप जो खोज रहे हैं',
       eyebrow: 'लोकप्रिय योजनाएँ',
       heading: 'चुनिंदा योजनाएँ',
     },
@@ -382,8 +382,6 @@ const kn: Dictionary = {
     evening: 'ಸಂಜೆ',
     // TODO: translate - draft translation, needs native review.
     dark: 'ಗಾಢ',
-    // TODO: translate - draft translation, needs native review.
-    auto: 'ಸ್ವಯಂ',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'ಸೂರ್ಯ',
@@ -449,6 +447,7 @@ const kn: Dictionary = {
       },
     },
     carousel: {
+      restingHeading: 'ನೀವು ಹುಡುಕುತ್ತಿರುವುದು',
       eyebrow: 'ಜನಪ್ರಿಯ ಯೋಜನೆಗಳು',
       heading: 'ವಿಶೇಷ ಯೋಜನೆಗಳು',
     },
@@ -562,8 +561,6 @@ const ta: Dictionary = {
     evening: 'மாலை',
     // TODO: translate - draft translation, needs native review.
     dark: 'இருள்',
-    // TODO: translate - draft translation, needs native review.
-    auto: 'தானியங்கு',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'சூரியன்',
@@ -629,6 +626,7 @@ const ta: Dictionary = {
       },
     },
     carousel: {
+      restingHeading: 'நீங்கள் தேடுவது',
       eyebrow: 'பிரபலமான திட்டங்கள்',
       heading: 'சிறப்புத் திட்டங்கள்',
     },
@@ -742,8 +740,6 @@ const te: Dictionary = {
     evening: 'సాయంత్రం',
     // TODO: translate - draft translation, needs native review.
     dark: 'గాఢ',
-    // TODO: translate - draft translation, needs native review.
-    auto: 'స్వయంచాలకం',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'సూర్యుడు',
@@ -809,6 +805,7 @@ const te: Dictionary = {
       },
     },
     carousel: {
+      restingHeading: 'మీరు వెతుకుతున్నది',
       eyebrow: 'ప్రజాదరణ పొందిన పథకాలు',
       heading: 'ప్రత్యేక పథకాలు',
     },

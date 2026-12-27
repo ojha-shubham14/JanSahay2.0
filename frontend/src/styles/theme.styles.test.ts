@@ -361,7 +361,7 @@ function expectContrast(
 }
 
 describe('theme tokens', () => {
-  it('defines the approved warm light palette in index.css', () => {
+  it('defines the restored warm light palette in index.css', () => {
     const root = ruleBody(indexCss, '@theme static')
     const expected: Array<[string, string]> = [
       ['--bg-screen', '#E4D3BD'],
@@ -426,20 +426,20 @@ describe('theme tokens', () => {
     expect(token(evening, '--cursor-trail')).toBe('rgba(255, 179, 198, 0.4)')
 
     const dark = ruleBody(themeCss, "html[data-theme='dark']")
-    expect(token(dark, '--bg-screen')).toBe('#120D14')
-    expect(token(dark, '--text-main')).toBe('#F5EDF2')
-    expect(token(dark, '--color-surface')).toBe('#1D1521')
-    expect(token(dark, '--color-line')).toBe('#4A3650')
-    expect(token(dark, '--color-muted')).toBe('#CDB8CB')
-    expect(token(dark, '--color-accent')).toBe('#FF4D8D')
-    expect(token(dark, '--color-accent-text')).toBe('#FF80AE')
-    expect(token(dark, '--color-on-accent')).toBe('#120D14')
-    expect(token(dark, '--color-field-border')).toBe('#A886AF')
-    expect(token(dark, '--color-field-bg')).toBe('#1D1521')
-    expect(token(dark, '--color-focus')).toBe('#FF80AE')
-    expect(token(dark, '--cursor-main')).toBe('#FF4D8D')
-    expect(token(dark, '--cursor-hover')).toBe('#FF80AE')
-    expect(token(dark, '--cursor-trail')).toBe('rgba(255, 153, 190, 0.35)')
+    expect(token(dark, '--bg-screen')).toBe('#050607')
+    expect(token(dark, '--text-main')).toBe('#E9EBEE')
+    expect(token(dark, '--color-surface')).toBe('#0F1013')
+    expect(token(dark, '--color-line')).toBe('#2A2A30')
+    expect(token(dark, '--color-muted')).toBe('#9CA4AC')
+    expect(token(dark, '--color-accent')).toBe('#F2F2F2')
+    expect(token(dark, '--color-accent-text')).toBe('#F2F2F2')
+    expect(token(dark, '--color-on-accent')).toBe('#0A0B0D')
+    expect(token(dark, '--color-field-border')).toBe('#7F7F83')
+    expect(token(dark, '--color-field-bg')).toBe('#0F1013')
+    expect(token(dark, '--color-focus')).toBe('#F2F2F2')
+    expect(token(dark, '--cursor-main')).toBe('#F2F2F2')
+    expect(token(dark, '--cursor-hover')).toBe('#FFFFFF')
+    expect(token(dark, '--cursor-trail')).toBe('rgba(242, 242, 242, 0.35)')
   })
 
   it('defines a question card surface and selected-pill pair in every theme', () => {
@@ -454,9 +454,9 @@ describe('theme tokens', () => {
     expect(token(evening, '--color-pill-selected-ink')).toBe('#2B1B2E')
 
     const dark = ruleBody(themeCss, "html[data-theme='dark']")
-    expect(token(dark, '--color-question-card')).toBe('#1D1521')
-    expect(token(dark, '--color-pill-selected')).toBe('#FF4D8D')
-    expect(token(dark, '--color-pill-selected-ink')).toBe('#120D14')
+    expect(token(dark, '--color-question-card')).toBe('#15161A')
+    expect(token(dark, '--color-pill-selected')).toBe('#F2F2F2')
+    expect(token(dark, '--color-pill-selected-ink')).toBe('#0A0B0D')
 
     const themes: ThemeName[] = ['light', 'evening', 'dark']
     for (const theme of themes) {
@@ -1437,5 +1437,91 @@ describe('theme tokens', () => {
         `${selector}:active:not([aria-disabled='true'])`,
       )
     }
+  })
+})
+
+describe('spotlight and theme switcher styles', () => {
+  it('removes the old cloud/line/circle overlay and its CSS', () => {
+    expect(themeCss).not.toMatch(/ink-wipe|--ink-/)
+    expect(schemesCss).not.toMatch(/ink-wipe/)
+    expect(ruleBody(schemesCss, '.page')).not.toMatch(/position:\s*relative/)
+  })
+
+  it('loads Fraunces as the display face with the DOMVYBE body and heading faces', () => {
+    const root = ruleBody(indexCss, '@theme static')
+    expect(token(root, '--font-display')).toBe(
+      "'Fraunces', 'Rethink Sans', Mulish, system-ui, sans-serif",
+    )
+    expect(token(root, '--font-sans')).toBe(
+      "'DM Sans', 'Rethink Sans', Mulish, system-ui, sans-serif",
+    )
+    expect(token(root, '--font-heading')).toBe(
+      "'Space Grotesk', 'DM Sans', system-ui, sans-serif",
+    )
+    const html = readText('index.html')
+    expect(html).toMatch(/family=Fraunces:opsz,wght@9\.\.144,500\.\.800/)
+    expect(html).toContain('family=Rethink+Sans')
+    expect(html).toContain('family=DM+Sans')
+    expect(html).toContain('family=Space+Grotesk')
+  })
+
+  it('gives the spotlight headings the display face, weight and reserved height', () => {
+    const spotlight = ruleBody(flowCss, '.spotlight')
+    expect(spotlight).toMatch(/--spotlight-title-size:\s*clamp\(/)
+    expect(spotlight).toMatch(/min-height:\s*calc\(/)
+
+    const titleRule = /\.spotlight__resting,\s*\.spotlight__heading\s*\{([^}]*)\}/.exec(
+      flowCss,
+    )
+    expect(titleRule).not.toBeNull()
+    const title = titleRule?.[1] ?? ''
+    expect(token(title, 'font-family')).toBe('var(--font-display)')
+    expect(token(title, 'font-size')).toBe('var(--spotlight-title-size)')
+    expect(Number(token(title, 'font-weight'))).toBeGreaterThanOrEqual(600)
+    expect(token(title, 'line-height')).toBe('1.04')
+  })
+
+  it('moves a clipped pool of warm light and fades it in and out on the one-shot timeline', () => {
+    const layer = ruleBody(flowCss, '.spotlight__layer')
+    expect(layer).toMatch(/pointer-events:\s*none/)
+    expect(layer).toMatch(/clip-path:\s*circle\(/)
+    expect(layer).toMatch(/radial-gradient\(/)
+    expect(layer).toMatch(/opacity:\s*0/)
+    expect(flowCss).toMatch(
+      /\.spotlight:not\(\[data-phase='idle'\]\)\s+\.spotlight__base\s*\{[^}]*opacity:\s*0/,
+    )
+
+    const fadeIn = ruleBody(flowCss, ".spotlight__layer[data-phase='in']")
+    expect(fadeIn).toMatch(/opacity:\s*1/)
+    expect(fadeIn).toMatch(/transition:\s*opacity 400ms/)
+
+    const hold = ruleBody(flowCss, ".spotlight__layer[data-phase='hold']")
+    expect(hold).toMatch(/opacity:\s*1/)
+
+    const fadeOut = ruleBody(flowCss, ".spotlight__layer[data-phase='out']")
+    expect(fadeOut).toMatch(/opacity:\s*0/)
+    expect(fadeOut).toMatch(/transition:\s*opacity 600ms/)
+
+    const reduced = mediaBlock(flowCss, '(prefers-reduced-motion: reduce)')
+    expect(reduced).toMatch(/\.spotlight__layer\s*\{[^}]*display:\s*none/)
+  })
+
+  it('keeps the dark spotlight text readable on every stop of the warm light', () => {
+    for (const background of ['#fff8ea', '#ffebcd', '#f4cb97']) {
+      expectContrast('spotlight heading', '#1f1208', background, 4.5)
+      expectContrast('spotlight eyebrow', '#3a2114', background, 4.5)
+    }
+  })
+
+  it('lays out theme options as logo-plus-label rows at the 44px tap height', () => {
+    const option = ruleBody(themeCss, '.theme-switcher__option')
+    expect(option).toMatch(/display:\s*inline-flex/)
+    expect(option).toMatch(/align-items:\s*center/)
+    expect(option).toMatch(/min-height:\s*44px/)
+    const logo = ruleBody(themeCss, '.theme-switcher__logo')
+    expect(logo).toMatch(/flex:\s*none/)
+    expect(logo).toMatch(/width:\s*16px/)
+    expect(logo).toMatch(/height:\s*16px/)
+    expect(themeCss).not.toContain('theme-switcher__emoji')
   })
 })

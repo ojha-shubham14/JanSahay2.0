@@ -63,8 +63,8 @@
  * Fallback cursor: one static inline SVG dot (24x24, hotspot 12 12).
  * The static rose base keeps evening and dark visible without following
  * live tokens; the Light-scoped rule swaps to the warm light cursor
- * colours. The fallback shows before the script starts; the active body
- * class then hides native cursors for the custom layers (text fields
+ * colours. The fallback shows before the script starts; the active
+ * body class then hides native cursors for the custom layers (text fields
  * keep their caret). Everything here is restricted to fine hovering
  * pointers so touch is unaffected.
  */

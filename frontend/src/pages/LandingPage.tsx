@@ -95,6 +95,7 @@ export function LandingPage() {
   return (
     <div className="landing">
       <SchemeCarousel
+        restingHeading={dict.landing.carousel.restingHeading}
         eyebrow={dict.landing.carousel.eyebrow}
         heading={dict.landing.carousel.heading}
         cards={featuredCards}

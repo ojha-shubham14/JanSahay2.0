@@ -370,28 +370,112 @@
   padding: calc(var(--band-unit) * 4.06);
 }
 
-.scheme-carousel__header {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--band-unit) * 0.35);
+/* Spotlight heading: one resting line, with a hover lens revealing the
+   popular/featured stack inside a moving pool of warm light. */
+
+.spotlight {
+  --spotlight-title-size: clamp(2rem, calc(var(--band-unit) * 4.15), 3.75rem);
+  --spotlight-eyebrow-size: 0.8125rem;
+  --spotlight-gap: 0.3rem;
+  --spotlight-radius: clamp(170px, 22vw, 300px);
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  /* Reserve the taller two-line lens stack so nothing below moves on hover. */
+  min-height: calc(
+    var(--spotlight-eyebrow-size) * 1.5 + var(--spotlight-gap) +
+      var(--spotlight-title-size) * 1.04
+  );
 }
 
-.scheme-carousel__eyebrow {
+.spotlight__base {
+  /* Keep the resting line in the same vertical slot as the revealed heading. */
+  padding-top: calc(var(--spotlight-eyebrow-size) * 1.5 + var(--spotlight-gap));
+  transition: opacity 200ms ease;
+}
+
+/* While the lens is in play the resting line stays out of the way, so the
+   lit stack never collides with a half-hidden resting word at the pool edge. */
+.spotlight:not([data-phase='idle']) .spotlight__base {
+  opacity: 0;
+}
+
+.spotlight__resting,
+.spotlight__heading {
+  display: block;
   margin: 0;
   color: var(--carousel-ink);
-  font-size: 0.8125rem;
+  font-family: var(--font-display);
+  font-size: var(--spotlight-title-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  font-optical-sizing: auto;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.spotlight__resting {
+  position: relative;
+  z-index: 1;
+  text-wrap: balance;
+}
+
+.spotlight__layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  /* A warm pool of light in every theme, with dark ink text inside. */
+  background: radial-gradient(
+    circle var(--spotlight-radius) at var(--spotlight-x) var(--spotlight-y),
+    #fff8ea 0%,
+    #ffebcd 52%,
+    #f4cb97 100%
+  );
+  clip-path: circle(
+    var(--spotlight-radius) at var(--spotlight-x) var(--spotlight-y)
+  );
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease, visibility 0s linear 600ms;
+}
+
+.spotlight__layer[data-phase='in'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 400ms ease, visibility 0s linear 0s;
+}
+
+.spotlight__layer[data-phase='hold'] {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+.spotlight__layer[data-phase='out'] {
+  opacity: 0;
+  visibility: visible;
+  transition: opacity 600ms ease, visibility 0s linear 600ms;
+}
+
+.spotlight__eyebrow {
+  margin: 0;
+  color: #3a2114;
+  font-family: var(--font-sans);
+  font-size: var(--spotlight-eyebrow-size);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.scheme-carousel__heading {
-  margin: 0;
-  color: var(--carousel-ink);
-  font-size: 2.475rem;
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+.spotlight__heading {
+  margin-top: var(--spotlight-gap);
+  color: #1f1208;
+  text-wrap: balance;
 }
 
 /* The stage holds the track and the two wave overlays. */
@@ -631,8 +715,9 @@
     padding: calc(var(--band-unit) * 4.9);
   }
 
-  .scheme-carousel__heading {
-    font-size: 1.75rem;
+  .spotlight {
+    --spotlight-title-size: clamp(1.7rem, calc(var(--band-unit) * 4.3), 2.4rem);
+    --spotlight-radius: 150px;
   }
 
   .scheme-slide {
@@ -695,6 +780,15 @@
 
   .scheme-carousel__track {
     animation: none;
+  }
+
+  .spotlight__base {
+    transition: none;
+  }
+
+  .spotlight__layer {
+    display: none;
+    transition: none;
   }
 
   .choice-card:not(.choice-card--disabled):hover,
