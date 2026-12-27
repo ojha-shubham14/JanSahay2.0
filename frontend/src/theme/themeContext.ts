@@ -3,11 +3,16 @@ import { createContext, useContext } from 'react'
 import type { ResolvedTheme, ThemePreference } from './theme'
 
 export interface ThemeContextValue {
-  /** What the user picked: light, evening, dark, or follow local time. */
+  /** What the user picked: light, evening or dark. */
   preference: ThemePreference
   /** What is actually painted right now. */
   resolved: ResolvedTheme
-  setPreference: (preference: ThemePreference) => void
+  /**
+   * Apply and remember a choice. Updates React state and the <html> theme
+   * attributes synchronously, so it is safe to call inside the View
+   * Transition update callback started by inkTransition.
+   */
+  applyTheme: (preference: ThemePreference) => void
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null)

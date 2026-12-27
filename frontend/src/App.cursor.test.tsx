@@ -103,14 +103,19 @@ function installFetch() {
 }
 
 /**
- * jsdom has no media queries. The cursor claims a fine, hovering mouse and no
- * reduced motion.
+ * jsdom has no media queries. The cursor claims a fine, hovering mouse and
+ * full motion by default; tests that click theme buttons can flip reduced
+ * motion on first so the switch is immediate while frames stay frozen.
  */
 function stubMedia() {
+  const state = { reduced: false }
   vi.stubGlobal(
     'matchMedia',
     vi.fn((query: string) => ({
-      matches: query.includes('hover: hover') || query.includes('pointer: fine'),
+      matches:
+        query.includes('hover: hover') ||
+        query.includes('pointer: fine') ||
+        (query.includes('prefers-reduced-motion') && state.reduced),
       media: query,
       onchange: null,
       addEventListener: vi.fn(),
@@ -120,7 +125,14 @@ function stubMedia() {
       dispatchEvent: vi.fn(() => false),
     })),
   )
+  return {
+    setReduced(reduced: boolean) {
+      state.reduced = reduced
+    },
+  }
 }
+
+let media: ReturnType<typeof stubMedia>
 
 /** Frames never run here; the first pointermove snaps the parts synchronously. */
 function stubFrames() {
@@ -185,7 +197,7 @@ beforeEach(() => {
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.style.colorScheme = ''
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
-  stubMedia()
+  media = stubMedia()
   stubFrames()
   installFetch()
 })
@@ -235,6 +247,8 @@ describe('App custom cursor', () => {
     await screen.findByRole('heading', { name: 'Page not found' })
     expectCursorPersisted(initial, ring, dot)
 
+    // Frames are frozen in this test, so let the theme switches be immediate.
+    media.setReduced(true)
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     fireEvent.click(screen.getByRole('button', { name: 'Light' }))
     expect(document.documentElement.dataset.theme).toBe('light')

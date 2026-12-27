@@ -35,6 +35,24 @@ describe('landing carousel copy', () => {
     }
   })
 
+  it('uses the new resting heading copy and keeps the spotlight copy separate', () => {
+    expect(ENGLISH.carousel.restingHeading).toBe('What you are looking for')
+    expect(ENGLISH.carousel.eyebrow).toBe('Popular schemes')
+    expect(ENGLISH.carousel.heading).toBe('Featured schemes')
+
+    for (const code of LANGUAGE_CODES) {
+      const copy = DICTIONARIES[code].landing.carousel
+      expect(copy.restingHeading, code).not.toBe(copy.eyebrow)
+      expect(copy.restingHeading, code).not.toBe(copy.heading)
+    }
+    for (const code of ['hi', 'kn', 'ta', 'te'] as const) {
+      expect(
+        DICTIONARIES[code].landing.carousel.restingHeading,
+        `${code} resting heading should be localized`,
+      ).not.toBe(ENGLISH.carousel.restingHeading)
+    }
+  })
+
   it.each(LANGUAGE_CODES)('%s has a label and alt text for every featured scheme', (code) => {
     const landing = DICTIONARIES[code].landing
 

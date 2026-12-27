@@ -21,6 +21,7 @@ function makeCards(total: number): CarouselCard[] {
 }
 
 const baseProps = {
+  restingHeading: 'What you are looking for',
   eyebrow: 'Popular schemes',
   heading: 'Featured schemes',
   cards: makeCards(4),
@@ -97,6 +98,7 @@ function TranslatedCardHarness() {
         हिन्दी
       </button>
       <SchemeCarousel
+        restingHeading={dict.landing.carousel.restingHeading}
         eyebrow={dict.landing.carousel.eyebrow}
         heading={dict.landing.carousel.heading}
         cards={[card]}
@@ -106,14 +108,28 @@ function TranslatedCardHarness() {
 }
 
 describe('SchemeCarousel', () => {
-  it('shows the heading and every card image without carousel controls', () => {
+  it('shows the resting heading, keeps the spotlight copy decorative, and renders every card without carousel controls', () => {
     const { container } = render(<SchemeCarousel {...baseProps} />)
 
-    expect(screen.getByText('Popular schemes')).toBeInTheDocument()
-    expect(screen.getByText('Featured schemes')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'What you are looking for',
+      }),
+    ).toBeVisible()
+    // The old two-line copy stays in the DOM for the spotlight layer only.
+    expect(screen.queryByRole('heading', { name: 'Featured schemes' })).toBeNull()
+    const spotlightLayer = container.querySelector('.spotlight__layer')
+    expect(spotlightLayer).toHaveAttribute('aria-hidden', 'true')
+    expect(spotlightLayer).toHaveTextContent('Popular schemes')
+    expect(spotlightLayer).toHaveTextContent('Featured schemes')
     expect(
       screen.getByRole('group', { name: 'Featured schemes' }),
     ).toBeInTheDocument()
+    expect(container.querySelector('.spotlight__layer')).toHaveAttribute(
+      'data-phase',
+      'idle',
+    )
 
     // One primary set plus one seamless duplicate set for the loop.
     expect(container.querySelectorAll('.scheme-slide')).toHaveLength(8)

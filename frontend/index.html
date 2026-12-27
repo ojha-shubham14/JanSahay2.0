@@ -6,42 +6,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="theme-color" content="#07090c" />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Mulish:wght@400;500;600;700&family=Rethink+Sans:wght@400..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500..800&family=JetBrains+Mono:wght@400;500;700&family=Mulish:wght@400;500;600;700&family=Rethink+Sans:wght@400..800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <title>frontend</title>
     <script>
       // Applies the saved theme before the first paint so no other theme
-      // flashes. Mirrors resolveTheme in src/theme/theme.ts.
+      // flashes. Mirrors readStoredTheme in src/theme/theme.ts: only the
+      // three explicit choices are valid, and dark is the default.
       (function () {
-        var pref = 'auto'
+        var pref = 'dark'
         try {
           var stored = window.localStorage.getItem('jansahay.theme')
           if (
             stored === 'light' ||
             stored === 'evening' ||
-            stored === 'dark' ||
-            stored === 'auto'
+            stored === 'dark'
           ) {
             pref = stored
           }
         } catch (error) {
-          // Storage can be blocked: auto is the safe default.
+          // Storage can be blocked: dark is the safe default.
         }
-        var theme = pref
-        if (pref === 'auto') {
-          var hour = new Date().getHours()
-          theme =
-            hour >= 6 && hour < 17
-              ? 'light'
-              : hour >= 17 && hour < 20
-                ? 'evening'
-                : 'dark'
-        }
-        document.documentElement.setAttribute('data-theme', theme)
+        document.documentElement.setAttribute('data-theme', pref)
         document.documentElement.style.colorScheme =
-          theme === 'light' ? 'light' : 'dark'
+          pref === 'light' ? 'light' : 'dark'
       })()
     </script>
   </head>

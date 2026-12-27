@@ -10,7 +10,7 @@ import { LANGUAGE_CODES } from './types'
 describe('theme copy', () => {
   it('has no forbidden program words in any language', () => {
     for (const code of LANGUAGE_CODES) {
-      const { groupLabel, light, evening, dark, auto, logo } =
+      const { groupLabel, light, evening, dark, logo } =
         DICTIONARIES[code].theme
 
       for (const text of [
@@ -18,7 +18,6 @@ describe('theme copy', () => {
         light,
         evening,
         dark,
-        auto,
         logo.light,
         logo.evening,
         logo.dark,
@@ -67,14 +66,14 @@ describe('theme copy', () => {
       const stringLines: number[] = []
       for (let index = themeStart + 1; index < themeEnd; index += 1) {
         if (
-          /^\s+(groupLabel|light|evening|dark|auto):\s*'/.test(
+          /^\s+(groupLabel|light|evening|dark):\s*'/.test(
             lines[index] ?? '',
           )
         ) {
           stringLines.push(index)
         }
       }
-      expect(stringLines, `${code}.theme strings`).toHaveLength(8)
+      expect(stringLines, `${code}.theme strings`).toHaveLength(7)
       for (const index of stringLines) {
         expect(lines[index - 1], `${code}.theme line ${index + 1}`).toContain(
           'draft translation, needs native review',

@@ -9,7 +9,7 @@
    --------------------------------------------------------------- */
 
 :root {
-  /* Step 2b cursor colours; declared now so both steps share one source. */
+  /* Light cursor colours follow the restored warm beige accent pair. */
   --cursor-main: #BC9970;
   --cursor-hover: #61432E;
   --cursor-trail: rgba(188, 153, 112, 0.45);
@@ -57,6 +57,7 @@ html[data-theme='evening'] {
   --shadow-3d-sm: 0 1px 3px rgb(0 0 0 / 35%);
   --shadow-3d-md: 0 2px 6px rgb(0 0 0 / 40%);
   --shadow-3d-lg: 0 13px 14px -6px rgb(0 0 0 / 55%);
+  --shadow-3d: var(--shadow-3d-sm), var(--shadow-3d-md), var(--shadow-3d-lg);
   --shadow-3d-hover: 0 1px 3px rgb(0 0 0 / 40%),
     0 6px 14px rgb(0 0 0 / 45%), 0 18px 24px -8px rgb(0 0 0 / 60%);
 
@@ -69,56 +70,62 @@ html[data-theme='evening'] {
 }
 
 html[data-theme='dark'] {
-  --bg-screen: #120D14;
-  --text-main: #F5EDF2;
+  /* DOMVYBE dark palette: brand JSON + live studio tokens. */
+  --bg-screen: #050607;
+  --text-main: #E9EBEE;
   --color-page: var(--bg-screen);
   --color-ink: var(--text-main);
-  --color-surface: #1D1521;
-  --color-surface-tint: #281B2D;
-  --color-line: #4A3650;
-  --color-line-strong: #8C6A95;
-  --color-muted: #CDB8CB;
-  --color-question-card: #1D1521;
-  --color-pill-selected: #FF4D8D;
-  --color-pill-selected-ink: #120D14;
+  --color-surface: #0F1013;
+  --color-surface-tint: #15161A;
+  --color-line: #2A2A30;
+  --color-line-strong: #7F7F83;
+  --color-muted: #9CA4AC;
+  --color-question-card: #15161A;
+  --color-pill-selected: #F2F2F2;
+  --color-pill-selected-ink: #0A0B0D;
 
-  --color-accent: #FF4D8D;
-  --color-accent-strong: #FF80AE;
-  --color-accent-active: #FFB3CB;
-  --color-accent-text: #FF80AE;
-  --color-accent-soft: #3A1727;
-  --color-accent-soft-hover: #4D1E35;
-  --color-accent-soft-active: #612643;
-  --color-accent-pastel: #3A1727;
-  --color-accent-pastel-ink: #FFD9E6;
-  --color-on-accent: #120D14;
+  --color-accent: #F2F2F2;
+  --color-accent-strong: #FFFFFF;
+  --color-accent-active: #E9EBEE;
+  --color-accent-text: #F2F2F2;
+  --color-accent-soft: #232425;
+  --color-accent-soft-hover: #2E3036;
+  --color-accent-soft-active: #3A3C43;
+  --color-accent-pastel: #202127;
+  --color-accent-pastel-ink: #F2F2F2;
+  --color-on-accent: #0A0B0D;
 
   --color-danger: #FF9A9A;
   --color-danger-soft: #3A1A1D;
   --color-danger-line: #7A3B40;
-  --color-draft-bg: #33270F;
-  --color-draft-text: #FFD08A;
-  --color-draft-line: #6B5220;
-  --color-neutral-soft: #261A2A;
-  --color-focus: #FF80AE;
+  --color-draft-bg: #2A2A30;
+  --color-draft-text: #E9EBEE;
+  --color-draft-line: #7F7F83;
+  --color-neutral-soft: #15161A;
+  --color-focus: #F2F2F2;
 
-  --color-field-border: #A886AF;
-  --color-field-border-hover: #CDB8CB;
-  --color-field-bg: #1D1521;
-  --color-field-bg-disabled: #261A2A;
+  --color-field-border: #7F7F83;
+  --color-field-border-hover: #FFFFFF;
+  --color-field-bg: #0F1013;
+  --color-field-bg-disabled: #15161A;
 
-  --shadow-3d-sm: 0 1px 3px rgb(0 0 0 / 45%);
-  --shadow-3d-md: 0 2px 6px rgb(0 0 0 / 50%);
-  --shadow-3d-lg: 0 13px 14px -6px rgb(0 0 0 / 65%);
-  --shadow-3d-hover: 0 1px 3px rgb(0 0 0 / 50%),
-    0 6px 14px rgb(0 0 0 / 55%), 0 18px 24px -8px rgb(0 0 0 / 70%);
+  /* DOMVYBE dark glass lift: top highlight, soft drop, deep spread. */
+  --shadow-3d-sm: 0 1px 1px rgb(0 0 0 / 35%);
+  --shadow-3d-md: 0 14px 28px -14px rgb(0 0 0 / 70%);
+  --shadow-3d-lg: 0 48px 96px -48px rgb(0 0 0 / 95%);
+  --shadow-3d: inset 0 1px 0 rgb(255 255 255 / 11%),
+    inset 0 -1px 0 rgb(0 0 0 / 35%), var(--shadow-3d-sm), var(--shadow-3d-md),
+    var(--shadow-3d-lg);
+  --shadow-3d-hover: inset 0 1px 0 rgb(255 255 255 / 14%),
+    inset 0 -1px 0 rgb(0 0 0 / 35%), 0 1px 1px rgb(0 0 0 / 35%),
+    0 20px 40px -18px rgb(0 0 0 / 75%), 0 60px 120px -50px rgb(0 0 0 / 100%);
 
   --shadow-card: var(--shadow-3d);
   --shadow-card-hover: var(--shadow-3d-hover);
 
-  --cursor-main: #FF4D8D;
-  --cursor-hover: #FF80AE;
-  --cursor-trail: rgba(255, 153, 190, 0.35);
+  --cursor-main: #F2F2F2;
+  --cursor-hover: #FFFFFF;
+  --cursor-trail: rgba(242, 242, 242, 0.35);
 }
 
 /* Theme switcher */
@@ -136,6 +143,10 @@ html[data-theme='dark'] {
 }
 
 .theme-switcher__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34em;
   min-height: 44px;
   padding: 4px 12px;
   border: 1px solid transparent;
@@ -150,6 +161,13 @@ html[data-theme='dark'] {
   cursor: pointer;
   transition: background-color var(--transition-ui),
     border-color var(--transition-ui), color var(--transition-ui);
+}
+
+.theme-switcher__logo {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
 }
 
 .theme-switcher__option:hover:not(:disabled):not([aria-disabled='true']) {

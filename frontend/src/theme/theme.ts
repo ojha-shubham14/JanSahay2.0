@@ -4,25 +4,24 @@
  * The preference is the only thing stored, and only under
  * "jansahay.theme" in localStorage, and only when the user picks a mode.
  * Answers and every other value stay out of browser storage.
+ *
+ * The three explicit choices match the DOMVYBE themes: light, evening
+ * (dusk) and dark. Dark is the default, as in the DOMVYBE brand rules.
  */
 
-export type ThemePreference = 'light' | 'evening' | 'dark' | 'auto'
+export type ThemePreference = 'light' | 'evening' | 'dark'
 
-export type ResolvedTheme = 'light' | 'evening' | 'dark'
+export type ResolvedTheme = ThemePreference
 
 export const THEME_STORAGE_KEY = 'jansahay.theme'
-
-/** Auto re-checks the local clock once a minute, so boundaries are on time. */
-export const THEME_RECHECK_MS = 60_000
 
 const THEME_PREFERENCES: readonly ThemePreference[] = [
   'light',
   'evening',
   'dark',
-  'auto',
 ]
 
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'auto'
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark'
 
 export function isThemePreference(value: unknown): value is ThemePreference {
   return (
@@ -43,7 +42,7 @@ function localStorageOrNull(): Storage | null {
   }
 }
 
-/** Blocked or unreadable storage falls back to "auto", never to an error. */
+/** Blocked or unreadable storage falls back to the default, never to an error. */
 export function readStoredTheme(): ThemePreference {
   const store = localStorageOrNull()
   if (store === null) {
@@ -70,25 +69,9 @@ export function writeStoredTheme(preference: ThemePreference): void {
   }
 }
 
-/**
- * Auto follows local time: 06:00-16:59 light, 17:00-19:59 evening,
- * 20:00-05:59 dark. Explicit choices ignore the clock.
- */
-export function resolveTheme(
-  preference: ThemePreference,
-  now: Date = new Date(),
-): ResolvedTheme {
-  if (preference !== 'auto') {
-    return preference
-  }
-  const hour = now.getHours()
-  if (hour >= 6 && hour < 17) {
-    return 'light'
-  }
-  if (hour >= 17 && hour < 20) {
-    return 'evening'
-  }
-  return 'dark'
+/** Every preference names its own palette; no clock-based switching. */
+export function resolveTheme(preference: ThemePreference): ResolvedTheme {
+  return preference
 }
 
 /**
