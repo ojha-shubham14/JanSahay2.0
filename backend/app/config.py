@@ -1,4 +1,6 @@
-from pydantic import Field
+from urllib.parse import urlsplit
+
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PRODUCTION_FRONTEND_ORIGIN = "https://ojha-shubham14.github.io"
@@ -6,6 +8,14 @@ LOCAL_FRONTEND_ORIGINS = (
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 )
+
+
+def _is_local_origin(origin: str) -> bool:
+    try:
+        host = (urlsplit(origin).hostname or "").lower()
+    except ValueError:
+        return False
+    return host in {"localhost", "127.0.0.1", "::1"}
 
 
 class Settings(BaseSettings):
@@ -32,10 +42,22 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    @field_validator("DATABASE_URL", "TEST_DATABASE_URL")
+    @classmethod
+    def _normalize_psycopg_url(cls, value: str) -> str:
+        """Accept Neon's postgresql:// URL while using the psycopg driver."""
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return f"postgresql+psycopg://{value[len(prefix):]}"
+        return value
+
     @property
     def allowed_cors_origins(self) -> list[str]:
         """Explicit browser origins; wildcards are never accepted."""
-        origins = [PRODUCTION_FRONTEND_ORIGIN, *LOCAL_FRONTEND_ORIGINS]
+        is_production = self.APP_ENV.strip().lower() == "production"
+        origins = [PRODUCTION_FRONTEND_ORIGIN]
+        if not is_production:
+            origins.extend(LOCAL_FRONTEND_ORIGINS)
         for raw in self.FRONTEND_ORIGIN.split(","):
             origin = raw.strip().rstrip("/")
             if (
@@ -44,6 +66,8 @@ class Settings(BaseSettings):
                 or origin in origins
                 or not origin.startswith(("http://", "https://"))
             ):
+                continue
+            if is_production and _is_local_origin(origin):
                 continue
             origins.append(origin)
         return origins

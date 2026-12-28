@@ -5,8 +5,8 @@ the FastAPI backend under `/api/v1`.
 
 ## Requirements
 
-- Node.js satisfying Vite 8: `^20.19.0 || >=22.12.0` (the GitHub Actions
-  workflow uses Node 24).
+- Node.js 24.x (`engines.node` in `package.json`, used locally, on Vercel and
+  in GitHub Actions). Vite 8 itself supports `^20.19.0 || >=22.12.0`.
 - npm (a `package-lock.json` is committed for `npm ci`).
 - Running backend API (local default `http://localhost:8000/api/v1`).
 
@@ -31,9 +31,9 @@ npm run preview
 - `npm run lint` runs ESLint across the project.
 - `npm run build` runs `tsc -b && vite build`. It requires `VITE_API_BASE_URL`
   to be set to a non-empty value (the build fails with a clear error otherwise)
-  and produces `dist/` with base `/JanSahay2.0/` (the GitHub Pages base; use
-  base `/` for Vercel) plus a `404.html` copy of `index.html` for GitHub Pages
-  SPA fallback.
+  and produces `dist/` with base `/` for Vercel. Set
+  `VITE_BASE_PATH=/JanSahay2.0/` to build the GitHub Pages variant, which adds
+  a `404.html` copy of `index.html` for its SPA fallback.
 
 `VITE_API_BASE_URL` is the deployed API base URL ending in `/api/v1`. It is
 never hardcoded for production; the development fallback in
@@ -54,8 +54,9 @@ never hardcoded for production; the development fallback in
 
 Routing is base-aware. `src/hooks/basePath.ts` adds/strips the Vite base so
 links, history navigation and asset URLs work under `/JanSahay2.0/` on GitHub
-Pages while staying at `/` in development and tests. Header is hidden on the
-intro/gate; the footer renders on every screen, including intro and gate.
+Pages while staying at `/` in development, tests and Vercel. Header is hidden
+on the intro/gate; the footer renders on every screen, including intro and
+gate.
 
 ## Features and behaviour
 
@@ -83,13 +84,14 @@ intro/gate; the footer renders on every screen, including intro and gate.
 ### Vercel (primary)
 
 - Root directory: `frontend`; framework preset: Vite; build command:
-  `npm run build`; output directory: `dist`.
+  `npm run build`; output directory: `dist`; Node.js 24.x
+  (`engines.node` in `package.json`).
 - Environment variable: `VITE_API_BASE_URL` = deployed Render API base URL
   ending in `/api/v1` (Vite embeds it at build time; redeploy after changes).
-- Add an SPA rewrite of all paths to `/index.html` so direct loads of routes
+- `vercel.json` rewrites all paths to `/index.html` so direct loads of routes
   such as `/schemes` or `/contact` work.
-- `vite.config.ts` currently uses production base `/JanSahay2.0/` for GitHub
-  Pages; Vercel serves at `/`, so change the production base to `/` for Vercel.
+- `vite.config.ts` uses base `/` by default for Vercel. The GitHub Pages
+  workflow sets `VITE_BASE_PATH=/JanSahay2.0/` to keep its sub-path build.
 - Set the Render backend's `FRONTEND_ORIGIN` to the Vercel production origin so
   CORS allows API calls.
 

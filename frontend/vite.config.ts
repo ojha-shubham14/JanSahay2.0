@@ -2,11 +2,19 @@
 import { copyFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin, type PluginOption } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const PAGES_BASE = '/JanSahay2.0/'
+/**
+ * Site base path. Vercel serves the app at `/`; the GitHub Pages workflow
+ * sets VITE_BASE_PATH=/JanSahay2.0/ to keep its project-site prefix.
+ */
+function resolveBasePath(): string {
+  const raw = process.env.VITE_BASE_PATH?.trim() ?? ''
+  const trimmed = raw.replace(/^\/+|\/+$/g, '')
+  return trimmed === '' ? '/' : `/${trimmed}/`
+}
 
 /**
  * GitHub Pages serves static files only. Copy the built SPA shell to
@@ -53,16 +61,20 @@ function assertProductionApiBaseUrl(): void {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command }) => {
   if (command === 'build') {
     assertProductionApiBaseUrl()
   }
 
-  const usePagesBase = command === 'build' || mode === 'production'
+  const base = resolveBasePath()
+  const plugins: PluginOption[] = [react(), tailwindcss()]
+  if (base !== '/') {
+    plugins.push(pagesSpaFallbackPlugin())
+  }
 
   return {
-    base: usePagesBase ? PAGES_BASE : '/',
-    plugins: [react(), tailwindcss(), pagesSpaFallbackPlugin()],
+    base,
+    plugins,
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],

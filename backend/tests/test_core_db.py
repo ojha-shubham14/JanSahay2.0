@@ -60,3 +60,28 @@ def test_default_test_database_url_targets_jansahay_test(
     default_settings = Settings(_env_file=None)
     assert default_settings.TEST_DATABASE_URL.endswith("/jansahay_test")
     assert default_settings.TEST_DATABASE_URL != default_settings.DATABASE_URL
+
+
+def test_neon_style_database_url_uses_psycopg_driver() -> None:
+    neon_url = (
+        "postgresql://user:password@ep-example.ap-southeast-1.aws.neon.tech/"
+        "jansahay_dev?sslmode=require&channel_binding=require"
+    )
+    configured = Settings(_env_file=None, DATABASE_URL=neon_url)
+
+    assert configured.DATABASE_URL == neon_url.replace(
+        "postgresql://", "postgresql+psycopg://", 1
+    )
+    assert "sslmode=require" in configured.DATABASE_URL
+    assert "channel_binding=require" in configured.DATABASE_URL
+
+
+def test_postgres_alias_database_url_uses_psycopg_driver() -> None:
+    configured = Settings(
+        _env_file=None,
+        DATABASE_URL="postgres://user:password@example.test/jansahay_dev",
+        TEST_DATABASE_URL="postgres://user:password@example.test/jansahay_test",
+    )
+
+    assert configured.DATABASE_URL.startswith("postgresql+psycopg://")
+    assert configured.TEST_DATABASE_URL.startswith("postgresql+psycopg://")

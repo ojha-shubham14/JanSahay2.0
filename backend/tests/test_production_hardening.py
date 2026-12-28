@@ -53,6 +53,32 @@ def test_configured_frontend_origin_is_added_when_explicit() -> None:
     assert "*" not in origins
 
 
+def test_production_cors_allows_configured_origin_but_not_localhost() -> None:
+    vercel_origin = "https://jansahay.example.test"
+    origins = Settings(
+        _env_file=None,
+        APP_ENV="production",
+        FRONTEND_ORIGIN=(
+            f"{vercel_origin},{LOCAL_FRONTEND_ORIGINS[0]},"
+            "http://127.0.0.1:5173,http://[::1]:5173"
+        ),
+    ).allowed_cors_origins
+
+    assert vercel_origin in origins
+    assert PRODUCTION_FRONTEND_ORIGIN in origins
+    for local_origin in (*LOCAL_FRONTEND_ORIGINS, "http://[::1]:5173"):
+        assert local_origin not in origins
+    assert "*" not in origins
+
+
+def test_production_cors_ignores_default_localhost_frontend_origin() -> None:
+    origins = Settings(_env_file=None, APP_ENV="production").allowed_cors_origins
+
+    assert PRODUCTION_FRONTEND_ORIGIN in origins
+    for local_origin in LOCAL_FRONTEND_ORIGINS:
+        assert local_origin not in origins
+
+
 def test_cors_preflight_allows_production_and_local_origins_without_credentials() -> None:
     with TestClient(app) as client:
         for origin in (PRODUCTION_FRONTEND_ORIGIN, *LOCAL_FRONTEND_ORIGINS):
