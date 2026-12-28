@@ -9,6 +9,10 @@ match the recorded rules, which do not, and which need more information.
 
 > **Status:** MVP. All 11 recorded programs are drafts; nothing is published.
 >
+> **Deployment:** Frontend on **Vercel**, backend on **Render**, database on
+> **Neon**. Live URLs, credentials and platform settings stay in those
+> dashboards and are not committed.
+>
 > **Disclaimer:** Independent student mini-project. Not a government website.
 > JanSahay is an information and decision-support tool. It does not approve or
 > guarantee anything. Final decisions rest with the implementing authority.
@@ -65,8 +69,9 @@ in `backend/app/matching`.
 | Read-only catalog API | Implemented | `backend/app/routers/` |
 | Database schema (13 tables, 4 migrations) | Implemented | `backend/migrations/versions/` |
 | Seed data (`backend/scripts/seed.py`) | Implemented | 7 categories, 3 category groups, 10 questions, 11 programs, 27 sources, 47 documents, 17 application steps, 25 benefit variants, 15 eligibility rules |
-| GitHub Pages deployment workflow | Prepared | `.github/workflows/deploy.yml` (must be enabled in repository settings) |
+| Production deployment: Vercel + Render + Neon | Documented | `README.md` (Production deployment) |
 | Backend production hardening | Implemented | `backend/app/core/hardening.py`, `backend/app/core/errors.py`, `backend/app/main.py` |
+| GitHub Pages deployment workflow (alternative) | Prepared | `.github/workflows/deploy.yml` (must be enabled in repository settings) |
 | Admin panel, publishing, write APIs | Planned | — |
 | Accounts, saved profiles, alerts, recycling, civic routing | Planned | — |
 | More state schemes | Planned | — |
@@ -93,11 +98,13 @@ in `backend/app/matching`.
 |---|---|
 | Frontend | React 19, TypeScript 6, Tailwind CSS 4, Vite 8 (`frontend/package.json`) |
 | Backend | Python 3.11 target, FastAPI 0.143, Pydantic 2.14, SQLAlchemy 2.1, Alembic 1.20 (`backend/requirements.txt`) |
-| Database | PostgreSQL 16 |
+| Database | PostgreSQL 16 (Neon managed PostgreSQL in production) |
+| Deployment | Vercel (frontend), Render (backend), Neon (database) |
 | Tests | pytest 9.1, Vitest 5 (`frontend/package.json`) |
 
 Python 3.11 and PostgreSQL 16 are the project targets in `AGENTS.md`. Node must
-satisfy Vite 8: `^20.19.0 || >=22.12.0`; the deployment workflow uses Node 24.
+satisfy Vite 8: `^20.19.0 || >=22.12.0`; Node 24 is used locally and in the
+GitHub Actions workflow.
 
 ## Project structure
 
@@ -112,7 +119,7 @@ frontend/
   public/       favicon and icon sprite
   vite.config.ts  Dev base, Pages base, 404 fallback and build env guard
 .github/
-  workflows/    GitHub Pages deployment workflow
+  workflows/    GitHub Pages deployment workflow (alternative)
 docs/           STATUS.md, er-diagram.dbml, F3-plan.md
 Decisions.md    Decision log
 AGENTS.md       Rules for agents working on the repo
@@ -199,69 +206,126 @@ instead of choosing another port if 5173 is already in use. The local
 
 ## Production deployment
 
-Deployment accounts, hosting providers, databases and repository settings are
-chosen and configured by the project owner. The repository contains the
-settings and workflow needed for that setup; it does not contain real
-production URLs, credentials or provider names.
+The production deployment uses three hosted services:
 
-### Backend production checklist
+| Part | Platform | Role |
+|---|---|---|
+| Frontend | Vercel | React/Vite static build from `frontend/` |
+| Backend | Render | FastAPI web service from `backend/` |
+| Database | Neon | Managed PostgreSQL used by the backend |
 
-1. **Database:** provision PostgreSQL 16 (or a provider offering compatible
-   PostgreSQL) and set `DATABASE_URL` using the psycopg driver:
-   `postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`. SSL options depend
-   on your database provider; check its documentation and append the required
-   query parameters, for example `?sslmode=require` or
-   `?sslmode=verify-full`. Do not commit the URL. Keep `DATABASE_URL` and
-   `TEST_DATABASE_URL` separate.
-2. **Schema:** from `backend/` with the production environment loaded, run
-   `alembic upgrade head`. Do not run `scripts.seed` against production: the
-   guard exits with code 2 unless the connected database is named
-   `jansahay_dev`.
-3. **Start the API:** from `backend/` run
-   `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (on a Linux host, or in
-   PowerShell `.\venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port $env:PORT`).
-   Most hosts inject `PORT`. The app does not terminate TLS itself: serve it
-   behind HTTPS, because the GitHub Pages frontend is served over HTTPS and
-   browsers block mixed-content API calls.
-4. **CORS:** allowed origins are explicit, never wildcard, and credentials are
-   disabled. By default the allowed origins are
-   `https://ojha-shubham14.github.io` (the GitHub Pages origin),
-   `http://localhost:5173` and `http://127.0.0.1:5173`. Set `FRONTEND_ORIGIN`
-   to a comma-separated list only if you add another frontend host; `*` entries
-   are ignored.
-5. **Health check:** point the host's health check at
-   `https://<your-backend-host>/api/v1/health`. It runs `SELECT 1` and returns
-   HTTP 200 with `{"status": "ok"}`, or HTTP 503 with the structured
-   `database_unavailable` error if the database is unreachable.
-6. **Request safeguards on public write routes:** `POST /api/v1/match` and
-   `POST /api/v1/banks/nearby` reject bodies over `MAX_REQUEST_BODY_BYTES`
-   (default 16384 bytes) with `413 payload_too_large`, and apply in-memory
-   per-client, per-route rate limits (defaults: 60 requests/minute for
-   `/match`, 30/minute for `/banks/nearby`, window 60 s). Exceeding a limit
-   returns `429 rate_limited` with a `Retry-After` header. These counters live
-   in process memory and reset on restart; if you run multiple workers or
-   instances, add rate limiting at your proxy/gateway or use a single process.
-   Client identity is the ASGI peer address; the app does not trust forwarded
-   IP headers.
-7. **Errors and logs:** failures use `{"error": {"code", "message", "fields"}}`.
-   Validation errors are `422 validation_error`; database failures return
-   `503 database_unavailable`; unexpected errors return
-   `500 internal_error`. The app logs only method, route path and exception
-   class for these failures — never request bodies, match answers, coordinates,
-   query strings or raw database/third-party messages. Hosting or proxy access
-   logs are outside the app's control.
-8. **External dependency:** `/api/v1/banks/nearby` calls public OpenStreetMap
+Deployment accounts, live URLs, credentials and environment variables are
+managed by the project owner in the Vercel, Render and Neon dashboards and are
+not committed to this repository.
+
+### 1. Database — Neon
+
+1. Create a Neon project and database. Copy the connection string from the Neon
+   dashboard and change the scheme to the psycopg driver:
+   `postgresql+psycopg://USER:PASSWORD@HOST/DATABASE?sslmode=require`. Keep any
+   other parameters Neon requires and check Neon's documentation for pooled vs
+   direct connection strings. Do not commit the URL.
+2. Set this URL as `DATABASE_URL` on Render. `TEST_DATABASE_URL` is only for the
+   local test database and is not needed in production.
+3. Apply migrations against Neon, either from a Render pre-deploy command/shell
+   or locally with `DATABASE_URL` pointing at Neon:
+   `alembic upgrade head` (run from `backend/`). Do not run `scripts.seed`
+   against production: the guard exits with code 2 unless the connected database
+   is named `jansahay_dev`.
+
+### 2. Backend — Render
+
+1. Create a Render Web Service from this repository:
+   - Root directory: `backend`
+   - Runtime: Python 3.11 (project target)
+   - Build command: `pip install -r requirements.txt`
+   - Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+     (Render injects `PORT`)
+2. Set environment variables on Render:
+   - `DATABASE_URL`: the Neon URL from step 1
+   - `APP_ENV=production`
+   - `FRONTEND_ORIGIN=https://<your-vercel-domain>`: the Vercel production
+     origin (comma-separated for extra domains, such as a custom domain). Use
+     the origin only, without a path or trailing slash; `*` entries are ignored.
+     The CORS defaults always allow `https://ojha-shubham14.github.io`
+     (GitHub Pages) and the local dev origins, so the Vercel origin must be
+     added explicitly.
+   - Optional tuning: `MATCH_RATE_LIMIT_REQUESTS`, `BANK_RATE_LIMIT_REQUESTS`,
+     `RATE_LIMIT_WINDOW_SECONDS`, `MAX_REQUEST_BODY_BYTES`,
+     `BANK_LOOKUP_TIMEOUT_SECONDS`, `BANK_LOOKUP_OVERPASS_URLS`.
+3. **Health check:** set Render's health check path to `/api/v1/health`. It runs
+   `SELECT 1` and returns HTTP 200 `{"status": "ok"}`, or HTTP 503 with the
+   structured `database_unavailable` error when Neon is unreachable.
+4. **HTTPS:** Render serves the API over HTTPS. The Vercel frontend is HTTPS, so
+   the API URL must also be HTTPS to avoid mixed-content blocking. The app does
+   not terminate TLS itself.
+5. **Outbound access:** `/api/v1/banks/nearby` calls public OpenStreetMap
    Overpass endpoints in order (configurable via `BANK_LOOKUP_OVERPASS_URLS`,
    timeout via `BANK_LOOKUP_TIMEOUT_SECONDS`, default 12 s). No API key is used;
    availability and upstream rate limits are outside this project's control.
-   If every endpoint fails, the API returns `503 bank_lookup_unavailable`.
+   If every endpoint fails, the API returns `503 bank_lookup_unavailable`. Allow
+   outbound HTTPS from Render to those endpoints.
+6. **Cold starts:** if the Render service sleeps or spins down when idle, the
+   first request may be slow. The frontend waits 20 seconds and shows a
+   wake-up/retry message on timeout.
 
-### Frontend production build and GitHub Pages
+**Request safeguards and errors (active on Render):**
 
-`frontend/vite.config.ts` uses base `/JanSahay2.0/` for production builds and
-`/` for dev/test. Builds also copy `index.html` to `dist/404.html` so GitHub
-Pages can serve direct loads and refreshes of client-side routes, and require
-`VITE_API_BASE_URL` to be set (an empty or missing value fails the build).
+- `POST /api/v1/match` and `POST /api/v1/banks/nearby` reject bodies over
+  `MAX_REQUEST_BODY_BYTES` (default 16384 bytes) with `413 payload_too_large`,
+  and apply in-memory per-client, per-route fixed-window rate limits (defaults:
+  60 requests/minute for `/match`, 30/minute for `/banks/nearby`, window 60 s).
+  Exceeding a limit returns `429 rate_limited` with a `Retry-After` header.
+  Counters live in process memory, reset on restart, and are keyed on the ASGI
+  peer address (forwarded IP headers are not trusted). If you run multiple
+  workers or instances, use a single process or add rate limiting at the proxy
+  or gateway.
+- Errors use `{"error": {"code", "message", "fields"}}`. Validation errors are
+  `422 validation_error`; database failures return `503 database_unavailable`;
+  unexpected errors return `500 internal_error`.
+- Application failure logs include only method, route path and exception class
+  — never request bodies, match answers, coordinates, query strings or raw
+  database/third-party messages. Render's proxy/access logs are outside the
+  app's control.
+
+### 3. Frontend — Vercel
+
+1. Import this repository in Vercel and configure the project:
+   - Root directory: `frontend`
+   - Framework preset: Vite
+   - Build command: `npm run build`
+   - Output directory: `dist`
+2. Add the Vercel environment variable (Production, and Preview if you use it):
+   `VITE_API_BASE_URL=https://<your-render-service-host>/api/v1` — your Render
+   service URL ending in `/api/v1`. Vite embeds this value at build time, so
+   redeploy after changing it. Never commit `.env`.
+3. **Client-side routing:** configure a Vercel rewrite of all paths to
+   `/index.html` (for example
+   `{"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}` in
+   `frontend/vercel.json` or in the Vercel project settings), so direct loads
+   and refreshes on routes such as `/schemes` or `/contact` serve the SPA
+   instead of returning 404. The generated `dist/404.html` is only the GitHub
+   Pages fallback.
+4. **Vite base path:** `frontend/vite.config.ts` currently sets the production
+   `base` to `/JanSahay2.0/` for the GitHub Pages project site. Vercel serves the
+   app at the domain root (`/`), so deploy Vercel with base `/` — change the
+   production base in `frontend/vite.config.ts` to `/` (or build with a config
+   that uses `/`). With `/JanSahay2.0/`, the browser requests
+   `/JanSahay2.0/assets/...` and those assets fail to load on Vercel.
+5. **Build requirements:** Node must satisfy Vite 8
+   (`^20.19.0 || >=22.12.0`; Node 24 is used locally and in CI). The production
+   build requires a non-empty `VITE_API_BASE_URL`; a missing or empty value
+   fails the build with a clear error.
+6. Deploy the backend on Render first, then set `FRONTEND_ORIGIN` on Render to
+   the final Vercel production origin. Deploy Vercel and verify the site and API
+   calls end to end.
+
+### GitHub Pages workflow (alternative)
+
+The repository also keeps the GitHub Pages setup: Vite base `/JanSahay2.0/` in
+production (dev/test use `/`), `dist/404.html` copied from `index.html` so Pages
+can serve direct loads and refreshes of client-side routes, and the build guard
+requiring `VITE_API_BASE_URL`.
 
 `.github/workflows/deploy.yml` runs on pushes to `main` and on manual
 `workflow_dispatch`. It installs with `npm ci`, runs lint and the Vitest suite,
@@ -270,7 +334,7 @@ value, uploads `frontend/dist` with the official Pages artifact action, and
 deploys with the official Pages deploy action (`pages: write`, `id-token:
 write`, `github-pages` environment).
 
-One-time GitHub setup (repository owner action):
+One-time GitHub setup (only if using Pages instead of Vercel):
 
 1. Repository **Settings → Pages → Build and deployment → Source**:
    select **GitHub Actions**.
@@ -279,7 +343,7 @@ One-time GitHub setup (repository owner action):
    deployed HTTPS backend API base URL ending in `/api/v1` (for example
    `https://<your-backend-host>/api/v1`). The value is never stored in the
    repository.
-3. Deploy the backend first and confirm its health endpoint responds. Its CORS
+3. Deploy the backend first and confirm its health endpoint responds. The CORS
    default already allows the Pages origin `https://ojha-shubham14.github.io`.
 4. Push to `main` or run **Actions → Deploy frontend to GitHub Pages → Run
    workflow**. The expected site address for this repository is
@@ -291,16 +355,16 @@ One-time GitHub setup (repository owner action):
 | Variable | Where | Default / example | Notes |
 |---|---|---|---|
 | `APP_ENV` | backend | `development` | Deployment label. |
-| `DATABASE_URL` | backend | `postgresql+psycopg://USER:PASSWORD@localhost:5432/jansahay_dev` | Production: add provider-required SSL query parameters. |
-| `TEST_DATABASE_URL` | backend | `postgresql+psycopg://USER:PASSWORD@localhost:5432/jansahay_test` | Used by the test suite only. |
-| `FRONTEND_ORIGIN` | backend | `http://localhost:5173` | Comma-separated extra CORS origins; `*` ignored. Pages origin and local dev origins are always included. |
+| `DATABASE_URL` | backend (Render) | `postgresql+psycopg://USER:PASSWORD@localhost:5432/jansahay_dev` | Production: Neon connection string with the `postgresql+psycopg://` scheme and SSL parameters. |
+| `TEST_DATABASE_URL` | backend | `postgresql+psycopg://USER:PASSWORD@localhost:5432/jansahay_test` | Used by the test suite only; not needed on Render. |
+| `FRONTEND_ORIGIN` | backend (Render) | `http://localhost:5173` | Comma-separated extra CORS origins (set to the Vercel production origin); `*` ignored. Pages origin and local dev origins are always included. |
 | `BANK_LOOKUP_OVERPASS_URLS` | backend | three public Overpass endpoints | Comma-separated, tried in order. |
 | `BANK_LOOKUP_TIMEOUT_SECONDS` | backend | `12` | Positive number. |
 | `MATCH_RATE_LIMIT_REQUESTS` | backend | `60` | Per client per window for `/match`. |
 | `BANK_RATE_LIMIT_REQUESTS` | backend | `30` | Per client per window for `/banks/nearby`. |
 | `RATE_LIMIT_WINDOW_SECONDS` | backend | `60` | Rate-limit window. |
 | `MAX_REQUEST_BODY_BYTES` | backend | `16384` | Body cap for the two public POST routes. |
-| `VITE_API_BASE_URL` | frontend | `http://localhost:8000/api/v1` | Required for production builds; read from the GitHub Actions repository variable during Pages deployment. |
+| `VITE_API_BASE_URL` | frontend (Vercel) | `http://localhost:8000/api/v1` | Required for production builds; set to the Render API base ending in `/api/v1` in Vercel project env (or the GitHub Actions repository variable for Pages). |
 
 Never commit `.env`. See `backend/.env.example` and `frontend/.env.example`.
 

@@ -31,8 +31,9 @@ npm run preview
 - `npm run lint` runs ESLint across the project.
 - `npm run build` runs `tsc -b && vite build`. It requires `VITE_API_BASE_URL`
   to be set to a non-empty value (the build fails with a clear error otherwise)
-  and produces `dist/` with base `/JanSahay2.0/` plus a `404.html` copy of
-  `index.html` for GitHub Pages SPA fallback.
+  and produces `dist/` with base `/JanSahay2.0/` (the GitHub Pages base; use
+  base `/` for Vercel) plus a `404.html` copy of `index.html` for GitHub Pages
+  SPA fallback.
 
 `VITE_API_BASE_URL` is the deployed API base URL ending in `/api/v1`. It is
 never hardcoded for production; the development fallback in
@@ -77,7 +78,22 @@ intro/gate; the footer renders on every screen, including intro and gate.
   plain text, warning "Do not send Aadhaar, PAN, bank details or OTPs."). No
   `tel:` link until a real number exists. No contact form.
 
-## GitHub Pages deployment
+## Deployment
+
+### Vercel (primary)
+
+- Root directory: `frontend`; framework preset: Vite; build command:
+  `npm run build`; output directory: `dist`.
+- Environment variable: `VITE_API_BASE_URL` = deployed Render API base URL
+  ending in `/api/v1` (Vite embeds it at build time; redeploy after changes).
+- Add an SPA rewrite of all paths to `/index.html` so direct loads of routes
+  such as `/schemes` or `/contact` work.
+- `vite.config.ts` currently uses production base `/JanSahay2.0/` for GitHub
+  Pages; Vercel serves at `/`, so change the production base to `/` for Vercel.
+- Set the Render backend's `FRONTEND_ORIGIN` to the Vercel production origin so
+  CORS allows API calls.
+
+### GitHub Pages (alternative)
 
 The repository workflow `.github/workflows/deploy.yml` builds and deploys this
 folder on pushes to `main` and on manual `workflow_dispatch`.
