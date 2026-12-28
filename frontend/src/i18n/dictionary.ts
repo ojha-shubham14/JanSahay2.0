@@ -28,6 +28,24 @@ export interface LandingCarouselCopy {
   heading: string
 }
 
+export interface FaqAnswerCopy {
+  question: string
+  answer: string
+}
+
+export interface LandingFaqCopy {
+  heading: string
+  whatIs: FaqAnswerCopy
+  government: FaqAnswerCopy
+  matchMeaning: FaqAnswerCopy
+  answerAll: FaqAnswerCopy
+  saved: FaqAnswerCopy
+  location: FaqAnswerCopy
+  submitForm: FaqAnswerCopy
+  infoFinal: FaqAnswerCopy
+  languagesThemes: FaqAnswerCopy
+}
+
 export interface LandingCopy {
   heading: string
   schemesTitle: string
@@ -42,9 +60,20 @@ export interface LandingCopy {
   englishNote: string
   categoryError: string
   loading: string
+  retryLabel: string
   typewriterPhrases: string[]
   featured: Record<string, FeaturedSchemeCopy>
   carousel: LandingCarouselCopy
+  faq: LandingFaqCopy
+}
+
+export interface FooterCopy {
+  navLabel: string
+  privacy: string
+  terms: string
+  about: string
+  contact: string
+  disclaimer: string
 }
 
 export interface Dictionary {
@@ -61,6 +90,8 @@ export interface Dictionary {
     light: string
     evening: string
     dark: string
+    /** Accessible template naming the theme the compact toggle switches to. */
+    nextLabel: string
     /** Accessible names for the inline sun / sunset / moon marks. */
     logo: {
       light: string
@@ -77,8 +108,15 @@ export interface Dictionary {
     settings: string
     language: string
     close: string
+    faqs: string
+    contactUs: string
+    helpTitle: string
+    helpStep1: string
+    helpStep2: string
+    helpStep3: string
   }
   landing: LandingCopy
+  footer: FooterCopy
   schemeDetail: {
     officialSource: string
     officialSourceLabel: string
@@ -111,6 +149,7 @@ const en: Dictionary = {
     light: 'Light',
     evening: 'Evening',
     dark: 'Dark',
+    nextLabel: 'Switch to {theme} theme',
     logo: {
       light: 'Sun',
       evening: 'Sunset',
@@ -126,6 +165,12 @@ const en: Dictionary = {
     settings: 'Settings',
     language: 'Language',
     close: 'Close',
+    faqs: 'FAQs',
+    contactUs: 'Contact us',
+    helpTitle: 'Help',
+    helpStep1: 'Choose a category and open Find schemes for me.',
+    helpStep2: 'Answer the optional questions you are comfortable with.',
+    helpStep3: 'Review the results and check the official source before acting.',
   },
   landing: {
     heading: 'What do you want to search for?',
@@ -147,6 +192,7 @@ const en: Dictionary = {
       'Scheme names, rules and sources stay in English as recorded. Questions and options are shown in your language.',
     categoryError: 'That category could not be loaded. Please try again.',
     loading: 'Loading categories…',
+    retryLabel: 'Try again',
     typewriterPhrases: ['schemes', 'education', 'agriculture', 'business'],
     featured: {
       'pm-kisan': {
@@ -175,6 +221,62 @@ const en: Dictionary = {
       eyebrow: 'Popular schemes',
       heading: 'Featured schemes',
     },
+    faq: {
+      heading: 'Frequently asked questions',
+      whatIs: {
+        question: 'What is JanSahay?',
+        answer:
+          'JanSahay is an independent student mini-project that helps you explore government financial assistance schemes by need. It shows recorded scheme information and compares your answers with draft rules.',
+      },
+      government: {
+        question: 'Is JanSahay a government website?',
+        answer:
+          'No. JanSahay is an independent student mini-project. It is not a government website.',
+      },
+      matchMeaning: {
+        question: 'Does a match mean I will get the benefit?',
+        answer:
+          'No. A match only means your answers fit the recorded draft rules for that scheme. It is not an approval or a promise of benefits. Final decisions rest with the implementing authority.',
+      },
+      answerAll: {
+        question: 'Do I have to answer every question?',
+        answer:
+          'No. Every question is optional. If you skip a question, schemes that depend on it show "More information needed" instead of a match.',
+      },
+      saved: {
+        question: 'Are my answers saved?',
+        answer:
+          'No. Your answers stay in this browser tab only while you use the page. They are sent to the API to compare with the draft rules and are not saved in an account or stored by JanSahay.',
+      },
+      location: {
+        question: 'Why does the bank finder need my location?',
+        answer:
+          'The bank finder uses your location to search OpenStreetMap for nearby branches of banks on a scheme official list. Your browser asks for permission when you choose the bank search button, and your coordinates are sent to the backend and OpenStreetMap Overpass service for that search only. JanSahay does not save them.',
+      },
+      submitForm: {
+        question: 'Can I fill in a form through JanSahay?',
+        answer:
+          'No. JanSahay does not accept submissions or provide a contact form. It only shows recorded information and links to official sources. Use the official source shown on a scheme page to continue.',
+      },
+      infoFinal: {
+        question: 'Is the scheme information final?',
+        answer:
+          'No. All recorded schemes are marked draft. Details can be incomplete or out of date. Always check the official source linked on the scheme page before you rely on any information.',
+      },
+      languagesThemes: {
+        question: 'Which languages and themes are available?',
+        answer:
+          'The interface is available in English, Hindi, Kannada, Tamil and Telugu. You can choose Light, Evening or Dark in Settings.',
+      },
+    },
+  },
+  footer: {
+    navLabel: 'Footer',
+    privacy: 'Privacy Policy',
+    terms: 'Terms and Conditions',
+    about: 'About',
+    contact: 'Contact us',
+    disclaimer: 'Independent student project. Not a government website.',
   },
   schemeDetail: {
     officialSource: 'Official source',
@@ -205,6 +307,8 @@ const hi: Dictionary = {
     evening: 'शाम',
     // TODO: translate - draft translation, needs native review.
     dark: 'गहरा',
+    // TODO: translate - draft translation, needs native review.
+    nextLabel: 'थीम {theme} पर बदलें',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'सूरज',
@@ -223,6 +327,18 @@ const hi: Dictionary = {
     settings: 'सेटिंग्स',
     language: 'भाषा',
     close: 'बंद करें',
+    // TODO: translate - draft translation, needs native review.
+    faqs: 'सामान्य प्रश्न',
+    // TODO: translate - draft translation, needs native review.
+    contactUs: 'संपर्क करें',
+    // TODO: translate - draft translation, needs native review.
+    helpTitle: 'सहायता',
+    // TODO: translate - draft translation, needs native review.
+    helpStep1: 'एक श्रेणी चुनें और "मेरे लिए योजनाएँ खोजें" खोलें।',
+    // TODO: translate - draft translation, needs native review.
+    helpStep2: 'जिन वैकल्पिक प्रश्नों के उत्तर आप आराम से दे सकें, उनका उत्तर दें।',
+    // TODO: translate - draft translation, needs native review.
+    helpStep3: 'परिणाम देखें और आगे बढ़ने से पहले आधिकारिक स्रोत जाँचें।',
   },
   landing: {
     heading: 'आप क्या खोजना चाहते हैं?',
@@ -244,6 +360,8 @@ const hi: Dictionary = {
       'योजनाओं के नाम, नियम और स्रोत जैसा दर्ज है वैसे अंग्रेज़ी में दिखाए जाते हैं। प्रश्न और विकल्प आपकी भाषा में दिखाए जाते हैं।',
     categoryError: 'श्रेणी लोड नहीं हो सकी। फिर से कोशिश करें।',
     loading: 'श्रेणियाँ लोड हो रही हैं…',
+    // TODO: translate - draft translation, needs native review.
+    retryLabel: 'फिर से कोशिश करें',
     // TODO: translate — draft translation, needs native review.
     typewriterPhrases: ['योजनाएँ', 'शिक्षा', 'कृषि', 'व्यवसाय'],
     featured: {
@@ -273,6 +391,86 @@ const hi: Dictionary = {
       eyebrow: 'लोकप्रिय योजनाएँ',
       heading: 'चुनिंदा योजनाएँ',
     },
+    faq: {
+      // TODO: translate - draft translation, needs native review.
+      heading: 'अक्सर पूछे जाने वाले प्रश्न',
+      whatIs: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay क्या है?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'JanSahay एक स्वतंत्र छात्र मिनी-प्रोजेक्ट है जो आपको आपकी आवश्यकता के अनुसार सरकारी वित्तीय सहायता योजनाओं को देखने में मदद करता है। यह दर्ज योजना जानकारी दिखाता है और आपके उत्तरों की तुलना मसौदा नियमों से करता है।',
+      },
+      government: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'क्या JanSahay सरकारी वेबसाइट है?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'नहीं। JanSahay एक स्वतंत्र छात्र मिनी-प्रोजेक्ट है। यह सरकारी वेबसाइट नहीं है।',
+      },
+      matchMeaning: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'क्या मैच का मतलब है कि मुझे लाभ मिलेगा?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'नहीं। मैच का मतलब केवल यह है कि आपके उत्तर उस योजना के दर्ज मसौदा नियमों से मेल खाते हैं। यह कोई अनुमति या लाभ का वादा नहीं है। अंतिम निर्णय लागू करने वाले प्राधिकरण के पास रहता है।',
+      },
+      answerAll: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'क्या मुझे हर प्रश्न का उत्तर देना होगा?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'नहीं। हर प्रश्न वैकल्पिक है। यदि आप कोई प्रश्न छोड़ते हैं, तो उस पर निर्भर योजनाएँ मैच के बजाय "अधिक जानकारी चाहिए" दिखाती हैं।',
+      },
+      saved: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'क्या मेरे उत्तर सहेजे जाते हैं?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'नहीं। आपके उत्तर केवल इस ब्राउज़र टैब में पृष्ठ उपयोग के दौरान रहते हैं। उन्हें मसौदा नियमों से तुलना के लिए API को भेजा जाता है और JanSahay द्वारा खाते में या अन्यत्र संग्रहीत नहीं किया जाता।',
+      },
+      location: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'बैंक खोजक को मेरे स्थान की आवश्यकता क्यों है?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'बैंक खोजक आपके स्थान का उपयोग OpenStreetMap में योजना की आधिकारिक सूची के बैंकों की नज़दीकी शाखाएँ खोजने के लिए करता है। जब आप बैंक खोजने का बटन चुनते हैं तब आपका ब्राउज़र अनुमति माँगता है, और आपके निर्देशांक केवल उसी खोज के लिए बैकएंड और OpenStreetMap की Overpass सेवा को भेजे जाते हैं। JanSahay उन्हें सहेजता नहीं है।',
+      },
+      submitForm: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'क्या मैं JanSahay के माध्यम से फ़ॉर्म भर सकता हूँ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'नहीं। JanSahay कोई फ़ॉर्म या संपर्क फ़ॉर्म स्वीकार नहीं करता। यह केवल दर्ज जानकारी और आधिकारिक स्रोतों के लिंक दिखाता है। आगे बढ़ने के लिए योजना पृष्ठ पर दिए आधिकारिक स्रोत का उपयोग करें।',
+      },
+      infoFinal: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'क्या योजना की जानकारी अंतिम है?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'नहीं। सभी दर्ज योजनाएँ मसौदा के रूप में चिह्नित हैं। विवरण अधूरे या पुराने हो सकते हैं। किसी भी जानकारी पर भरोसा करने से पहले योजना पृष्ठ पर दिए आधिकारिक स्रोत को ज़रूर देखें।',
+      },
+      languagesThemes: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'कौन सी भाषाएँ और थीम उपलब्ध हैं?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'इंटरफ़ेस अंग्रेज़ी, हिंदी, कन्नड़, तमिल और तेलुगु में उपलब्ध है। आप सेटिंग्स में लाइट, इवनिंग या डार्क चुन सकते हैं।',
+      },
+    },
+  },
+  footer: {
+    // TODO: translate - draft translation, needs native review.
+    navLabel: 'फुटर',
+    // TODO: translate - draft translation, needs native review.
+    privacy: 'गोपनीयता नीति',
+    // TODO: translate - draft translation, needs native review.
+    terms: 'नियम और शर्तें',
+    // TODO: translate - draft translation, needs native review.
+    about: 'परिचय',
+    // TODO: translate - draft translation, needs native review.
+    contact: 'संपर्क करें',
+    disclaimer: 'Independent student project. Not a government website.',
   },
   schemeDetail: {
     officialSource: 'आधिकारिक स्रोत',
@@ -382,6 +580,8 @@ const kn: Dictionary = {
     evening: 'ಸಂಜೆ',
     // TODO: translate - draft translation, needs native review.
     dark: 'ಗಾಢ',
+    // TODO: translate - draft translation, needs native review.
+    nextLabel: 'ಥೀಮ್ {theme} ಗೆ ಬದಲಿಸಿ',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'ಸೂರ್ಯ',
@@ -400,6 +600,20 @@ const kn: Dictionary = {
     settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
     language: 'ಭಾಷೆ',
     close: 'ಮುಚ್ಚಿ',
+    // TODO: translate - draft translation, needs native review.
+    faqs: 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು',
+    // TODO: translate - draft translation, needs native review.
+    contactUs: 'ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ',
+    // TODO: translate - draft translation, needs native review.
+    helpTitle: 'ಸಹಾಯ',
+    // TODO: translate - draft translation, needs native review.
+    helpStep1:
+      'ಒಂದು ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು "ನನಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ" ತೆರೆಯಿರಿ.',
+    // TODO: translate - draft translation, needs native review.
+    helpStep2: 'ನಿಮಗೆ ಆರಾಮವಾದ ಐಚ್ಛಿಕ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ.',
+    // TODO: translate - draft translation, needs native review.
+    helpStep3:
+      'ಫಲಿತಾಂಶಗಳನ್ನು ನೋಡಿ ಮತ್ತು ಮುಂದುವರಿಯುವ ಮೊದಲು ಅಧಿಕೃತ ಮೂಲವನ್ನು ಪರಿಶೀಲಿಸಿ.',
   },
   landing: {
     heading: 'ನೀವು ಏನನ್ನು ಹುಡುಕಲು ಬಯಸುತ್ತೀರಿ?',
@@ -422,6 +636,8 @@ const kn: Dictionary = {
       'ಯೋಜನೆಗಳ ಹೆಸರುಗಳು, ನಿಯಮಗಳು ಮತ್ತು ಮೂಲಗಳನ್ನು ದಾಖಲಾದಂತೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ. ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಆಯ್ಕೆಗಳನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ.',
     categoryError: 'ವರ್ಗವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     loading: 'ವರ್ಗಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…',
+    // TODO: translate - draft translation, needs native review.
+    retryLabel: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
     // TODO: translate — draft translation, needs native review.
     typewriterPhrases: ['ಯೋಜನೆಗಳು', 'ಶಿಕ್ಷಣ', 'ಕೃಷಿ', 'ವ್ಯಾಪಾರ'],
     featured: {
@@ -451,6 +667,86 @@ const kn: Dictionary = {
       eyebrow: 'ಜನಪ್ರಿಯ ಯೋಜನೆಗಳು',
       heading: 'ವಿಶೇಷ ಯೋಜನೆಗಳು',
     },
+    faq: {
+      // TODO: translate - draft translation, needs native review.
+      heading: 'ಸಾಮಾನ್ಯವಾಗಿ ಕೇಳಲಾಗುವ ಪ್ರಶ್ನೆಗಳು',
+      whatIs: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay ಎಂದರೇನು?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'JanSahay ಒಂದು ಸ್ವತಂತ್ರ ವಿದ್ಯಾರ್ಥಿ ಮಿನಿ-ಪ್ರಾಜೆಕ್ಟ್ ಆಗಿದ್ದು, ನಿಮ್ಮ ಅಗತ್ಯಕ್ಕೆ ಅನುಗುಣವಾಗಿ ಸರ್ಕಾರಿ ಆರ್ಥಿಕ ಸಹಾಯ ಯೋಜನೆಗಳನ್ನು ಅನ್ವೇಷಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ. ಇದು ದಾಖಲಾದ ಯೋಜನೆ ಮಾಹಿತಿಯನ್ನು ತೋರಿಸುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳೊಂದಿಗೆ ಹೋಲಿಸುತ್ತದೆ.',
+      },
+      government: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಆಗಿದೆಯೇ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಇಲ್ಲ. JanSahay ಒಂದು ಸ್ವತಂತ್ರ ವಿದ್ಯಾರ್ಥಿ ಮಿನಿ-ಪ್ರಾಜೆಕ್ಟ್. ಇದು ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಅಲ್ಲ.',
+      },
+      matchMeaning: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'ಮ್ಯಾಚ್ ಎಂದರೆ ನನಗೆ ಪ್ರಯೋಜನ ಸಿಗುತ್ತದೆ ಎಂದರ್ಥವೇ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಇಲ್ಲ. ಮ್ಯಾಚ್ ಎಂದರೆ ನಿಮ್ಮ ಉತ್ತರಗಳು ಆ ಯೋಜನೆಯ ದಾಖಲಾದ ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ ಎಂದು ಮಾತ್ರ. ಇದು ಒಪ್ಪಿಗೆ ಅಥವಾ ಪ್ರಯೋಜನದ ಭರವಸೆ ಅಲ್ಲ. ಅಂತಿಮ ನಿರ್ಧಾರ ಜಾರಿಗೊಳಿಸುವ ಪ್ರಾಧಿಕಾರದಲ್ಲಿರುತ್ತದೆ.',
+      },
+      answerAll: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'ನಾನು ಎಲ್ಲಾ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬೇಕೇ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಇಲ್ಲ. ಪ್ರತಿ ಪ್ರಶ್ನೆಯೂ ಐಚ್ಛಿಕ. ನೀವು ಒಂದು ಪ್ರಶ್ನೆಯನ್ನು ಬಿಟ್ಟರೆ, ಅದನ್ನು ಅವಲಂಬಿಸಿರುವ ಯೋಜನೆಗಳು ಮ್ಯಾಚ್ ಬದಲು "ಹೆಚ್ಚಿನ ಮಾಹಿತಿ ಬೇಕು" ಎಂದು ತೋರಿಸುತ್ತವೆ.',
+      },
+      saved: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'ನನ್ನ ಉತ್ತರಗಳನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆಯೇ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಇಲ್ಲ. ನೀವು ಪುಟವನ್ನು ಬಳಸುವವರೆಗೆ ನಿಮ್ಮ ಉತ್ತರಗಳು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ಡ್ರಾಫ್ಟ್ ನಿಯಮಗಳೊಂದಿಗೆ ಹೋಲಿಸಲು ಅವುಗಳನ್ನು APIಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ ಮತ್ತು JanSahay ಅವುಗಳನ್ನು ಖಾತೆಯಲ್ಲಿ ಅಥವಾ ಬೇರೆಡೆ ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.',
+      },
+      location: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'ಬ್ಯಾಂಕ್ ಹುಡುಕಾಟಕ್ಕೆ ನನ್ನ ಸ್ಥಳ ಏಕೆ ಬೇಕು?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಬ್ಯಾಂಕ್ ಹುಡುಕಾಟವು ಯೋಜನೆಯ ಅಧಿಕೃತ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಬ್ಯಾಂಕ್‌ಗಳ ಹತ್ತಿರದ ಶಾಖೆಗಳನ್ನು OpenStreetMapನಲ್ಲಿ ಹುಡುಕಲು ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಬಳಸುತ್ತದೆ. ನೀವು ಬ್ಯಾಂಕ್ ಹುಡುಕಾಟ ಬಟನ್ ಆಯ್ಕೆಮಾಡಿದಾಗ ನಿಮ್ಮ ಬ್ರೌಸರ್ ಅನುಮತಿ ಕೇಳುತ್ತದೆ, ಮತ್ತು ನಿಮ್ಮ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಆ ಹುಡುಕಾಟಕ್ಕಾಗಿ ಮಾತ್ರ ಬ್ಯಾಕೆಂಡ್ ಮತ್ತು OpenStreetMap Overpass ಸೇವೆಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. JanSahay ಅವುಗಳನ್ನು ಉಳಿಸುವುದಿಲ್ಲ.',
+      },
+      submitForm: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay ಮೂಲಕ ನಾನು ಫಾರ್ಮ್ ಭರ್ತಿ ಮಾಡಬಹುದೇ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಇಲ್ಲ. JanSahay ಯಾವುದೇ ಫಾರ್ಮ್ ಸಲ್ಲಿಕೆಗಳನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ ಅಥವಾ ಸಂಪರ್ಕ ಫಾರ್ಮ್ ಒದಗಿಸುವುದಿಲ್ಲ. ಇದು ದಾಖಲಾದ ಮಾಹಿತಿ ಮತ್ತು ಅಧಿಕೃತ ಮೂಲಗಳ ಲಿಂಕ್‌ಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ. ಮುಂದುವರಿಯಲು ಯೋಜನೆ ಪುಟದಲ್ಲಿ ತೋರಿಸಿದ ಅಧಿಕೃತ ಮೂಲವನ್ನು ಬಳಸಿ.',
+      },
+      infoFinal: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'ಯೋಜನೆ ಮಾಹಿತಿ ಅಂತಿಮವೇ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಇಲ್ಲ. ಎಲ್ಲಾ ದಾಖಲಾದ ಯೋಜನೆಗಳನ್ನು ಡ್ರಾಫ್ಟ್ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. ವಿವರಗಳು ಅಪೂರ್ಣವಾಗಿರಬಹುದು ಅಥವಾ ಹಳೆಯದಾಗಿರಬಹುದು. ಯಾವುದೇ ಮಾಹಿತಿಯನ್ನು ಅವಲಂಬಿಸುವ ಮೊದಲು ಯೋಜನೆ ಪುಟದಲ್ಲಿ ಲಿಂಕ್ ಮಾಡಿದ ಅಧಿಕೃತ ಮೂಲವನ್ನು ಯಾವಾಗಲೂ ಪರಿಶೀಲಿಸಿ.',
+      },
+      languagesThemes: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'ಯಾವ ಭಾಷೆಗಳು ಮತ್ತು ಥೀಮ್‌ಗಳು ಲಭ್ಯವಿವೆ?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ಇಂಟರ್‌ಫೇಸ್ ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ, ಕನ್ನಡ, ತಮಿಳು ಮತ್ತು ತೆಲುಗಿನಲ್ಲಿ ಲಭ್ಯವಿದೆ. ನೀವು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ತಿಳಿ, ಸಂಜೆ ಅಥವಾ ಗಾಢ ಥೀಮ್ ಆಯ್ಕೆಮಾಡಬಹುದು.',
+      },
+    },
+  },
+  footer: {
+    // TODO: translate - draft translation, needs native review.
+    navLabel: 'ಫೂಟರ್',
+    // TODO: translate - draft translation, needs native review.
+    privacy: 'ಗೌಪ್ಯತಾ ನೀತಿ',
+    // TODO: translate - draft translation, needs native review.
+    terms: 'ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು',
+    // TODO: translate - draft translation, needs native review.
+    about: 'ನಮ್ಮ ಬಗ್ಗೆ',
+    // TODO: translate - draft translation, needs native review.
+    contact: 'ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ',
+    disclaimer: 'Independent student project. Not a government website.',
   },
   schemeDetail: {
     officialSource: 'ಅಧಿಕೃತ ಮೂಲ',
@@ -561,6 +857,8 @@ const ta: Dictionary = {
     evening: 'மாலை',
     // TODO: translate - draft translation, needs native review.
     dark: 'இருள்',
+    // TODO: translate - draft translation, needs native review.
+    nextLabel: 'தோற்றம் {theme}க்கு மாற்று',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'சூரியன்',
@@ -579,6 +877,20 @@ const ta: Dictionary = {
     settings: 'அமைப்புகள்',
     language: 'மொழி',
     close: 'மூடு',
+    // TODO: translate - draft translation, needs native review.
+    faqs: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
+    // TODO: translate - draft translation, needs native review.
+    contactUs: 'எங்களைத் தொடர்பு கொள்ள',
+    // TODO: translate - draft translation, needs native review.
+    helpTitle: 'உதவி',
+    // TODO: translate - draft translation, needs native review.
+    helpStep1:
+      'ஒரு வகையைத் தேர்ந்தெடுத்து "எனக்கான திட்டங்களைத் தேடுங்கள்" என்பதைத் திறக்கவும்.',
+    // TODO: translate - draft translation, needs native review.
+    helpStep2: 'உங்களுக்கு வசதியான விருப்பக் கேள்விகளுக்குப் பதிலளிக்கவும்.',
+    // TODO: translate - draft translation, needs native review.
+    helpStep3:
+      'முடிவுகளைப் பாருங்கள், தொடர்வதற்கு முன் அதிகாரப்பூர்வ ஆதாரத்தைச் சரிபார்க்கவும்.',
   },
   landing: {
     heading: 'நீங்கள் எதைத் தேட விரும்புகிறீர்கள்?',
@@ -601,6 +913,8 @@ const ta: Dictionary = {
       'திட்டப் பெயர்கள், விதிகள் மற்றும் ஆதாரங்கள் பதிவு செய்தபடி ஆங்கிலத்தில் காட்டப்படும். கேள்விகள் மற்றும் தேர்வுகள் உங்கள் மொழியில் காட்டப்படும்.',
     categoryError: 'வகையை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.',
     loading: 'வகைகள் ஏற்றப்படுகின்றன…',
+    // TODO: translate - draft translation, needs native review.
+    retryLabel: 'மீண்டும் முயலவும்',
     // TODO: translate — draft translation, needs native review.
     typewriterPhrases: ['திட்டங்கள்', 'கல்வி', 'வேளாண்மை', 'வணிகம்'],
     featured: {
@@ -630,6 +944,86 @@ const ta: Dictionary = {
       eyebrow: 'பிரபலமான திட்டங்கள்',
       heading: 'சிறப்புத் திட்டங்கள்',
     },
+    faq: {
+      // TODO: translate - draft translation, needs native review.
+      heading: 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
+      whatIs: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay என்றால் என்ன?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'JanSahay ஒரு சுயேச்சை மாணவர் மினி-திட்டம் ஆகும்; இது உங்கள் தேவைக்கேற்ப அரசு நிதி உதவித் திட்டங்களை ஆராய உதவுகிறது. இது பதிவு செய்யப்பட்ட திட்டத் தகவலைக் காட்டி, உங்கள் பதில்களை வரைவு விதிகளுடன் ஒப்பிடுகிறது.',
+      },
+      government: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay அரசு இணையதளமா?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'இல்லை. JanSahay ஒரு சுயேச்சை மாணவர் மினி-திட்டம். இது அரசு இணையதளம் அல்ல.',
+      },
+      matchMeaning: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'பொருத்தம் என்பது எனக்கு நன்மை கிடைக்கும் என்று பொருளா?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'இல்லை. பொருத்தம் என்பது உங்கள் பதில்கள் அந்தத் திட்டத்தின் பதிவு செய்யப்பட்ட வரைவு விதிகளுடன் பொருந்துகின்றன என்பதை மட்டுமே குறிக்கிறது. இது ஒப்பந்தம் அல்லது நன்மைக்கான உறுதி அல்ல. இறுதி முடிவு செயல்படுத்தும் அதிகாரத்திடம் உள்ளது.',
+      },
+      answerAll: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'எல்லாக் கேள்விகளுக்கும் பதிலளிக்க வேண்டுமா?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'இல்லை. ஒவ்வொரு கேள்வியும் விருப்பமானது. ஒரு கேள்வியைத் தவிர்த்தால், அதைச் சார்ந்த திட்டங்கள் பொருத்தத்திற்குப் பதிலாக "மேலும் தகவல் தேவை" எனக் காட்டும்.',
+      },
+      saved: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'என் பதில்கள் சேமிக்கப்படுமா?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'இல்லை. நீங்கள் பக்கத்தைப் பயன்படுத்தும் வரை உங்கள் பதில்கள் இந்த உலாவி தாவலில் மட்டுமே இருக்கும். வரைவு விதிகளுடன் ஒப்பிட அவை APIக்கு அனுப்பப்படும்; JanSahay அவற்றைக் கணக்கிலோ வேறெங்கும் சேமிக்காது.',
+      },
+      location: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'வங்கி தேடலுக்கு என் இருப்பிடம் ஏன் தேவை?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'வங்கி தேடல் திட்டத்தின் அதிகாரப்பூர்வ பட்டியலில் உள்ள வங்கிகளின் அருகிலுள்ள கிளைகளை OpenStreetMapவில் தேட உங்கள் இருப்பிடத்தைப் பயன்படுத்துகிறது. நீங்கள் வங்கி தேடல் பொத்தானைத் தேர்ந்தெடுக்கும்போது உங்கள் உலாவி அனுமதி கேட்கும், உங்கள் ஆயக் குறியீடுகள் அந்தத் தேடலுக்காக மட்டுமே பின்தளம் மற்றும் OpenStreetMap Overpass சேவைக்கு அனுப்பப்படும். JanSahay அவற்றைச் சேமிக்காது.',
+      },
+      submitForm: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay வழியாக படிவத்தை நிரப்பலாமா?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'இல்லை. JanSahay எந்தப் படிவச் சமர்ப்பிப்பையும் ஏற்காது, தொடர்புப் படிவத்தையும் வழங்காது. இது பதிவு செய்யப்பட்ட தகவலையும் அதிகாரப்பூர்வ ஆதாரங்களுக்கான இணைப்புகளையும் மட்டுமே காட்டுகிறது. தொடர திட்டப் பக்கத்தில் காட்டப்பட்ட அதிகாரப்பூர்வ ஆதாரத்தைப் பயன்படுத்தவும்.',
+      },
+      infoFinal: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'திட்டத் தகவல் இறுதியானதா?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'இல்லை. பதிவு செய்யப்பட்ட அனைத்து திட்டங்களும் வரைவு எனக் குறிக்கப்பட்டுள்ளன. விவரங்கள் முழுமையற்றதாகவோ பழையதாகவோ இருக்கலாம். எந்தத் தகவலையும் நம்புவதற்கு முன் திட்டப் பக்கத்தில் இணைக்கப்பட்ட அதிகாரப்பூர்வ ஆதாரத்தை எப்போதும் சரிபார்க்கவும்.',
+      },
+      languagesThemes: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'எந்த மொழிகள் மற்றும் தோற்றங்கள் உள்ளன?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'இடைமுகம் ஆங்கிலம், இந்தி, கன்னடம், தமிழ் மற்றும் தெலுங்கில் கிடைக்கிறது. அமைப்புகளில் வெளிச்சம், மாலை அல்லது இருள் என்பதைத் தேர்ந்தெடுக்கலாம்.',
+      },
+    },
+  },
+  footer: {
+    // TODO: translate - draft translation, needs native review.
+    navLabel: 'அடிக்குறிப்பு',
+    // TODO: translate - draft translation, needs native review.
+    privacy: 'தனியுரிமைக் கொள்கை',
+    // TODO: translate - draft translation, needs native review.
+    terms: 'விதிமுறைகள் மற்றும் நிபந்தனைகள்',
+    // TODO: translate - draft translation, needs native review.
+    about: 'எங்களைப் பற்றி',
+    // TODO: translate - draft translation, needs native review.
+    contact: 'எங்களைத் தொடர்பு கொள்ள',
+    disclaimer: 'Independent student project. Not a government website.',
   },
   schemeDetail: {
     officialSource: 'அதிகாரப்பூர்வ ஆதாரம்',
@@ -740,6 +1134,8 @@ const te: Dictionary = {
     evening: 'సాయంత్రం',
     // TODO: translate - draft translation, needs native review.
     dark: 'గాఢ',
+    // TODO: translate - draft translation, needs native review.
+    nextLabel: 'థీమ్ {theme}కి మార్చండి',
     logo: {
       // TODO: translate - draft translation, needs native review.
       light: 'సూర్యుడు',
@@ -758,6 +1154,20 @@ const te: Dictionary = {
     settings: 'సెట్టింగ్‌లు',
     language: 'భాష',
     close: 'మూసివేయి',
+    // TODO: translate - draft translation, needs native review.
+    faqs: 'తరచుగా అడిగే ప్రశ్నలు',
+    // TODO: translate - draft translation, needs native review.
+    contactUs: 'మమ్మల్ని సంప్రదించండి',
+    // TODO: translate - draft translation, needs native review.
+    helpTitle: 'సహాయం',
+    // TODO: translate - draft translation, needs native review.
+    helpStep1:
+      'ఒక వర్గాన్ని ఎంచుకుని "నా కోసం పథకాలను వెతకండి" తెరవండి.',
+    // TODO: translate - draft translation, needs native review.
+    helpStep2: 'మీకు సౌకర్యమైన ఐచ్ఛిక ప్రశ్నలకు సమాధానం ఇవ్వండి.',
+    // TODO: translate - draft translation, needs native review.
+    helpStep3:
+      'ఫలితాలను చూసి, కొనసాగించే ముందు అధికారిక మూలాన్ని తనిఖీ చేయండి.',
   },
   landing: {
     heading: 'మీరు ఏమి వెతకాలనుకుంటున్నారు?',
@@ -780,6 +1190,8 @@ const te: Dictionary = {
       'పథకాల పేర్లు, నియమాలు మరియు మూలాలు నమోదు చేసినట్లు ఇంగ్లీషులో చూపబడతాయి. ప్రశ్నలు మరియు ఎంపికలు మీ భాషలో చూపబడతాయి.',
     categoryError: 'వర్గం లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.',
     loading: 'వర్గాలు లోడ్ అవుతున్నాయి…',
+    // TODO: translate - draft translation, needs native review.
+    retryLabel: 'మళ్లీ ప్రయత్నించండి',
     // TODO: translate — draft translation, needs native review.
     typewriterPhrases: ['పథకాలు', 'విద్య', 'వ్యవసాయం', 'వ్యాపారం'],
     featured: {
@@ -809,6 +1221,86 @@ const te: Dictionary = {
       eyebrow: 'ప్రజాదరణ పొందిన పథకాలు',
       heading: 'ప్రత్యేక పథకాలు',
     },
+    faq: {
+      // TODO: translate - draft translation, needs native review.
+      heading: 'తరచుగా అడిగే ప్రశ్నలు',
+      whatIs: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay అంటే ఏమిటి?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'JanSahay ఒక స్వతంత్ర విద్యార్థి మినీ-ప్రాజెక్ట్; ఇది మీ అవసరానికి తగిన ప్రభుత్వ ఆర్థిక సహాయ పథకాలను అన్వేషించడంలో సహాయపడుతుంది. ఇది నమోదు చేసిన పథక సమాచారాన్ని చూపుతుంది మరియు మీ సమాధానాలను డ్రాఫ్ట్ నియమాలతో పోలుస్తుంది.',
+      },
+      government: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay ప్రభుత్వ వెబ్‌సైటా?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'కాదు. JanSahay ఒక స్వతంత్ర విద్యార్థి మినీ-ప్రాజెక్ట్. ఇది ప్రభుత్వ వెబ్‌సైట్ కాదు.',
+      },
+      matchMeaning: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'సరిపోలిక అంటే నాకు ప్రయోజనం లభిస్తుందని అర్థమా?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'కాదు. సరిపోలిక అంటే మీ సమాధానాలు ఆ పథకం నమోదు చేసిన డ్రాఫ్ట్ నియమాలకు సరిపోతాయి అని మాత్రమే. ఇది అంగీకారం లేదా ప్రయోజనాల హామీ కాదు. తుది నిర్ణయం అమలు చేసే అధికారం వద్దే ఉంటుంది.',
+      },
+      answerAll: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'నేను ప్రతి ప్రశ్నకు సమాధానం ఇవ్వాలా?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'కాదు. ప్రతి ప్రశ్న ఐచ్ఛికమే. మీరు ఒక ప్రశ్నను దాటవేస్తే, దానిపై ఆధారపడిన పథకాలు సరిపోలికకు బదులుగా "మరింత సమాచారం అవసరం" అని చూపుతాయి.',
+      },
+      saved: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'నా సమాధానాలు సేవ్ అవుతాయా?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'కాదు. మీరు పేజీని ఉపయోగించే వరకు మీ సమాధానాలు ఈ బ్రౌజర్ ట్యాబ్‌లో మాత్రమే ఉంటాయి. డ్రాఫ్ట్ నియమాలతో పోల్చడానికి అవి APIకి పంపబడతాయి; JanSahay వాటిని ఖాతాలో లేదా మరెక్కడా నిల్వ చేయదు.',
+      },
+      location: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'బ్యాంక్ శోధనకు నా స్థానం ఎందుకు కావాలి?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'బ్యాంక్ శోధన పథకం అధికారిక జాబితాలోని బ్యాంకుల సమీప శాఖలను OpenStreetMapలో వెతకడానికి మీ స్థానాన్ని ఉపయోగిస్తుంది. మీరు బ్యాంక్ శోధన బటన్‌ను ఎంచుకున్నప్పుడు మీ బ్రౌజర్ అనుమతి అడుగుతుంది, మరియు మీ కోఆర్డినేట్‌లు ఆ శోధన కోసం మాత్రమే బ్యాకెండ్ మరియు OpenStreetMap Overpass సేవకు పంపబడతాయి. JanSahay వాటిని సేవ్ చేయదు.',
+      },
+      submitForm: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'JanSahay ద్వారా నేను ఫారమ్ నింపవచ్చా?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'కాదు. JanSahay ఏ ఫారమ్ సమర్పణలను స్వీకరించదు, సంప్రదింపు ఫారమ్‌ను అందించదు. ఇది నమోదు చేసిన సమాచారాన్ని మరియు అధికారిక మూలాల లింక్‌లను మాత్రమే చూపుతుంది. కొనసాగించడానికి పథకం పేజీలో చూపిన అధికారిక మూలాన్ని ఉపయోగించండి.',
+      },
+      infoFinal: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'పథక సమాచారం తుది సమాచారమా?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'కాదు. నమోదు చేసిన అన్ని పథకాలు డ్రాఫ్ట్‌గా గుర్తించబడ్డాయి. వివరాలు అసంపూర్ణంగా లేదా పాతవిగా ఉండవచ్చు. ఏదైనా సమాచారంపై ఆధారపడే ముందు పథకం పేజీలో లింక్ చేసిన అధికారిక మూలాన్ని ఎప్పుడూ తనిఖీ చేయండి.',
+      },
+      languagesThemes: {
+        // TODO: translate - draft translation, needs native review.
+        question: 'ఏ భాషలు మరియు థీమ్‌లు అందుబాటులో ఉన్నాయి?',
+        // TODO: translate - draft translation, needs native review.
+        answer:
+          'ఇంటర్‌ఫేస్ ఇంగ్లీష్, హిందీ, కన్నడ, తమిళం మరియు తెలుగులో అందుబాటులో ఉంది. సెట్టింగ్‌లలో లేత, సాయంత్రం లేదా గాఢ థీమ్‌ను ఎంచుకోవచ్చు.',
+      },
+    },
+  },
+  footer: {
+    // TODO: translate - draft translation, needs native review.
+    navLabel: 'ఫూటర్',
+    // TODO: translate - draft translation, needs native review.
+    privacy: 'గోప్యతా విధానం',
+    // TODO: translate - draft translation, needs native review.
+    terms: 'నిబంధనలు మరియు షరతులు',
+    // TODO: translate - draft translation, needs native review.
+    about: 'మా గురించి',
+    // TODO: translate - draft translation, needs native review.
+    contact: 'మమ్మల్ని సంప్రదించండి',
+    disclaimer: 'Independent student project. Not a government website.',
   },
   schemeDetail: {
     officialSource: 'అధికారిక మూలం',

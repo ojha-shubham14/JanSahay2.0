@@ -1362,6 +1362,26 @@ describe('theme tokens', () => {
     }
   })
 
+  it('moves header links into the menu on small screens and sizes compact controls', () => {
+    const mobile = mediaBlock(headerCss, '(max-width: 480px)')
+    expect(mobile).toMatch(/\.header__links\s*\{[^}]*display:\s*none/)
+    expect(ruleBody(headerCss, '.header__link')).toMatch(
+      /min-height:\s*44px/,
+    )
+    expect(ruleBody(headerCss, '.header-button--icon')).toMatch(
+      /min-width:\s*44px/,
+    )
+    expect(ruleBody(headerCss, '.theme-cycle')).toMatch(/padding:\s*8px/)
+    expect(headerCss).toMatch(/\.header__link:focus-visible/)
+    expect(headerCss).toContain(
+      ".header__link:hover:not([aria-disabled='true'])",
+    )
+    expect(headerCss).not.toMatch(/theme-switcher/)
+    const reduced = mediaBlock(headerCss, '(prefers-reduced-motion: reduce)')
+    expect(reduced).toMatch(/\.header__link/)
+    expect(reduced).toMatch(/\.header-button/)
+  })
+
   it('turns off transitions for the CTA and guide controls under reduced motion', () => {
     const reduced = mediaBlock(themeCss, '(prefers-reduced-motion: reduce)')
     expect(reduced).toMatch(/html,\s*body\s*\{[^}]*transition:\s*none/)

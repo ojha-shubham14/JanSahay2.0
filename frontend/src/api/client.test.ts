@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   ApiRequestError,
+  REQUEST_TIMEOUT_MS,
+  SLOW_SERVER_ERROR_MESSAGE,
   getCategoryGroups,
   getProgram,
   getProgramIdsByCategory,
@@ -128,6 +130,57 @@ describe('client requests', () => {
     await expect(getCategoryGroups()).rejects.toThrow(
       'Could not reach the server. Check that the backend is running.',
     )
+  })
+
+  it('aborts a request that hangs too long and explains the server may be waking up', async () => {
+    vi.useFakeTimers()
+    try {
+      stubFetch(
+        (_url, init) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(new DOMException('Aborted', 'AbortError'))
+            })
+          }),
+      )
+
+      const pending = getCategoryGroups().catch((caught: unknown) => caught)
+      await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS)
+      const error = await pending
+
+      expect(error).toBeInstanceOf(Error)
+      expect((error as Error).message).toBe(SLOW_SERVER_ERROR_MESSAGE)
+      expect((error as Error).message).toMatch(/waking up/i)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps a caller abort distinct from a slow-server timeout', async () => {
+    const controller = new AbortController()
+    const abortError = new DOMException('Aborted', 'AbortError')
+    stubFetch((_url, init) => {
+      return new Promise<Response>((_resolve, reject) => {
+        if (init?.signal?.aborted) {
+          reject(abortError)
+          return
+        }
+        init?.signal?.addEventListener('abort', () => {
+          reject(abortError)
+        })
+        controller.signal.addEventListener('abort', () => {
+          // The request wrapper mirrors the caller abort into its own signal.
+        })
+      })
+    })
+
+    const pending = getCategoryGroups(controller.signal).catch(
+      (caught: unknown) => caught,
+    )
+    controller.abort()
+    const error = await pending
+
+    expect(error).toBe(abortError)
   })
 
   it('requests programs with the group code and limit', async () => {

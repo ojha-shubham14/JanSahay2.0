@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 
+import { withBase } from '../hooks/basePath'
 import { navigate } from '../hooks/useRoute'
 
 interface LinkProps {
@@ -49,7 +50,7 @@ export function Link({
 
   return (
     <a
-      href={to}
+      href={withBase(to)}
       className={className}
       target={target}
       aria-current={ariaCurrent}

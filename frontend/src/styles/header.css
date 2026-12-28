@@ -1,11 +1,14 @@
 /* ---------------------------------------------------------------
-   Phase 7 header: Menu (left), wordmark, Settings (right).
+   Header: Menu (left), wordmark, desktop links, compact theme toggle,
+   Settings icon (right).
 
-   Tokens only. Every colour comes from index.css / theme.css, so the
-   dark palette applies without extra rules here. Panels are absolutely
+   Tokens only. Every colour comes from index.css / theme.css, so every
+   palette applies without extra rules here. Panels are absolutely
    positioned, which keeps them out of the flex row: DOM order is
-   Menu button, menu panel, wordmark, Settings button, settings panel,
-   while the visible row stays Menu | wordmark | Settings.
+   Menu button, menu panel, wordmark, top links, theme toggle, Settings
+   button, settings panel, while the visible row stays in that order.
+   Below 480px the top links are hidden and the same links live in the
+   menu panel.
    --------------------------------------------------------------- */
 
 .app-header {
@@ -39,6 +42,38 @@
   width: 22px;
   height: 22px;
   color: var(--color-accent);
+}
+
+/* Top-level links, hidden on small screens where the menu carries them */
+
+.header__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.header__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--transition-ui), color var(--transition-ui);
+}
+
+.header__link:hover:not([aria-disabled='true']),
+.header__link:active:not([aria-disabled='true']) {
+  background: var(--color-neutral-soft);
+}
+
+.header__link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* Triggers */
@@ -80,6 +115,23 @@
   outline-offset: 2px;
 }
 
+.header-button--icon {
+  width: 44px;
+  min-width: 44px;
+  padding: 8px;
+}
+
+.theme-cycle {
+  width: 44px;
+  padding: 8px;
+}
+
+.theme-cycle__mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 /* Disclosure panels (the shared .popup provides surface and motion) */
 
 .header__panel {
@@ -93,6 +145,7 @@
 
 .header__panel--menu {
   left: 0;
+  width: min(20rem, calc(100vw - 24px));
 }
 
 .header__panel--settings {
@@ -140,6 +193,40 @@
 .header__menu-item[aria-current='page'] {
   background: var(--color-accent-pastel);
   color: var(--color-accent-pastel-ink);
+}
+
+/* Help block in the menu panel */
+
+.header__help {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.header__help-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.header__help-title svg {
+  flex: none;
+}
+
+.header__help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 var(--space-2);
+  padding-left: 1.25rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 /* Close button, shared by both panels */
@@ -205,6 +292,10 @@
     font-size: 1rem;
   }
 
+  .header__links {
+    display: none;
+  }
+
   .header-button {
     gap: 6px;
     padding: 8px 10px;
@@ -224,6 +315,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .header-button,
+  .header__link,
   .header__menu-item,
   .header__close {
     transition: none;

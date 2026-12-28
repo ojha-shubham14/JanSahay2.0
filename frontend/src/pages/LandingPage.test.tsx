@@ -5,9 +5,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CategoryGroup } from '../api/types'
 import { DICTIONARIES } from '../i18n/dictionary'
 import { LanguageProvider } from '../i18n/LanguageProvider'
+import { LANGUAGE_CODES } from '../i18n/types'
 import { useSearchFlow } from '../state/searchFlowContext'
 import { SearchFlowProvider } from '../state/SearchFlowProvider'
 import { LandingPage } from './LandingPage'
+
+const FAQ_KEYS = [
+  'whatIs',
+  'government',
+  'matchMeaning',
+  'answerAll',
+  'saved',
+  'location',
+  'submitForm',
+  'infoFinal',
+  'languagesThemes',
+] as const
 
 const groups: CategoryGroup[] = [
   {
@@ -81,6 +94,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  window.sessionStorage.clear()
   window.history.replaceState({}, '', '/')
 })
 
@@ -280,5 +294,141 @@ describe('LandingPage', () => {
     expect(
       screen.getByRole('heading', { name: 'आप क्या खोजना चाहते हैं?' }),
     ).toBeInTheDocument()
+  })
+
+  it('appends the nine-question FAQ after the existing landing content', async () => {
+    installFetch()
+    const user = userEvent.setup()
+    const { container } = renderLanding()
+
+    const landing = container.querySelector<HTMLElement>('.landing')
+    const faq = container.querySelector<HTMLElement>('#faqs')
+    const note = container.querySelector<HTMLElement>('.landing__english-note')
+    expect(landing).not.toBeNull()
+    expect(faq).not.toBeNull()
+    expect(note).not.toBeNull()
+    expect(landing?.lastElementChild).toBe(faq)
+    expect(
+      note!.compareDocumentPosition(faq!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    const faqScope = within(faq!)
+    expect(
+      faqScope.getByRole('heading', {
+        level: 2,
+        name: DICTIONARIES.en.landing.faq.heading,
+      }),
+    ).toBeVisible()
+
+    expect(
+      faq!.querySelectorAll('details.landing-faq__item'),
+    ).toHaveLength(FAQ_KEYS.length)
+    const items = Array.from(
+      faq!.querySelectorAll<HTMLDetailsElement>('details.landing-faq__item'),
+    )
+    FAQ_KEYS.forEach((key, index) => {
+      const copy = DICTIONARIES.en.landing.faq[key]
+      const item = items[index]
+      expect(item.open).toBe(false)
+      expect(item.querySelector('summary')).toHaveTextContent(copy.question)
+      expect(item.querySelector('.landing-faq__answer')).toHaveTextContent(
+        copy.answer,
+      )
+    })
+
+    await user.click(items[0].querySelector('summary')!)
+    expect(items[0].open).toBe(true)
+    expect(
+      screen.getByRole('heading', {
+        name: 'What do you want to search for?',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Category')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Government Schemes' }),
+    ).toBeInTheDocument()
+  })
+
+  it.each(LANGUAGE_CODES)(
+    'renders every FAQ question and answer in %s',
+    (code) => {
+      window.sessionStorage.setItem('jansahay.lang', code)
+      installFetch()
+      const { container } = renderLanding()
+      const faq = container.querySelector<HTMLElement>('#faqs')
+      expect(faq).not.toBeNull()
+
+      const faqCopy = DICTIONARIES[code].landing.faq
+      expect(
+        within(faq!).getByRole('heading', {
+          level: 2,
+          name: faqCopy.heading,
+        }),
+      ).toBeVisible()
+      const items = Array.from(
+        faq!.querySelectorAll<HTMLDetailsElement>('details.landing-faq__item'),
+      )
+      expect(items).toHaveLength(FAQ_KEYS.length)
+      FAQ_KEYS.forEach((key, index) => {
+        expect(items[index].querySelector('summary')).toHaveTextContent(
+          faqCopy[key].question,
+        )
+        expect(
+          items[index].querySelector('.landing-faq__answer'),
+        ).toHaveTextContent(faqCopy[key].answer)
+      })
+    },
+  )
+
+  it('shows an error with a retry button and reloads categories when clicked', async () => {
+    let categoryRequests = 0
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      if (String(input).includes('/category-groups')) {
+        categoryRequests += 1
+        if (categoryRequests === 1) {
+          return Promise.reject(new TypeError('Failed to fetch'))
+        }
+        return Promise.resolve(jsonResponse(groups))
+      }
+      return Promise.resolve(jsonResponse({ detail: 'Not Found' }, 404))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const user = userEvent.setup()
+    renderLanding()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not reach the server. Check that the backend is running.',
+    )
+    const retry = screen.getByRole('button', { name: 'Try again' })
+    expect(retry).toBeEnabled()
+    expect(categoryRequests).toBe(1)
+
+    await user.click(retry)
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Could not reach the server. Check that the backend is running.'),
+      ).not.toBeInTheDocument(),
+    )
+    expect(categoryRequests).toBe(2)
+    await waitForGroups()
+    await user.selectOptions(screen.getByLabelText('Category'), 'education')
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
+  })
+
+  it('offers the translated retry button after a failed category load', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
+    )
+    window.sessionStorage.setItem('jansahay.lang', 'hi')
+    renderLanding()
+
+    expect(await screen.findByRole('alert')).toBeVisible()
+    expect(
+      screen.getByRole('button', {
+        name: DICTIONARIES.hi.landing.retryLabel,
+      }),
+    ).toBeEnabled()
   })
 })

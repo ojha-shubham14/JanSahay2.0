@@ -97,9 +97,12 @@ function position(
 function stubGeolocationSuccess(
   locatedAt: GeolocationPosition = position(),
 ) {
-  const getCurrentPosition = vi.fn((success: PositionCallback) => {
-    success(locatedAt)
-  })
+  const getCurrentPosition = vi.fn(
+    (...args: Parameters<Geolocation['getCurrentPosition']>) => {
+      const [success] = args
+      success(locatedAt)
+    },
+  )
   setGeolocation({ getCurrentPosition })
   return getCurrentPosition
 }

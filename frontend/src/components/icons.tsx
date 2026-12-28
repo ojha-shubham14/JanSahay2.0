@@ -72,3 +72,32 @@ export function SearchIcon() {
     </svg>
   )
 }
+
+export function FaqIcon() {
+  return (
+    <svg {...BASE}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.3a2.5 2.5 0 1 1 3.8 2.1c-.9.6-1.4 1.1-1.4 2.1" />
+      <path d="M12 16.8h.01" />
+    </svg>
+  )
+}
+
+export function ContactIcon() {
+  return (
+    <svg {...BASE}>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="m3.8 7 8.2 6 8.2-6" />
+    </svg>
+  )
+}
+
+export function HelpIcon() {
+  return (
+    <svg {...BASE}>
+      <path d="M4 5.5h16v11H9.5L5 20v-3.5H4z" />
+      <path d="M9.5 10.2a2.2 2.2 0 1 1 3.3 1.9c-.6.4-.9.8-.9 1.4" />
+      <path d="M11.9 15.4h.01" />
+    </svg>
+  )
+}
