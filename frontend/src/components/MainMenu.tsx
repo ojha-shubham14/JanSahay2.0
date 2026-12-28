@@ -5,7 +5,15 @@ import { useLanguageOrDefault } from '../i18n/languageContext'
 import { Link } from './Link'
 import { activeMenuKey } from './headerRoutes'
 import type { MenuKey } from './headerRoutes'
-import { CloseIcon, HomeIcon, SchemesIcon, SearchIcon } from './icons'
+import {
+  CloseIcon,
+  ContactIcon,
+  FaqIcon,
+  HelpIcon,
+  HomeIcon,
+  SchemesIcon,
+  SearchIcon,
+} from './icons'
 
 interface MainMenuProps {
   id: string
@@ -70,6 +78,32 @@ export function MainMenu({ id, path, onNavigate, onClose }: MainMenuProps) {
           ))}
         </ul>
       </nav>
+
+      <section className="header__help" aria-labelledby={`${id}-help`}>
+        <h3 className="header__help-title" id={`${id}-help`}>
+          <HelpIcon />
+          <span>{dict.menu.helpTitle}</span>
+        </h3>
+        <ol className="header__help-steps">
+          <li>{dict.menu.helpStep1}</li>
+          <li>{dict.menu.helpStep2}</li>
+          <li>{dict.menu.helpStep3}</li>
+        </ol>
+        <ul className="header__menu">
+          <li onClick={onNavigate}>
+            <Link to="/#faqs" className="header__menu-item">
+              <FaqIcon />
+              <span>{dict.menu.faqs}</span>
+            </Link>
+          </li>
+          <li onClick={onNavigate}>
+            <Link to="/contact" className="header__menu-item">
+              <ContactIcon />
+              <span>{dict.menu.contactUs}</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       <button type="button" className="header__close" onClick={onClose}>
         <CloseIcon />

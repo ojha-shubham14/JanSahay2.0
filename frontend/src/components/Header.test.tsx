@@ -140,12 +140,43 @@ describe('Header menu disclosure', () => {
     const panel = await openMenu(user)
     const links = within(panel).getAllByRole('link')
 
-    expect(links).toHaveLength(3)
+    expect(links).toHaveLength(5)
     for (const link of links) {
       expect(
         link.querySelector('svg[aria-hidden="true"][focusable="false"]'),
       ).not.toBeNull()
     }
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Home',
+      'All schemes',
+      'Find schemes for me',
+      'FAQs',
+      'Contact us',
+    ])
+  })
+
+  it('includes concise help steps and links to FAQs and Contact us', async () => {
+    const user = userEvent.setup()
+    renderHeader()
+
+    const panel = await openMenu(user)
+    expect(
+      within(panel).getByRole('heading', { name: 'Help' }),
+    ).toBeVisible()
+    for (const step of [
+      'Choose a category and open Find schemes for me.',
+      'Answer the optional questions you are comfortable with.',
+      'Review the results and check the official source before acting.',
+    ]) {
+      expect(within(panel).getByText(step)).toBeVisible()
+    }
+    expect(within(panel).getByRole('link', { name: 'FAQs' })).toHaveAttribute(
+      'href',
+      '/#faqs',
+    )
+    expect(
+      within(panel).getByRole('link', { name: 'Contact us' }),
+    ).toHaveAttribute('href', '/contact')
   })
 
   it('puts the menu panel straight after the Menu button for Tab order', async () => {
@@ -227,6 +258,114 @@ describe('Header settings disclosure', () => {
     expect(window.sessionStorage.getItem('jansahay.lang')).toBe('hi')
     expect(window.localStorage.length).toBe(0)
     expect(screen.getByRole('group', { name: 'थीम' })).toBeInTheDocument()
+  })
+})
+
+describe('Header desktop navigation and compact theme toggle', () => {
+  it('renders FAQs and Contact us between the wordmark and the compact controls', () => {
+    renderHeader()
+
+    const header = document.querySelector('.app-header') as HTMLElement
+    const wordmark = screen.getByRole('link', { name: /JanSahay/ })
+    const faqs = screen.getByRole('link', { name: 'FAQs' })
+    const contact = screen.getByRole('link', { name: 'Contact us' })
+    const themeCycle = screen.getByRole('button', {
+      name: 'Switch to Light theme',
+    })
+    const settings = screen.getByRole('button', { name: 'Settings' })
+
+    expect(faqs).toHaveAttribute('href', '/#faqs')
+    expect(contact).toHaveAttribute('href', '/contact')
+    expect(Array.from(header.children)).toEqual([
+      screen.getByRole('button', { name: 'Menu' }),
+      wordmark,
+      faqs.parentElement,
+      themeCycle,
+      settings,
+    ])
+    expect(
+      wordmark.compareDocumentPosition(faqs) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0)
+    expect(
+      contact.compareDocumentPosition(themeCycle) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0)
+    expect(
+      themeCycle.compareDocumentPosition(settings) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0)
+  })
+
+  it('renders Settings as an icon-only button with an accessible name', () => {
+    renderHeader()
+
+    const settings = screen.getByRole('button', { name: 'Settings' })
+    expect(settings.querySelector('.header-button__text')).toBeNull()
+    expect(settings.textContent).toBe('')
+    expect(settings.querySelector('svg')).not.toBeNull()
+  })
+
+  it('cycles Light to Evening to Dark to Light with a label naming the next theme', async () => {
+    const user = userEvent.setup()
+    renderWithLanguage('/schemes')
+
+    expect(window.localStorage.length).toBe(0)
+    const toggle = screen.getByRole('button', {
+      name: 'Switch to Light theme',
+    })
+    expect(toggle.querySelector('svg')).toHaveAttribute(
+      'data-theme-mark',
+      'dark',
+    )
+
+    await user.click(toggle)
+
+    expect(window.localStorage.length).toBe(1)
+    expect(window.localStorage.getItem('jansahay.theme')).toBe('light')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+    expect(
+      screen.getByRole('button', { name: 'Switch to Evening theme' }),
+    ).toBe(toggle)
+    expect(toggle.querySelector('svg')).toHaveAttribute(
+      'data-theme-mark',
+      'light',
+    )
+
+    await user.click(toggle)
+    expect(window.localStorage.getItem('jansahay.theme')).toBe('evening')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'evening')
+    expect(
+      screen.getByRole('button', { name: 'Switch to Dark theme' }),
+    ).toBe(toggle)
+
+    await user.click(toggle)
+    expect(window.localStorage.getItem('jansahay.theme')).toBe('dark')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(
+      screen.getByRole('button', { name: 'Switch to Light theme' }),
+    ).toBe(toggle)
+    expect(window.localStorage.length).toBe(1)
+    expect(window.sessionStorage.length).toBe(0)
+  })
+
+  it('keeps the three theme options and language select in Settings', async () => {
+    const user = userEvent.setup()
+    renderWithLanguage()
+
+    const panel = await openSettings(user)
+    expect(
+      within(panel).getByRole('button', { name: 'Light' }),
+    ).toBeInTheDocument()
+    expect(
+      within(panel).getByRole('button', { name: 'Evening' }),
+    ).toBeInTheDocument()
+    expect(
+      within(panel).getByRole('button', { name: 'Dark' }),
+    ).toBeInTheDocument()
+    expect(
+      within(panel).getByRole('combobox', { name: 'Language' }),
+    ).toBeInTheDocument()
   })
 })
 

@@ -17,6 +17,18 @@ type GroupsState =
   | { status: 'ready'; groups: CategoryGroup[] }
   | { status: 'error'; message: string }
 
+const FAQ_KEYS = [
+  'whatIs',
+  'government',
+  'matchMeaning',
+  'answerAll',
+  'saved',
+  'location',
+  'submitForm',
+  'infoFinal',
+  'languagesThemes',
+] as const
+
 function findCategory(groups: CategoryGroup[], code: CategoryCode) {
   for (const group of groups) {
     const category = group.categories.find((entry) => entry.code === code)
@@ -35,6 +47,7 @@ export function LandingPage() {
   })
   const [selected, setSelected] = useState<CategoryCode | ''>('')
   const [problem, setProblem] = useState<string | null>(null)
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -57,7 +70,13 @@ export function LandingPage() {
       isCurrent = false
       controller.abort()
     }
-  }, [])
+  }, [loadAttempt])
+
+  function handleRetry() {
+    setGroupsState({ status: 'loading' })
+    setProblem(null)
+    setLoadAttempt((attempt) => attempt + 1)
+  }
 
   function handleContinue() {
     if (selected === '' || groupsState.status !== 'ready') {
@@ -150,9 +169,18 @@ export function LandingPage() {
             </p>
           )}
           {groupsState.status === 'error' && (
-            <p className="landing__error" role="alert">
-              {groupsState.message}
-            </p>
+            <div className="landing__error-block">
+              <p className="landing__error" role="alert">
+                {groupsState.message}
+              </p>
+              <button
+                type="button"
+                className="button button--secondary landing__retry"
+                onClick={handleRetry}
+              >
+                {dict.landing.retryLabel}
+              </button>
+            </div>
           )}
           {problem !== null && (
             <p className="landing__error" role="alert">
@@ -170,6 +198,27 @@ export function LandingPage() {
       </div>
 
       <p className="landing__english-note">{dict.landing.englishNote}</p>
+
+      <section
+        className="landing-faq"
+        id="faqs"
+        aria-labelledby="landing-faq-heading"
+      >
+        <h2 className="landing-faq__heading" id="landing-faq-heading">
+          {dict.landing.faq.heading}
+        </h2>
+        <div className="landing-faq__list">
+          {FAQ_KEYS.map((key) => {
+            const copy = dict.landing.faq[key]
+            return (
+              <details className="landing-faq__item" key={key}>
+                <summary>{copy.question}</summary>
+                <p className="landing-faq__answer">{copy.answer}</p>
+              </details>
+            )
+          })}
+        </div>
+      </section>
     </div>
   )
 }

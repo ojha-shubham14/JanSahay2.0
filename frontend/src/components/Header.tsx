@@ -5,6 +5,7 @@ import { useLanguageOrDefault } from '../i18n/languageContext'
 import { MainMenu } from './MainMenu'
 import { SettingsPanel } from './SettingsPanel'
 import { Link } from './Link'
+import { ThemeCycleButton } from './ThemeCycleButton'
 import { ThemeLogo } from './ThemeLogo'
 import { MenuIcon, SettingsIcon } from './icons'
 
@@ -125,11 +126,22 @@ export function Header({ path }: HeaderProps) {
         <span>JanSahay</span>
       </Link>
 
+      <div className="header__links">
+        <Link to="/#faqs" className="header__link">
+          {dict.menu.faqs}
+        </Link>
+        <Link to="/contact" className="header__link">
+          {dict.menu.contactUs}
+        </Link>
+      </div>
+
+      <ThemeCycleButton />
+
       <button
         id="settings-button"
         ref={settingsButtonRef}
         type="button"
-        className="header-button"
+        className="header-button header-button--icon"
         aria-label={dict.menu.settings}
         aria-expanded={openPanel === 'settings'}
         aria-controls="settings-panel"
@@ -138,7 +150,6 @@ export function Header({ path }: HeaderProps) {
         }}
       >
         <SettingsIcon />
-        <span className="header-button__text">{dict.menu.settings}</span>
       </button>
 
       {openPanel === 'settings' && (

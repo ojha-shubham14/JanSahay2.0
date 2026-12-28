@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
 
+import { withBase } from '../hooks/basePath'
 import { navigateBack } from '../hooks/useRoute'
 import { useLanguageOrDefault } from '../i18n/languageContext'
 
@@ -40,7 +41,7 @@ export function BackButton({ to = '/', label }: BackButtonProps): ReactElement {
   }
 
   return (
-    <a href={to} className="back-button" onClick={handleClick}>
+    <a href={withBase(to)} className="back-button" onClick={handleClick}>
       {label ?? (
         <>
           <span className="back-button__arrow" aria-hidden="true">

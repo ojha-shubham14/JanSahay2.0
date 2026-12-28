@@ -1,0 +1,244 @@
+/* ---------------------------------------------------------------
+   Information pages: Contact, Privacy Policy, Terms, About, plus the
+   landing FAQ. Uses only the shared tokens from index.css / theme.css.
+   --------------------------------------------------------------- */
+
+.info-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, 52rem);
+  margin: 0 auto;
+}
+
+.info-page__article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+.info-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.info-page__eyebrow {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.info-page__lead {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.info-page__disclaimer {
+  margin: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.info-page__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.info-page__section h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.info-page__section p,
+.info-page__section li {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--color-ink);
+  line-height: 1.6;
+}
+
+.info-page__section ul,
+.info-page__section ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.info-page__section code {
+  padding: 1px 5px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-inner);
+  background: var(--color-neutral-soft);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.info-page__section a,
+.info-page__note a {
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--transition-ui);
+}
+
+.info-page__section a:hover:not([aria-disabled='true']),
+.info-page__section a:active:not([aria-disabled='true']) {
+  color: var(--color-accent-pastel-ink);
+}
+
+.info-page__section a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.info-page__note {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.contact-details__value {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+
+.contact-details__email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.info-warning {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger-line);
+  border-radius: var(--radius-inner);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.landing__error-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.landing__retry {
+  min-height: 44px;
+}
+
+/* Landing FAQ */
+
+.landing-faq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, 48rem);
+  margin: 0 auto;
+  text-align: left;
+  scroll-margin-top: var(--space-4);
+}
+
+.landing-faq__heading {
+  margin: 0;
+  text-align: center;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+.landing-faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.landing-faq__item {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.landing-faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--transition-ui);
+}
+
+.landing-faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing-faq__item summary::after {
+  content: '+';
+  flex: none;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.landing-faq__item[open] summary::after {
+  content: '−';
+}
+
+.landing-faq__item summary:hover {
+  background: var(--color-neutral-soft);
+}
+
+.landing-faq__item summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.landing-faq__answer {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info-page__section a,
+  .landing-faq__item summary {
+    transition: none;
+  }
+}

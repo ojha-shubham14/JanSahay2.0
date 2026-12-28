@@ -2,14 +2,20 @@ import { useState } from 'react'
 
 import { BackButton } from './components/BackButton'
 import { CustomCursor } from './components/CustomCursor'
+import { Footer } from './components/Footer'
 import { IntroAnimation } from './components/IntroAnimation'
 import { Header } from './components/Header'
 import { LanguageGate } from './components/LanguageGate'
+import { stripBase } from './hooks/basePath'
 import { useRoute } from './hooks/useRoute'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { useLanguage } from './i18n/languageContext'
+import { AboutPage } from './pages/AboutPage'
+import { ContactPage } from './pages/ContactPage'
 import { LandingPage } from './pages/LandingPage'
 import { MatchPage } from './pages/MatchPage'
+import { PrivacyPage } from './pages/PrivacyPage'
+import { TermsPage } from './pages/TermsPage'
 import { SchemeDetailPage } from './pages/SchemeDetailPage'
 import { SchemeSlugDetailPage } from './pages/SchemeSlugDetailPage'
 import { SchemesPage } from './pages/SchemesPage'
@@ -36,7 +42,7 @@ function AppShell() {
   // A fresh load that starts elsewhere never plays the intro later. This state
   // lives for the life of the app, so an in-app return to "/" skips it.
   const [introDone, setIntroDone] = useState(
-    () => window.location.pathname !== '/',
+    () => stripBase(window.location.pathname) !== '/',
   )
 
   const schemeMatch = /^\/schemes\/([^/]+)\/?$/.exec(path)
@@ -54,6 +60,14 @@ function AppShell() {
     content = <MatchPage />
   } else if (path === '/schemes' || path === '/schemes/') {
     content = <SchemesPage />
+  } else if (path === '/contact' || path === '/contact/') {
+    content = <ContactPage />
+  } else if (path === '/privacy' || path === '/privacy/') {
+    content = <PrivacyPage />
+  } else if (path === '/terms' || path === '/terms/') {
+    content = <TermsPage />
+  } else if (path === '/about' || path === '/about/') {
+    content = <AboutPage />
   } else if (path === '/' || path === '') {
     if (!introDone) {
       content = (
@@ -81,13 +95,17 @@ function AppShell() {
   const showHeader = hasLanguage && introDone
 
   return (
-    <main className="page">
-      <CustomCursor />
+    <>
+      <main className="page">
+        <CustomCursor />
 
-      {showHeader && <Header path={path} />}
+        {showHeader && <Header path={path} />}
 
-      {content}
-    </main>
+        {content}
+      </main>
+
+      <Footer />
+    </>
   )
 }
 

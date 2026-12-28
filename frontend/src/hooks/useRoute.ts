@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { splitTarget, stripBase, withBase } from './basePath'
 import { buildScrollKey, createScrollPolicy } from './scrollPolicy'
 
 interface RouteHistoryState {
@@ -90,22 +91,59 @@ markFirstEntry()
 const scrollPolicy = createScrollPolicy()
 let pendingPush = false
 
+function decodeHashId(hash: string): string {
+  const raw = hash.startsWith('#') ? hash.slice(1) : hash
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
+/**
+ * Scroll to the element named by the current URL hash when one exists.
+ * Returns true when a matching element was found.
+ */
+export function scrollToLocationHash(): boolean {
+  const id = decodeHashId(window.location.hash)
+  if (id === '') {
+    return false
+  }
+  const element = document.getElementById(id)
+  if (element === null) {
+    return false
+  }
+  if (typeof element.scrollIntoView === 'function') {
+    element.scrollIntoView({ block: 'start' })
+    return true
+  }
+  const top = element.getBoundingClientRect().top + window.scrollY
+  window.scrollTo(0, top)
+  return true
+}
+
 /**
  * Minimal History-API router: no dependency, no server configuration beyond
- * the SPA fallback Vite already provides.
+ * the SPA fallback Vite already provides. In production the browser pathname
+ * carries Vite's base prefix; React state stays app-relative.
  */
 export function useRoute(): string {
-  const [pathname, setPathname] = useState(() => window.location.pathname)
+  const [pathname, setPathname] = useState(() =>
+    stripBase(window.location.pathname),
+  )
+  const [locationVersion, setLocationVersion] = useState(0)
 
   useEffect(() => {
     const detachScroll = scrollPolicy.attach()
 
-    // A direct load or reload always starts at the top.
+    // A direct load or reload always starts at the top (unless the URL names
+    // a section). The hash effect below handles the section target.
     scrollPolicy.setEntry(buildScrollKey(SESSION_ID, currentIndex()))
     scrollPolicy.toTop()
 
     const handlePopState = () => {
-      setPathname(window.location.pathname)
+      setPathname(stripBase(window.location.pathname))
+      setLocationVersion((version) => version + 1)
       const pushed = pendingPush
       pendingPush = false
 
@@ -134,17 +172,31 @@ export function useRoute(): string {
     }
   }, [])
 
+  // Runs after the route's DOM is committed, so /#faqs works on direct load,
+  // in-app pushes and browser history traversal alike.
+  useEffect(() => {
+    scrollToLocationHash()
+  }, [pathname, locationVersion])
+
   return pathname
 }
 
+function locationMatches(target: string): boolean {
+  const current =
+    window.location.pathname + window.location.search + window.location.hash
+  return current === target
+}
+
 export function navigate(to: string): void {
-  if (window.location.pathname === to) {
+  const target = withBase(to)
+  const { pathname } = splitTarget(to)
+  if (pathname.startsWith('/') && locationMatches(target)) {
     return
   }
   scrollPolicy.saveNow()
   const index = currentIndex() + 1
   scrollPolicy.truncateOnPush(SESSION_ID, index)
-  window.history.pushState({ sessionId: SESSION_ID, index }, '', to)
+  window.history.pushState({ sessionId: SESSION_ID, index }, '', target)
   // pushState does not fire popstate; this synthetic event keeps useRoute in
   // step. History traversal fires the real event, so the two never overlap.
   pendingPush = true

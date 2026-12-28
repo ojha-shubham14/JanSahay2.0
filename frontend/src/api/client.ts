@@ -12,6 +12,15 @@ const DEFAULT_BASE_URL = 'http://localhost:8000/api/v1'
 const NETWORK_ERROR_MESSAGE =
   'Could not reach the server. Check that the backend is running.'
 
+/**
+ * Requests give up after this long. Hosted backends can take several seconds
+ * to wake from an idle state, so the limit leaves room for a cold start while
+ * still replacing an endless spinner with an explanation and a retry.
+ */
+export const REQUEST_TIMEOUT_MS = 20_000
+export const SLOW_SERVER_ERROR_MESSAGE =
+  'The server is taking too long to respond. It may be waking up — please try again in a moment.'
+
 function apiBaseUrl(): string {
   return import.meta.env.VITE_API_BASE_URL || DEFAULT_BASE_URL
 }
@@ -153,44 +162,69 @@ async function requestJson(
   path: string,
   { signal, method = 'GET', body: requestBody }: RequestJsonOptions = {},
 ): Promise<unknown> {
-  const init: RequestInit = { signal, method }
+  const controller = new AbortController()
+  let timedOut = false
+  const timeoutId = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, REQUEST_TIMEOUT_MS)
+
+  const forwardAbort = () => controller.abort()
+  if (signal) {
+    if (signal.aborted) {
+      controller.abort()
+    } else {
+      signal.addEventListener('abort', forwardAbort, { once: true })
+    }
+  }
+
+  const init: RequestInit = { signal: controller.signal, method }
   if (requestBody !== undefined) {
     init.headers = { 'Content-Type': 'application/json' }
     init.body = JSON.stringify(requestBody)
   }
 
-  let response: Response
   try {
-    response = await fetch(`${apiBaseUrl()}${path}`, init)
-  } catch (error) {
-    if (isAbortError(error)) {
-      throw error
-    }
-    throw new Error(NETWORK_ERROR_MESSAGE, { cause: error })
-  }
-
-  const text = await response.text()
-  let body: unknown = null
-  if (text.trim() !== '') {
+    let response: Response
     try {
-      body = JSON.parse(text)
-    } catch {
-      body = null
+      response = await fetch(`${apiBaseUrl()}${path}`, init)
+    } catch (error) {
+      if (timedOut) {
+        throw new Error(SLOW_SERVER_ERROR_MESSAGE, { cause: error })
+      }
+      if (isAbortError(error)) {
+        throw error
+      }
+      throw new Error(NETWORK_ERROR_MESSAGE, { cause: error })
     }
-  }
 
-  if (!response.ok) {
-    throw new ApiRequestError(
-      response.status,
-      messageFromBody(body) ?? `Request failed with status ${response.status}.`,
-      errorCodeFromBody(body),
-      errorFieldsFromBody(body),
-    )
+    const text = await response.text()
+    let body: unknown = null
+    if (text.trim() !== '') {
+      try {
+        body = JSON.parse(text)
+      } catch {
+        body = null
+      }
+    }
+
+    if (!response.ok) {
+      throw new ApiRequestError(
+        response.status,
+        messageFromBody(body) ??
+          `Request failed with status ${response.status}.`,
+        errorCodeFromBody(body),
+        errorFieldsFromBody(body),
+      )
+    }
+    if (body === null) {
+      throw new Error('The server returned an empty or non-JSON response.')
+    }
+    return body
+  } finally {
+    clearTimeout(timeoutId)
+    signal?.removeEventListener('abort', forwardAbort)
   }
-  if (body === null) {
-    throw new Error('The server returned an empty or non-JSON response.')
-  }
-  return body
 }
 
 export async function getCategoryGroups(
