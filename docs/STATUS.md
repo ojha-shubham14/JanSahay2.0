@@ -2,6 +2,9 @@
 
 Last updated: 28 Dec 2026
 
+- Deployment stack: **Vercel** (frontend), **Render** (backend), **Neon**
+  (PostgreSQL database). Live URLs and credentials stay in those dashboards and
+  are not committed; setup is documented in `README.md`.
 - Tests: 346 backend passed (1 pre-existing Starlette/httpx deprecation warning
   from site-packages), 74 frontend test files / 724 tests passed, ESLint clean,
   production build verified with `dist/404.html` generated.
@@ -23,10 +26,11 @@ Last updated: 28 Dec 2026
   query strings or raw exception messages).
 - **Production safeguards:** explicit CORS origins without credentials
   (`https://ojha-shubham14.github.io` plus local Vite dev origins, with
-  `FRONTEND_ORIGIN` for extra allowed origins; wildcards ignored); in-memory
-  per-client/per-route fixed-window rate limits and body-size cap on
-  `POST /api/v1/match` and `POST /api/v1/banks/nearby`; `/api/v1/health` runs
-  `SELECT 1` and returns `{"status": "ok"}` or 503.
+  `FRONTEND_ORIGIN` for extra allowed origins such as the Vercel production
+  origin; wildcards ignored); in-memory per-client/per-route fixed-window rate
+  limits and body-size cap on `POST /api/v1/match` and
+  `POST /api/v1/banks/nearby`; `/api/v1/health` runs `SELECT 1` and returns
+  `{"status": "ok"}` or 503.
 - **Data model:** 13 tables in `backend/app/models/`, all exported from
   `__init__.py`. Migrations are in `backend/migrations/versions/`; CHECK
   constraints are written in the migrations.
@@ -66,12 +70,18 @@ Last updated: 28 Dec 2026
   source: working `mailto:janSahay@gmail.com`, non-clickable placeholder phone
   `+91 xxxxx xxxxx`, and warning "Do not send Aadhaar, PAN, bank details or
   OTPs." No contact form or backend endpoint.
-- **GitHub Pages preparation:** Vite base `/JanSahay2.0/` for production
-  builds (dev/test `/`), base-aware routing/links, `dist/404.html` SPA
-  fallback, build guard requiring `VITE_API_BASE_URL`, and
+- **Deployment stack (Vercel + Render + Neon):** documented in `README.md`.
+  Vercel builds the `frontend/` Vite app with `VITE_API_BASE_URL`; Render runs
+  the `backend/` FastAPI service with `DATABASE_URL` from Neon, health check
+  `/api/v1/health`, and `FRONTEND_ORIGIN` set to the Vercel origin; Neon hosts
+  the production PostgreSQL database and receives `alembic upgrade head` (never
+  the seed script). Live deployment URLs are not committed.
+- **GitHub Pages workflow (alternative):** Vite base `/JanSahay2.0/` for
+  production builds (dev/test `/`), base-aware routing/links, `dist/404.html`
+  SPA fallback, build guard requiring `VITE_API_BASE_URL`, and
   `.github/workflows/deploy.yml` (push to `main` + `workflow_dispatch`; Node 24,
   `npm ci`, lint, test, build with repository variable `VITE_API_BASE_URL`,
-  official Pages artifact/deploy actions).
+  official Pages artifact/deploy actions). Not used for the Vercel deployment.
 
 ## Not done / limitations
 
@@ -94,12 +104,20 @@ Last updated: 28 Dec 2026
 - Contact phone is a placeholder until a real number exists; there is no
   `tel:` link. Info-page body text is English; newly added non-English strings
   carry draft-translation comments and need native review.
-- Backend rate limiting is in-memory per process and resets on restart; the
-  production backend has not been deployed and its host, database provider,
-  SSL parameters and real backend URL are not chosen in this repository.
+- Backend rate limiting is in-memory per process and resets on restart; on
+  Render, use a single process or add limiting at the proxy/gateway if scaling
+  out. Forwarded IP headers are not trusted.
+- Live Vercel/Render/Neon deployment URLs and the production health check are
+  not verified in this repository; accounts, environment variables, the Vercel
+  `FRONTEND_ORIGIN` on Render, the Vercel SPA rewrite and deployment are owner
+  actions.
+- `frontend/vite.config.ts` still uses Vite base `/JanSahay2.0/` for production
+  builds (required for GitHub Pages). Vercel serves the app at `/`, so the
+  production base must be changed to `/` (or built with base `/`) for the
+  Vercel deployment; `dist/404.html` is only the Pages fallback.
 - The GitHub Pages workflow is prepared but has not run against GitHub; Pages
   enablement, the repository variable `VITE_API_BASE_URL` and deployment are
-  owner actions.
+  optional/alternative owner actions.
 
 ## Decisions in force
 
@@ -115,21 +133,26 @@ Last updated: 28 Dec 2026
 - CHECK constraints live in the Alembic migrations, not in the models.
 - DB tests never touch `jansahay_dev`; the guard compares the live name with
   `==`. The seed script also refuses any database except `jansahay_dev`.
-- Secrets live only in `.env`; production URLs and provider choices are not
-  committed.
+- Secrets live only in `.env` or platform dashboards; live production URLs and
+  credentials are not committed. Deployment platforms are Vercel (frontend),
+  Render (backend) and Neon (database).
 
 ## Next actions
 
-1. Deploy the backend over HTTPS with a PostgreSQL 16 database, apply
-   `alembic upgrade head`, configure host health checks on `/api/v1/health`,
-   and verify the deployed URL.
-2. In GitHub, set Pages source to GitHub Actions and add the repository
-   variable `VITE_API_BASE_URL`; push to `main` or run the deploy workflow.
-3. Decide how a program moves from `draft` to `published`; no publishing tool
+1. In Neon, create/confirm the production database; on Render, set
+   `DATABASE_URL`, `APP_ENV=production`, `FRONTEND_ORIGIN` (Vercel origin) and
+   health check `/api/v1/health`; run `alembic upgrade head` against Neon (never
+   the seed script); then verify the Render health endpoint.
+2. In Vercel, deploy `frontend/` with `VITE_API_BASE_URL` set to the Render API
+   base ending in `/api/v1`, production Vite base `/` and an SPA rewrite to
+   `/index.html`; verify the live site and cross-origin API calls.
+3. Optional alternative: enable GitHub Pages (source GitHub Actions, repository
+   variable `VITE_API_BASE_URL`) and run `.github/workflows/deploy.yml`.
+4. Decide how a program moves from `draft` to `published`; no publishing tool
    exists.
-4. Fill `application_channels` and `benefit_components` from official sources,
+5. Fill `application_channels` and `benefit_components` from official sources,
    or record them as intentionally empty.
-5. Decide whether the admin panel and write APIs are in scope for the
+6. Decide whether the admin panel and write APIs are in scope for the
    mini-project submission.
-6. Replace the placeholder contact phone only when a real number is available,
+7. Replace the placeholder contact phone only when a real number is available,
    and have a native speaker review draft translations.
